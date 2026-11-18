@@ -1,0 +1,5 @@
+:host { display: block; min-height: 100dvh; }
+main { min-height: calc(100dvh - 180px); outline: none; }
+.site-footer { display: flex; justify-content: space-between; gap: 16px; padding-block: 24px; color: var(--muted); font-size: .8125rem; border-top: 1px solid var(--divider); }
+.site-footer strong { color: var(--text); }
+@media (max-width: 600px) { .site-footer { flex-direction: column; gap: 4px; } }

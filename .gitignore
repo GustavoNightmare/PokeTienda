@@ -1,25 +1,72 @@
 # See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
 
-# Compiled output
-/dist
-/tmp
-/out-tsc
-/bazel-out
+# ==========================================
+# Dependencias y Paquetes
+# ==========================================
+node_modules/
+**/node_modules/
+.npm/
+.yarn/cache/
+.yarn/unplugged/
+.pnpm-store/
 
-# Node
-/node_modules
-npm-debug.log
-yarn-error.log
+# ==========================================
+# Compilación y Salidas de Build
+# ==========================================
+dist/
+**/dist/
+build/
+**/build/
+out-tsc/
+**/out-tsc/
+bazel-out/
+tmp/
+temp/
+.angular/
+**/.angular/
+.sass-cache/
+.tscache/
+*.tsbuildinfo
 
-# IDEs and editors
-.idea/
-.project
-.classpath
-.c9/
-*.launch
-.settings/
-*.sublime-workspace
+# ==========================================
+# Variables de Entorno y Secretos (Seguridad)
+# ==========================================
+.env
+.env.*
+!.env.example
+!.env.template
+*.pem
+*.key
+*.cert
 
+# ==========================================
+# Logs y Depuración
+# ==========================================
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+testem.log
+/libpeerconnection.log
+/connect.lock
+
+# ==========================================
+# Pruebas y Cobertura
+# ==========================================
+coverage/
+**/coverage/
+.nyc_output/
+__screenshots__/
+.playwright/
+playwright-report/
+test-results/
+
+# ==========================================
+# Editores e IDEs
+# ==========================================
 # Visual Studio Code
 .vscode/*
 !.vscode/settings.json
@@ -27,18 +74,96 @@ yarn-error.log
 !.vscode/launch.json
 !.vscode/extensions.json
 !.vscode/mcp.json
-.history/*
+.history/
+*.code-workspace
 
-# Miscellaneous
-/.angular/cache
-.sass-cache/
-/connect.lock
-/coverage
-/libpeerconnection.log
-testem.log
-/typings
-__screenshots__/
+# JetBrains (WebStorm, IntelliJ IDEA, etc.)
+.idea/
+*.iml
+*.iws
+*.ipr
 
-# System files
-.DS_Store
+# Visual Studio / Windows
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Otros editores (Eclipse, NetBeans, Sublime)
+.settings/
+.project
+.classpath
+.c9/
+*.launch
+*.sublime-workspace
+*.sublime-project
+nbproject/private/
+
+# Archivos temporales de editores
+*.swp
+*.swo
+*~
+*.bak
+
+# ==========================================
+# Archivos del Sistema Operativo
+# ==========================================
+# Windows
 Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+[Dd]esktop.ini
+$RECYCLE.BIN/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# Linux
+.directory
+.fuse_hidden*
+
+# ==========================================
+# Herramientas de IA y Asistentes de Desarrollo
+# ==========================================
+.opencode/
+.impeccable/
+.claude/
+.cursor/
+.windsurf/
+
+# ==========================================
+# Backend futuro (Spring Boot / Laravel / NestJS)
+# ==========================================
+# Java / Spring Boot (Maven / Gradle)
+target/
+**/target/
+*.class
+*.jar
+*.war
+*.ear
+.gradle/
+**/build/
+!gradle-wrapper.jar
+!maven-wrapper.jar
+
+# PHP / Laravel (Composer)
+vendor/
+**/vendor/
+composer.phar
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+
+# Bases de datos locales y volcados
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.sql.gz

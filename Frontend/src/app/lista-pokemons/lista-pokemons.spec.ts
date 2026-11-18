@@ -1,0 +1,114 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ListaPokemons } from './lista-pokemons';
+import { afterEach, vi } from 'vitest';
+
+describe('ListaPokemons', () => {
+  let component: ListaPokemons;
+  let fixture: ComponentFixture<ListaPokemons>;
+
+  beforeEach(async () => {
+    vi.useFakeTimers();
+    await TestBed.configureTestingModule({
+      imports: [ListaPokemons],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(ListaPokemons);
+    component = fixture.componentInstance;
+    await vi.advanceTimersByTimeAsync(400);
+    fixture.detectChanges();
+  });
+
+  afterEach(() => vi.useRealTimers());
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('muestra los seis Pokémon de demostración', () => {
+    expect(component.estado()).toBe('listo');
+    expect(fixture.nativeElement.querySelectorAll('article.product')).toHaveLength(6);
+  });
+
+  it('muestra imágenes oficiales locales con texto alternativo', () => {
+    const imagenes = fixture.nativeElement.querySelectorAll('img.pokemon-art') as NodeListOf<HTMLImageElement>;
+    expect(imagenes).toHaveLength(6);
+    expect(imagenes[0].getAttribute('src')).toBe('/images/pokemon/25.png');
+    expect(imagenes[0].alt).toBe('Ilustración oficial de Pikachu');
+    expect(fixture.nativeElement.querySelector('a[href="https://pokeapi.co/"]')).toBeTruthy();
+  });
+
+  it('busca sin distinguir mayúsculas, acentos ni espacios externos', () => {
+    component.busqueda.set(' PÍKÁCHU ');
+    expect(component.resultados().map((pokemon) => pokemon.nombre)).toEqual(['Pikachu']);
+    component.busqueda.set('#0001');
+    expect(component.resultados()[0].nombre).toBe('Bulbasaur');
+  });
+
+  it('aplica tipo, precio y disponibilidad conjuntamente', () => {
+    component.cambiarTipo('Veneno', true);
+    component.formulario.patchValue({ minimo: '300', maximo: '650', soloDisponibles: true });
+    component.aplicarFiltros();
+    expect(component.resultados().map((pokemon) => pokemon.nombre)).toEqual(['Bulbasaur']);
+  });
+
+  it('combina tipos como alternativas y no duplica resultados', () => {
+    component.cambiarTipo('Planta', true);
+    component.cambiarTipo('Veneno', true);
+    component.cambiarTipo('Planta', true);
+    component.aplicarFiltros();
+    expect(component.resultados().map((pokemon) => pokemon.nombre)).toEqual(['Bulbasaur', 'Gengar']);
+  });
+
+  it('no aplica rangos invertidos, negativos, decimales ni valores no seguros', () => {
+    for (const [minimo, maximo] of [['500', '100'], ['-1', '500'], ['1.5', '500'], ['abc', '500'], ['9007199254740992', '']]) {
+      component.formulario.patchValue({ minimo, maximo });
+      component.aplicarFiltros();
+      expect(component.formulario.invalid).toBe(true);
+      expect(component.resultados()).toHaveLength(6);
+    }
+  });
+
+  it('incluye ambos extremos del rango y permite un precio máximo de cero', () => {
+    component.formulario.patchValue({ minimo: '300', maximo: '300' });
+    component.aplicarFiltros();
+    expect(component.resultados()).toHaveLength(2);
+    component.formulario.patchValue({ minimo: '', maximo: '0' });
+    component.aplicarFiltros();
+    expect(component.resultados()).toHaveLength(0);
+  });
+
+  it('ordena sin mutar el catálogo original', () => {
+    component.orden.set('precio-desc');
+    expect(component.resultados()[0].nombre).toBe('Gengar');
+    expect(component.pokemons()[0].nombre).toBe('Pikachu');
+  });
+
+  it('muestra ausencia de resultados y permite restablecer todos los filtros', () => {
+    component.busqueda.set('no-existe');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('No encontramos Pokémon');
+    component.limpiarFiltros();
+    expect(component.resultados()).toHaveLength(6);
+    expect(component.cantidadFiltros()).toBe(0);
+  });
+
+  it('muestra carga, error y recuperación al volver a intentar', async () => {
+    component.cargar(true);
+    expect(component.estado()).toBe('cargando');
+    await vi.advanceTimersByTimeAsync(400);
+    fixture.detectChanges();
+    expect(component.estado()).toBe('error');
+    expect(fixture.nativeElement.textContent).toContain('No pudimos cargar el catálogo');
+    component.cargar();
+    await vi.advanceTimersByTimeAsync(400);
+    expect(component.estado()).toBe('listo');
+  });
+
+  it('cancela la consulta anterior para que no sobrescriba la más reciente', async () => {
+    component.cargar(true);
+    component.cargar();
+    await vi.advanceTimersByTimeAsync(400);
+    expect(component.estado()).toBe('listo');
+    expect(component.pokemons()).toHaveLength(6);
+  });
+});

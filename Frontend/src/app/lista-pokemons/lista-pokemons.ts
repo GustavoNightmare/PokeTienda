@@ -1,0 +1,113 @@
+import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { DecimalPipe } from '@angular/common';
+import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors } from '@angular/forms';
+import { Subscription } from 'rxjs';
+import { Pokemon, TipoPokemon } from '../interfaces/pokemon';
+import { TraerPokemons } from '../servicios/traer-pokemons';
+
+interface FiltrosCatalogo {
+  tipos: TipoPokemon[];
+  minimo: number;
+  maximo: number;
+  soloDisponibles: boolean;
+}
+
+function validarPrecios(control: AbstractControl): ValidationErrors | null {
+  const { minimo, maximo } = control.value as { minimo: string; maximo: string };
+  if ([minimo, maximo].some((valor) => valor !== '' && (!/^\d+$/.test(valor) || !Number.isSafeInteger(Number(valor))))) {
+    return { precioInvalido: true };
+  }
+  return minimo !== '' && maximo !== '' && Number(minimo) > Number(maximo) ? { rangoInvalido: true } : null;
+}
+
+const FILTROS_INICIALES: FiltrosCatalogo = { tipos: [], minimo: 0, maximo: Infinity, soloDisponibles: false };
+
+@Component({
+  imports: [ReactiveFormsModule, DecimalPipe],
+  selector: 'app-lista-pokemons',
+  styleUrl: './lista-pokemons.css',
+  templateUrl: './lista-pokemons.html',
+})
+export class ListaPokemons {
+  private readonly servicio = inject(TraerPokemons);
+  private readonly destroyRef = inject(DestroyRef);
+  private consulta?: Subscription;
+
+  readonly tipos: TipoPokemon[] = ['Planta', 'Veneno', 'Fuego', 'Agua', 'Eléctrico', 'Fantasma', 'Normal'];
+  readonly pokemons = signal<Pokemon[]>([]);
+  readonly estado = signal<'cargando' | 'listo' | 'error'>('cargando');
+  readonly busqueda = signal('');
+  readonly orden = signal('destacados');
+  readonly filtrosAbiertos = signal(false);
+  readonly filtros = signal<FiltrosCatalogo>(FILTROS_INICIALES);
+  readonly mensajeFiltros = signal('');
+  readonly formulario = new FormGroup({
+    tipos: new FormControl<TipoPokemon[]>([], { nonNullable: true }),
+    minimo: new FormControl('', { nonNullable: true }),
+    maximo: new FormControl('', { nonNullable: true }),
+    soloDisponibles: new FormControl(false, { nonNullable: true }),
+  }, { validators: validarPrecios });
+
+  readonly cantidadFiltros = computed(() => {
+    const filtro = this.filtros();
+    return filtro.tipos.length + Number(filtro.minimo > 0) + Number(Number.isFinite(filtro.maximo)) + Number(filtro.soloDisponibles);
+  });
+
+  readonly resultados = computed(() => {
+    const termino = this.normalizar(this.busqueda().trim()).replace(/^#/, '');
+    const filtro = this.filtros();
+    const resultado = this.pokemons().filter((pokemon) => {
+      const coincideBusqueda = !termino || this.normalizar(pokemon.nombre).includes(termino)
+        || (/^\d+$/.test(termino) && pokemon.id === Number(termino));
+      return coincideBusqueda && (!filtro.tipos.length || pokemon.tipos.some((tipo) => filtro.tipos.includes(tipo)))
+        && pokemon.precio >= filtro.minimo && pokemon.precio <= filtro.maximo
+        && (!filtro.soloDisponibles || pokemon.stock > 0);
+    });
+    const orden = this.orden();
+    if (orden === 'precio-asc') resultado.sort((a, b) => a.precio - b.precio);
+    if (orden === 'precio-desc') resultado.sort((a, b) => b.precio - a.precio);
+    if (orden === 'nombre') resultado.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+    if (orden === 'numero') resultado.sort((a, b) => a.id - b.id);
+    return resultado;
+  });
+
+  constructor() { this.cargar(); }
+
+  cargar(simularError = false): void {
+    this.consulta?.unsubscribe();
+    this.estado.set('cargando');
+    this.consulta = this.servicio.obtenerPokemons(simularError).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (pokemons) => { this.pokemons.set(pokemons); this.estado.set('listo'); },
+      error: () => { this.pokemons.set([]); this.estado.set('error'); },
+    });
+  }
+
+  cambiarTipo(tipo: TipoPokemon, seleccionado: boolean): void {
+    const actuales = this.formulario.controls.tipos.value;
+    this.formulario.controls.tipos.setValue(seleccionado ? [...new Set([...actuales, tipo])] : actuales.filter((actual) => actual !== tipo));
+  }
+
+  aplicarFiltros(): void {
+    this.formulario.markAllAsTouched();
+    if (this.formulario.invalid) return;
+    const valores = this.formulario.getRawValue();
+    this.filtros.set({
+      tipos: [...valores.tipos], minimo: valores.minimo === '' ? 0 : Number(valores.minimo),
+      maximo: valores.maximo === '' ? Infinity : Number(valores.maximo), soloDisponibles: valores.soloDisponibles,
+    });
+    this.mensajeFiltros.set('Filtros aplicados.');
+  }
+
+  limpiarFiltros(): void {
+    this.formulario.reset({ tipos: [], minimo: '', maximo: '', soloDisponibles: false });
+    this.filtros.set(FILTROS_INICIALES);
+    this.busqueda.set('');
+    this.orden.set('destacados');
+    this.mensajeFiltros.set('Búsqueda y filtros restablecidos.');
+  }
+
+  private normalizar(valor: string): string {
+    return valor.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es');
+  }
+}
