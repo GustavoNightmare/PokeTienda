@@ -1,0 +1,15 @@
+.login { display: grid; place-items: center; padding: 64px 0 80px; }
+.login-card { width: min(100%, 460px); padding: 40px; background: var(--surface); border: 1px solid var(--divider); border-radius: 16px; box-shadow: 0 12px 32px rgb(48 60 39 / 7%); }
+.login-emblem { position: relative; display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 28px; border: 3px solid var(--header); border-radius: 50%; background: linear-gradient(to bottom, var(--action) 0 46%, var(--header) 46% 54%, var(--surface) 54%); }
+.login-emblem span { width: 17px; height: 17px; border: 3px solid var(--header); border-radius: 50%; background: var(--surface); }
+.eyebrow { margin: 0 0 8px; color: var(--muted); font-size: 0.75rem; font-weight: 900; letter-spacing: 0.1em; }
+h1 { margin: 0; font-size: clamp(1.75rem, 5vw, 2.25rem); line-height: 1.15; letter-spacing: -0.03em; }
+.intro { margin: 12px 0 32px; color: var(--muted); line-height: 1.5; }
+form { display: grid; gap: 20px; }
+.field { display: grid; gap: 8px; }
+label { font-weight: 800; }
+input { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid var(--control-border); border-radius: 6px; background: var(--surface); }
+input:focus { border-color: var(--focus); }
+.login-button { width: 100%; margin-top: 4px; }
+.notice { margin: -8px 0 0; color: var(--muted); font-size: 0.875rem; text-align: center; }
+@media (max-width: 500px) { .login { padding: 32px 0 48px; } .login-card { padding: 28px 24px; } }
