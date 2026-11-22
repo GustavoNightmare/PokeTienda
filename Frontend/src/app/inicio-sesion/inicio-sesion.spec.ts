@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { InicioSesion } from './inicio-sesion';
 
 describe('InicioSesion', () => {
@@ -8,6 +9,7 @@ describe('InicioSesion', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [InicioSesion],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(InicioSesion);
@@ -17,5 +19,9 @@ describe('InicioSesion', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('ofrece un enlace al registro', () => {
+    expect(fixture.nativeElement.querySelector('a')?.getAttribute('href')).toBe('/RegistrarUsuario');
   });
 });

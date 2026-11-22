@@ -5,6 +5,8 @@ import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, Validatio
 import { Subscription } from 'rxjs';
 import { Pokemon, TipoPokemon } from '../interfaces/pokemon';
 import { TraerPokemons } from '../servicios/traer-pokemons';
+import { FiltrosPokemon } from '../filtros-pokemon/filtros-pokemon';
+
 
 interface FiltrosCatalogo {
   tipos: TipoPokemon[];
@@ -24,8 +26,8 @@ function validarPrecios(control: AbstractControl): ValidationErrors | null {
 const FILTROS_INICIALES: FiltrosCatalogo = { tipos: [], minimo: 0, maximo: Infinity, soloDisponibles: false };
 
 @Component({
-  imports: [ReactiveFormsModule, DecimalPipe],
-  selector: 'app-lista-pokemons',
+  imports: [ReactiveFormsModule, DecimalPipe, FiltrosPokemon],
+  selector: 'app-lista-pokemons', 
   styleUrl: './lista-pokemons.css',
   templateUrl: './lista-pokemons.html',
 })
