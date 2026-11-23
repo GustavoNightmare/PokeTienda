@@ -1,1 +1,33 @@
-<p>filtros-pokemon works!</p>
+<aside class="filters" aria-label="Filtros del catálogo">
+    <button class="filter-toggle button secondary" type="button" [attr.aria-expanded]="filtrosAbiertos()" aria-controls="formulario-filtros" (click)="filtrosAbiertos.set(!filtrosAbiertos())">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>
+      Filtrar catálogo @if (cantidadFiltros()) { <span>({{ cantidadFiltros() }})</span> }
+      <svg class="chevron" [class.open]="filtrosAbiertos()" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <form id="formulario-filtros" [class.expanded]="filtrosAbiertos()" [formGroup]="formulario" (ngSubmit)="aplicarFiltros()">
+      <h2>Filtrar catálogo</h2>
+      <fieldset>
+        <legend>Tipo de Pokémon</legend>
+        <label class="check"><input type="checkbox" [checked]="!formulario.controls.tipos.value.length" (change)="formulario.controls.tipos.setValue([])">Todos los tipos</label>
+        @for (tipo of tipos; track tipo) {
+          <label class="check"><input type="checkbox" [checked]="formulario.controls.tipos.value.includes(tipo)" (change)="cambiarTipo(tipo, $any($event.target).checked)">{{ tipo }}</label>
+        }
+      </fieldset>
+      <fieldset>
+        <legend>Precio en créditos</legend>
+        <div class="price-inputs">
+          <label>Desde<input formControlName="minimo" type="text" inputmode="numeric" placeholder="0" [attr.aria-invalid]="formulario.touched && formulario.invalid" aria-describedby="ayuda-precio error-precio"></label>
+          <label>Hasta<input formControlName="maximo" type="text" inputmode="numeric" placeholder="Sin límite" [attr.aria-invalid]="formulario.touched && formulario.invalid" aria-describedby="ayuda-precio error-precio"></label>
+        </div>
+        <p class="field-help" id="ayuda-precio">Usa números enteros, sin puntos ni comas.</p>
+        <div id="error-precio" aria-live="polite">
+          @if (formulario.touched && formulario.hasError('precioInvalido')) { <p class="field-error">Escribe precios enteros mayores o iguales a cero.</p> }
+          @if (formulario.touched && formulario.hasError('rangoInvalido')) { <p class="field-error">El precio máximo debe ser mayor o igual al mínimo.</p> }
+        </div>
+      </fieldset>
+      <label class="check available-only"><input type="checkbox" formControlName="soloDisponibles">Solo disponibles</label>
+      <button class="button apply" type="submit">Aplicar filtros</button>
+      <button class="clear-filters" type="button" (click)="limpiarFiltros()">Limpiar búsqueda y filtros</button>
+      <p class="filter-note">Puedes explorar sin una cuenta. Las compras y tu colección llegarán en la siguiente etapa.</p>
+    </form>
+  </aside>
