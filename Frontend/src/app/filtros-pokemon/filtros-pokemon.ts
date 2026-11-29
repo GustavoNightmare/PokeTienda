@@ -1,17 +1,21 @@
-import { Component } from '@angular/core';
-import { FiltrosCatalogo } from '../interfaces/filtros-catalogo';
+import { Component, input, output } from '@angular/core';
+import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TipoPokemon } from '../interfaces/pokemon';
 
-
 @Component({
-  imports: [],
+  imports: [ReactiveFormsModule],
   selector: 'app-filtros-pokemon',
   styleUrl: './filtros-pokemon.css',
   templateUrl: './filtros-pokemon.html',
 })
-export class FiltrosPokemon implements FiltrosCatalogo {
-  tipos: TipoPokemon[] = [];
-  minimo: number = 0;
-  maximo: number = 1000;
-  soloDisponibles: boolean = false;
+export class FiltrosPokemon {
+  readonly tipos = input.required<TipoPokemon[]>();
+  readonly formulario = input.required<FormGroup>();
+  readonly filtrosAbiertos = input.required<boolean>();
+  readonly cantidadFiltros = input.required<number>();
+
+  readonly toggleAbiertos = output<void>();
+  readonly tipoCambiado = output<{ tipo: TipoPokemon; seleccionado: boolean }>();
+  readonly aplicar = output<void>();
+  readonly limpiar = output<void>();
 }

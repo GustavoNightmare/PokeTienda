@@ -1,0 +1,21 @@
+:host { display: block; padding-block: 32px 48px; }
+.orders-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 24px; }
+h1 { margin: 0 0 6px; font-size: clamp(1.5rem, 2.5vw, 2rem); font-weight: 900; }
+.orders-head p { margin: 0; color: var(--muted); }
+.orders-list { display: grid; gap: 18px; }
+.order-card { padding: 20px; background: var(--surface); border: 1px solid var(--divider); border-radius: 9px; }
+.order-top { display: flex; justify-content: space-between; align-items: start; gap: 12px; margin-bottom: 12px; }
+.order-top h2 { margin: 0; font-size: 1.1875rem; font-weight: 900; }
+.order-date { margin: 4px 0 0; font-size: .8125rem; color: var(--muted); }
+.status-badge { padding: 4px 10px; border-radius: 3px; background: #e3edcf; font-size: .75rem; font-weight: 800; }
+.status-badge[data-estado='Confirmado'] { background: var(--action); color: var(--on-action); }
+.order-delivery { font-size: .875rem; color: var(--muted); padding-bottom: 12px; border-bottom: 1px solid var(--divider); }
+.order-items { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 10px; }
+.order-items li { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: .9375rem; }
+.order-items img { width: 44px; height: 44px; object-fit: contain; background: var(--canvas); border-radius: 4px; }
+.item-name { flex: 1; min-width: 140px; font-weight: 800; }
+.item-unit { font-size: .8125rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.item-sub { font-variant-numeric: tabular-nums; }
+.order-total { display: flex; justify-content: space-between; align-items: center; padding-top: 12px; border-top: 1px solid var(--divider); font-size: 1.0625rem; }
+.state-panel { padding: 48px 24px; text-align: center; background: var(--surface); border: 1px solid var(--divider); border-radius: 9px; }
+.state-panel p { color: var(--muted); margin: 10px 0 22px; }

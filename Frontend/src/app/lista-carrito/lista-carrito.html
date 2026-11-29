@@ -1,1 +1,42 @@
-<p>lista-carrito works!</p>
+@if (carrito.items().length === 0) {
+  <div class="empty-cart">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 10h4l6 22h18l5-15H15M20 40h.01M34 40h.01"/></svg>
+    <h2>Tu carrito está vacío</h2>
+    <p>Explora el catálogo para elegir tus próximos Pokémon.</p>
+    <a class="button" routerLink="/catalogo">Ir al catálogo</a>
+  </div>
+} @else {
+  <div class="cart-list">
+    @if (aviso()) {
+      <p class="cart-alert" role="alert">{{ aviso() }}</p>
+    }
+
+    @for (item of carrito.items(); track item.pokemon.id) {
+      <article class="cart-item" [attr.aria-labelledby]="'cart-item-' + item.pokemon.id">
+        <a class="item-thumb" [routerLink]="['/catalogo', item.pokemon.id]">
+          <img [src]="item.pokemon.imagen" [alt]="item.pokemon.nombre" width="72" height="72">
+        </a>
+
+        <div class="item-info">
+          <div class="item-head">
+            <h3 [id]="'cart-item-' + item.pokemon.id">
+              <a [routerLink]="['/catalogo', item.pokemon.id]">{{ item.pokemon.nombre }}</a>
+            </h3>
+            <span class="item-number">#{{ item.pokemon.id.toString().padStart(4, '0') }}</span>
+          </div>
+          <p class="item-price">{{ item.pokemon.precio | number:'1.0-0' }} créditos c/u · Stock: {{ item.pokemon.stock }}</p>
+        </div>
+
+        <div class="item-actions">
+          <div class="qty-control" role="group" [attr.aria-label]="'Cantidad de ' + item.pokemon.nombre">
+            <button type="button" class="button secondary qty-btn" (click)="cambiarCantidad(item.pokemon.id, item.cantidad - 1)" aria-label="Disminuir cantidad">−</button>
+            <span class="qty-value">{{ item.cantidad }}</span>
+            <button type="button" class="button secondary qty-btn" (click)="cambiarCantidad(item.pokemon.id, item.cantidad + 1)" [disabled]="item.cantidad >= item.pokemon.stock" aria-label="Aumentar cantidad">+</button>
+          </div>
+          <p class="item-subtotal">{{ (item.pokemon.precio * item.cantidad) | number:'1.0-0' }} <small>créditos</small></p>
+          <button type="button" class="remove-btn" (click)="quitar(item.pokemon.id)">Quitar</button>
+        </div>
+      </article>
+    }
+  </div>
+}

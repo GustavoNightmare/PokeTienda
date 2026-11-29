@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { ValidarUsuario } from '../servicios/validar-usuario';
 
 @Component({
   imports: [ReactiveFormsModule, RouterLink],
@@ -9,7 +10,10 @@ import { RouterLink } from '@angular/router';
   templateUrl: './registrar-usuario.html',
 })
 export class RegistrarUsuario {
+  private readonly usuarioService = inject(ValidarUsuario);
+
   protected readonly completado = signal(false);
+  protected readonly errorRegistro = signal('');
   protected readonly formulario = inject(FormBuilder).nonNullable.group({
     usuario: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(30), Validators.pattern(/\S/)]],
     contrasena: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(128), Validators.pattern(/\S/)]],
@@ -31,10 +35,24 @@ export class RegistrarUsuario {
 
   protected registrar(): void {
     this.completado.set(false);
+    this.errorRegistro.set('');
     this.formulario.markAllAsTouched();
     if (this.formulario.invalid) return;
 
-    // shortcut: solo valida la demostración; crear la cuenta cuando exista la API de registro.
+    const datos = this.formulario.getRawValue();
+    const res = this.usuarioService.registrar({
+      usuario: datos.usuario,
+      contrasena: datos.contrasena,
+      nombre: datos.nombre,
+      correo: datos.correo,
+      edad: Number(datos.edad),
+    });
+
+    if (!res.ok) {
+      this.errorRegistro.set(res.error ?? 'No se pudo completar el registro.');
+      return;
+    }
+
     this.formulario.reset();
     this.completado.set(true);
   }

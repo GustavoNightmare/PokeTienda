@@ -1,1 +1,68 @@
-<p>informacion-pokemons works!</p>
+<div class="detail-shell">
+  <a class="back-link" routerLink="/catalogo">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    Volver al catálogo
+  </a>
+
+  @if (pokemon(); as p) {
+    <article class="detail-card" [attr.aria-labelledby]="'detail-' + p.id">
+      <div class="detail-art">
+        <span class="number">#{{ p.id.toString().padStart(4, '0') }}</span>
+        <svg class="contour" viewBox="0 0 200 140" aria-hidden="true" [class]="'contour contour-' + p.ilustracion">
+          <path d="M17 63C-2 30 29 3 66 12C95 19 112-6 149 9C181 22 175 50 190 72C211 108 164 130 130 119C99 109 82 142 48 121C25 107 27 84 17 63Z"/>
+        </svg>
+        <img class="pokemon-art" [src]="p.imagen" [alt]="'Ilustración oficial de ' + p.nombre" width="240" height="214">
+      </div>
+
+      <div class="detail-info">
+        <div class="detail-head">
+          <h1 [id]="'detail-' + p.id">{{ p.nombre }}</h1>
+          <span [class]="'type type-' + p.ilustracion">{{ p.tipos.join(' / ') }}</span>
+        </div>
+
+        <p class="description">{{ p.descripcion }}</p>
+
+        <div class="meta-box">
+          <div>
+            <span class="meta-label">Precio</span>
+            <p class="price">{{ p.precio | number:'1.0-0' }} <small>créditos</small></p>
+          </div>
+          <div>
+            <span class="meta-label">Disponibilidad</span>
+            <p class="stock" [class.unavailable]="!p.stock">
+              @if (p.stock) { Disponible · {{ p.stock }} unidades } @else { Agotado · 0 unidades }
+            </p>
+          </div>
+        </div>
+
+        @if (p.stock > 0) {
+          <div class="purchase-row">
+            <div class="qty-control" role="group" aria-label="Cantidad a agregar">
+              <button type="button" class="button secondary qty-btn" (click)="cambiarCantidad(-1)" [disabled]="cantidad() <= 1" aria-label="Disminuir cantidad">−</button>
+              <span class="qty-value" aria-live="polite">{{ cantidad() }}</span>
+              <button type="button" class="button secondary qty-btn" (click)="cambiarCantidad(1)" [disabled]="cantidad() >= p.stock" aria-label="Aumentar cantidad">+</button>
+            </div>
+            <button type="button" class="button add-btn" (click)="agregar()">Agregar al carrito</button>
+          </div>
+        } @else {
+          <button type="button" class="button add-btn" disabled>Agotado</button>
+        }
+
+        @if (mensaje(); as msg) {
+          <div class="feedback" [class.error]="msg.error" role="status">
+            <span>{{ msg.texto }}</span>
+            @if (!msg.error) {
+              <a routerLink="/Carrito">Ir al carrito ({{ carrito.totalUnidades() }})</a>
+            }
+          </div>
+        }
+      </div>
+    </article>
+  } @else {
+    <div class="state-panel">
+      <h1>Pokémon no encontrado</h1>
+      <p>El Pokémon que buscas no existe o fue retirado del catálogo.</p>
+      <a class="button" routerLink="/catalogo">Volver al catálogo</a>
+    </div>
+  }
+</div>

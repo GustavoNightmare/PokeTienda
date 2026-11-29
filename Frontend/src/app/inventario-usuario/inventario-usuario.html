@@ -1,0 +1,52 @@
+<section class="inventory-shell" aria-labelledby="inventory-title">
+  @if (usuarioService.usuarioActual(); as usuario) {
+    <div class="inventory-head">
+      <div>
+        <h1 id="inventory-title">Mi inventario Pokémon</h1>
+        <p>Colección personal de <strong>{{ usuario.nombre }}</strong> (@{{ usuario.usuario }}).</p>
+      </div>
+      <div class="credits-box">
+        <div>
+          <span class="credits-label">Saldo disponible</span>
+          <strong class="credits-value">{{ usuario.creditos | number:'1.0-0' }} créditos</strong>
+        </div>
+        <button type="button" class="button secondary" (click)="recargarDemo()">+500 créditos (demo)</button>
+      </div>
+    </div>
+
+    @if (coleccion().length === 0) {
+      <div class="state-panel">
+        <h2>Aún no tienes Pokémon en tu inventario</h2>
+        <p>Explora el catálogo, agrega tus favoritos al carrito y confirma un pedido para empezar tu colección.</p>
+        <a class="button" routerLink="/catalogo">Explorar catálogo</a>
+      </div>
+    } @else {
+      <div class="inventory-grid">
+        @for (item of coleccion(); track item.pokemonId) {
+          <article class="inv-card">
+            <div class="inv-art">
+              <span class="number">#{{ item.pokemonId.toString().padStart(4, '0') }}</span>
+              @if (item.pokemon) {
+                <img [src]="item.pokemon.imagen" [alt]="item.pokemon.nombre" width="132" height="120">
+              }
+            </div>
+            <div class="inv-body">
+              <div class="inv-title">
+                <h2>{{ item.pokemon?.nombre ?? ('Pokémon #' + item.pokemonId) }}</h2>
+                <span class="qty-badge">×{{ item.cantidad }}</span>
+              </div>
+              <p class="inv-types">{{ item.pokemon?.tipos?.join(' / ') || 'Pokémon adquirido' }}</p>
+              <p class="inv-date">Última compra: {{ item.ultimaCompra }}</p>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  } @else {
+    <div class="state-panel">
+      <h1>Inicia sesión para ver tu inventario</h1>
+      <p>Tu colección personal y saldo de créditos están asociados a tu cuenta.</p>
+      <a class="button" routerLink="/InicioSesion">Iniciar sesión</a>
+    </div>
+  }
+</section>

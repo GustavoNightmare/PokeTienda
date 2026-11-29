@@ -1,0 +1,59 @@
+<section class="orders-shell" aria-labelledby="orders-title">
+  @if (usuarioService.usuarioActual()) {
+    <div class="orders-head">
+      <div>
+        <h1 id="orders-title">Mis pedidos</h1>
+        <p>Historial de compras confirmadas con tus créditos virtuales.</p>
+      </div>
+      <a class="button secondary" routerLink="/catalogo">Ir al catálogo</a>
+    </div>
+
+    @if (misPedidos().length === 0) {
+      <div class="state-panel">
+        <h2>No tienes pedidos registrados</h2>
+        <p>Cuando confirmes un pedido desde el carrito, aparecerá aquí con su detalle.</p>
+        <a class="button" routerLink="/catalogo">Explorar catálogo</a>
+      </div>
+    } @else {
+      <div class="orders-list">
+        @for (pedido of misPedidos(); track pedido.id) {
+          <article class="order-card">
+            <div class="order-top">
+              <div>
+                <h2>Pedido {{ pedido.id }}</h2>
+                <p class="order-date">Fecha: {{ pedido.fecha }}</p>
+              </div>
+              <span class="status-badge" [attr.data-estado]="pedido.estado">{{ pedido.estado }}</span>
+            </div>
+
+            <div class="order-delivery">
+              <strong>Entrega:</strong> {{ pedido.datosEntrega.nombreDestinatario }} · {{ pedido.datosEntrega.direccion }}, {{ pedido.datosEntrega.ciudad }} (Tel. {{ pedido.datosEntrega.telefono }})
+            </div>
+
+            <ul class="order-items">
+              @for (item of pedido.detalles; track item.pokemonId) {
+                <li>
+                  <img [src]="item.imagen" [alt]="item.nombre" width="44" height="44">
+                  <span class="item-name">{{ item.nombre }} ×{{ item.cantidad }}</span>
+                  <span class="item-unit">{{ item.precioUnitario | number:'1.0-0' }} c/u</span>
+                  <strong class="item-sub">{{ item.subtotal | number:'1.0-0' }} créditos</strong>
+                </li>
+              }
+            </ul>
+
+            <div class="order-total">
+              <span>Total pagado</span>
+              <strong>{{ pedido.total | number:'1.0-0' }} créditos</strong>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  } @else {
+    <div class="state-panel">
+      <h1>Inicia sesión para consultar tus pedidos</h1>
+      <p>Necesitas acceder con tu cuenta para ver tu historial de compras.</p>
+      <a class="button" routerLink="/InicioSesion">Iniciar sesión</a>
+    </div>
+  }
+</section>

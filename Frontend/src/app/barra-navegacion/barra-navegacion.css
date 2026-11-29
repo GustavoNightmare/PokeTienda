@@ -1,13 +1,25 @@
 .header { background: var(--header); color: var(--on-header); }
-.navigation { min-height: 88px; display: flex; align-items: center; gap: clamp(24px, 4vw, 64px); }
+.navigation { min-height: 88px; display: flex; align-items: center; gap: clamp(20px, 3vw, 48px); flex-wrap: wrap; padding-block: 10px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 1.8125rem; font-weight: 900; letter-spacing: -.035em; text-decoration: none; white-space: nowrap; }
 .brand svg { width: 32px; height: 32px; stroke: var(--text); stroke-width: 2.3; }
-nav { align-self: stretch; display: flex; align-items: center; }
-nav a { padding: 10px 0; font-weight: 800; text-decoration: none; border-bottom: 3px solid transparent; }
+nav { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+nav a { padding: 8px 0; font-weight: 800; text-decoration: none; border-bottom: 3px solid transparent; white-space: nowrap; }
 nav a.active { border-color: var(--on-header); }
-.access { display: flex; gap: 24px; margin-left: auto; }
-.access button { display: flex; align-items: center; gap: 10px; border: 0; padding: 8px 0; background: transparent; color: var(--on-header); text-align: left; font-weight: 800; opacity: 1; cursor: not-allowed; }
-.access small { display: block; color: var(--muted-on-header); font-size: .75rem; font-weight: 600; }
-.access svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.access { display: flex; align-items: center; gap: 20px; margin-left: auto; flex-wrap: wrap; }
+.access-link { display: inline-flex; align-items: center; gap: 10px; padding: 6px 0; color: var(--on-header); font-weight: 800; text-decoration: none; border-bottom: 3px solid transparent; }
+.access-link.active-access { border-color: var(--action); }
+.access-link small { display: block; color: var(--muted-on-header); font-size: .75rem; font-weight: 700; }
+.access-link svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.user-pill { display: inline-flex; align-items: center; gap: 12px; padding: 6px 12px; border-radius: 5px; background: rgb(255 255 255 / 12%); }
+.user-meta { line-height: 1.2; }
+.user-meta strong { display: flex; align-items: center; gap: 6px; font-size: .875rem; font-weight: 800; }
+.user-meta small { display: block; color: var(--muted-on-header); font-size: .75rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.role-badge { padding: 1px 6px; border-radius: 3px; background: var(--action); color: var(--on-action); font-size: .6875rem; font-weight: 900; }
+.logout-btn { border: 1px solid rgb(255 255 255 / 45%); border-radius: 4px; background: transparent; color: var(--on-header); padding: 6px 10px; font-size: .75rem; font-weight: 800; min-height: 32px; }
+.logout-btn:hover { background: rgb(255 255 255 / 15%); }
 :focus-visible { outline-color: var(--on-header); }
-@media (max-width: 650px) { .navigation { flex-wrap: wrap; gap: 12px 24px; padding-block: 18px; } .brand { font-size: 1.5rem; } nav { margin-left: auto; } .access { width: 100%; margin: 0; gap: 28px; padding-top: 10px; border-top: 1px solid #8b9776; } .access button { font-size: .875rem; } }
+@media (max-width: 780px) {
+  .navigation { gap: 12px 20px; padding-block: 16px; }
+  .brand { font-size: 1.5rem; }
+  .access { width: 100%; margin: 0; justify-content: space-between; padding-top: 10px; border-top: 1px solid #8b9776; }
+}

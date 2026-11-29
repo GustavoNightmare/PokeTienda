@@ -4,7 +4,16 @@
 </div>
 
 <div class="catalog-layout">
-  <app-filtros-pokemon></app-filtros-pokemon>
+  <app-filtros-pokemon
+    [tipos]="tipos"
+    [formulario]="formulario"
+    [filtrosAbiertos]="filtrosAbiertos()"
+    [cantidadFiltros]="cantidadFiltros()"
+    (toggleAbiertos)="filtrosAbiertos.set(!filtrosAbiertos())"
+    (tipoCambiado)="cambiarTipo($event.tipo, $event.seleccionado)"
+    (aplicar)="aplicarFiltros()"
+    (limpiar)="limpiarFiltros()">
+  </app-filtros-pokemon>
 
   <section class="catalog" aria-label="Catálogo de Pokémon" [attr.aria-busy]="estado() === 'cargando'">
     <div class="tools">
@@ -33,19 +42,33 @@
       <div class="product-grid">
         @for (pokemon of resultados(); track pokemon.id) {
           <article class="product" [attr.aria-labelledby]="'pokemon-' + pokemon.id">
-            <div class="art">
+            <a class="art" [routerLink]="['/catalogo', pokemon.id]" [attr.aria-label]="'Ver detalle de ' + pokemon.nombre">
               <span class="number">#{{ pokemon.id.toString().padStart(4, '0') }}</span>
               <svg class="contour" viewBox="0 0 200 140" aria-hidden="true" [class]="'contour contour-' + pokemon.ilustracion"><path d="M17 63C-2 30 29 3 66 12C95 19 112-6 149 9C181 22 175 50 190 72C211 108 164 130 130 119C99 109 82 142 48 121C25 107 27 84 17 63Z"/></svg>
               <img class="pokemon-art" [src]="pokemon.imagen" [alt]="'Ilustración oficial de ' + pokemon.nombre" width="156" height="139" decoding="async">
+            </a>
+            <div class="product-title">
+              <h2 [id]="'pokemon-' + pokemon.id"><a [routerLink]="['/catalogo', pokemon.id]">{{ pokemon.nombre }}</a></h2>
+              <span [class]="'type type-' + pokemon.ilustracion">{{ pokemon.tipos.join(' / ') }}</span>
             </div>
-            <div class="product-title"><h2 [id]="'pokemon-' + pokemon.id">{{ pokemon.nombre }}</h2><span [class]="'type type-' + pokemon.ilustracion">{{ pokemon.tipos.join(' / ') }}</span></div>
-            <div class="product-bottom"><div><p class="price">{{ pokemon.precio | number:'1.0-0' }} <small>créditos</small></p><p class="stock" [class.unavailable]="!pokemon.stock">@if (pokemon.stock) { Disponible · {{ pokemon.stock }} unidades } @else { Agotado · 0 unidades }</p></div>
-              <button class="button future-action" type="button" disabled [attr.aria-label]="pokemon.stock ? 'Comprar ' + pokemon.nombre + ': próximamente' : pokemon.nombre + ' agotado'">{{ pokemon.stock ? 'Pronto' : 'Agotado' }}</button>
+            <div class="product-bottom">
+              <div>
+                <p class="price">{{ pokemon.precio | number:'1.0-0' }} <small>créditos</small></p>
+                <p class="stock" [class.unavailable]="!pokemon.stock">@if (pokemon.stock) { Disponible · {{ pokemon.stock }} unidades } @else { Agotado · 0 unidades }</p>
+              </div>
+              <button class="button future-action" type="button" [disabled]="!pokemon.stock" (click)="agregarAlCarrito(pokemon)" [attr.aria-label]="pokemon.stock ? 'Agregar ' + pokemon.nombre + ' al carrito' : pokemon.nombre + ' agotado'">
+                @if (!pokemon.stock) { Agotado }
+                @else if (carrito.cantidadDe(pokemon.id) > 0) { En carrito ({{ carrito.cantidadDe(pokemon.id) }}) }
+                @else { Agregar }
+              </button>
             </div>
+            @if (avisoCarrito()?.id === pokemon.id) {
+              <p class="card-feedback" [class.error]="avisoCarrito()?.error" role="status">{{ avisoCarrito()?.texto }}</p>
+            }
           </article>
         }
       </div>
-      <p class="catalog-note">El carrito aún está en preparación. Ilustraciones oficiales obtenidas de <a href="https://pokeapi.co/" target="_blank" rel="noopener noreferrer">PokeAPI</a>. Pokémon pertenece a sus respectivos titulares.</p>
+      <p class="catalog-note">Ilustraciones oficiales obtenidas de <a href="https://pokeapi.co/" target="_blank" rel="noopener noreferrer">PokeAPI</a>. Pokémon pertenece a sus respectivos titulares.</p>
     }
   </section>
 </div>

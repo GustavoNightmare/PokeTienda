@@ -1,0 +1,21 @@
+:host { display: block; padding-block: 32px 48px; }
+.inventory-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 28px; }
+h1 { margin: 0 0 6px; font-size: clamp(1.5rem, 2.5vw, 2rem); font-weight: 900; }
+.inventory-head p { margin: 0; color: var(--muted); }
+.credits-box { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 14px 18px; background: var(--surface); border: 1px solid var(--divider); border-radius: 9px; }
+.credits-label { display: block; font-size: .75rem; color: var(--muted); font-weight: 800; }
+.credits-value { font-size: 1.25rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+.inventory-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.inv-card { background: var(--surface); border: 1px solid var(--divider); border-radius: 9px; padding: 16px; }
+.inv-art { position: relative; height: 140px; display: flex; align-items: center; justify-content: center; background: var(--canvas); border-radius: 5px; margin-bottom: 12px; }
+.number { position: absolute; left: 10px; top: 8px; font-size: .75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.inv-art img { width: 120px; height: 110px; object-fit: contain; }
+.inv-title { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.inv-title h2 { margin: 0; font-size: 1.1875rem; font-weight: 900; }
+.qty-badge { padding: 3px 8px; border-radius: 3px; background: var(--action); color: var(--on-action); font-size: .8125rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+.inv-types { margin: 6px 0 4px; font-size: .8125rem; font-weight: 700; color: var(--muted); }
+.inv-date { margin: 0; font-size: .75rem; color: var(--muted); }
+.state-panel { padding: 48px 24px; text-align: center; background: var(--surface); border: 1px solid var(--divider); border-radius: 9px; }
+.state-panel p { color: var(--muted); margin: 10px 0 22px; }
+@media (max-width: 900px) { .inventory-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .inventory-grid { grid-template-columns: 1fr; } }

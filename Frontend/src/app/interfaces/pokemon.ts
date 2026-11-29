@@ -10,4 +10,5 @@ export interface Pokemon {
   ilustracion: string;
   imagen: string;
   descripcion: string;
+  activo: boolean;
 }

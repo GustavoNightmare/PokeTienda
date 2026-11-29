@@ -1,0 +1,145 @@
+<section class="admin-shell" aria-labelledby="admin-title">
+  @if (usuarioService.esAdmin()) {
+    <div class="admin-head">
+      <div>
+        <h1 id="admin-title">Panel de administración</h1>
+        <p>Gestiona el catálogo de Pokémon, sus existencias y los pedidos de los clientes.</p>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Secciones administrativas">
+        <button type="button" role="tab" class="button" [class.secondary]="pestana() !== 'catalogo'" [attr.aria-selected]="pestana() === 'catalogo'" (click)="pestana.set('catalogo')">
+          Catálogo ({{ catalogoService.catalogo().length }})
+        </button>
+        <button type="button" role="tab" class="button" [class.secondary]="pestana() !== 'pedidos'" [attr.aria-selected]="pestana() === 'pedidos'" (click)="pestana.set('pedidos')">
+          Pedidos ({{ comprasService.pedidos().length }})
+        </button>
+      </div>
+    </div>
+
+    @if (pestana() === 'catalogo') {
+      <div class="admin-grid">
+        <form class="admin-form" [formGroup]="formulario" (ngSubmit)="guardarPokemon()" novalidate>
+          <h2>{{ editandoId() !== null ? 'Editar Pokémon #' + editandoId() : 'Añadir nuevo Pokémon' }}</h2>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="adm-id">Número Pokédex</label>
+              <input id="adm-id" formControlName="id" type="number" min="1" max="9999" placeholder="Ej. 150">
+            </div>
+            <div class="field">
+              <label for="adm-nombre">Nombre</label>
+              <input id="adm-nombre" formControlName="nombre" type="text" placeholder="Ej. Mewtwo">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="adm-precio">Precio (créditos)</label>
+              <input id="adm-precio" formControlName="precio" type="number" min="1">
+            </div>
+            <div class="field">
+              <label for="adm-stock">Stock inicial</label>
+              <input id="adm-stock" formControlName="stock" type="number" min="0">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="adm-imagen">Ilustración disponible</label>
+            <select id="adm-imagen" formControlName="imagen" (change)="seleccionarImagen($any($event.target).value)">
+              @for (img of imagenesLocales; track img.value) {
+                <option [value]="img.value">{{ img.label }}</option>
+              }
+            </select>
+          </div>
+
+          <fieldset class="types-fieldset">
+            <legend>Tipos / Categorías</legend>
+            <div class="types-grid">
+              @for (tipo of tiposDisponibles; track tipo) {
+                <label class="check">
+                  <input type="checkbox" [checked]="formulario.controls.tipos.value.includes(tipo)" (change)="toggleTipo(tipo, $any($event.target).checked)">
+                  {{ tipo }}
+                </label>
+              }
+            </div>
+          </fieldset>
+
+          <div class="field">
+            <label for="adm-desc">Descripción</label>
+            <input id="adm-desc" formControlName="descripcion" type="text" placeholder="Breve descripción del Pokémon">
+          </div>
+
+          @if (mensajeAdmin(); as msg) {
+            <p class="admin-msg" [class.error]="msg.error" role="status">{{ msg.texto }}</p>
+          }
+
+          <div class="form-actions">
+            <button type="submit" class="button">{{ editandoId() !== null ? 'Guardar cambios' : 'Añadir Pokémon' }}</button>
+            @if (editandoId() !== null) {
+              <button type="button" class="button secondary" (click)="cancelarEdicion()">Cancelar</button>
+            }
+          </div>
+        </form>
+
+        <div class="admin-list">
+          <h2>Pokémon en catálogo</h2>
+          @for (pokemon of catalogoService.catalogo(); track pokemon.id) {
+            <article class="admin-item" [class.inactive]="!pokemon.activo">
+              <img [src]="pokemon.imagen" [alt]="pokemon.nombre" width="56" height="56">
+              <div class="item-main">
+                <strong>
+                  #{{ pokemon.id }} {{ pokemon.nombre }}
+                  @if (!pokemon.activo) { <span class="inactive-badge">Deshabilitado</span> }
+                </strong>
+                <span>{{ pokemon.tipos.join(' / ') }} · {{ pokemon.precio | number:'1.0-0' }} créditos</span>
+              </div>
+              <div class="stock-controls" aria-label="Control de disponibilidad">
+                <button type="button" class="button secondary mini-btn" (click)="ajustarStock(pokemon.id, -1)" [disabled]="pokemon.stock <= 0" aria-label="Disminuir stock">−</button>
+                <span class="stock-val">{{ pokemon.stock }} u.</span>
+                <button type="button" class="button secondary mini-btn" (click)="ajustarStock(pokemon.id, 1)" aria-label="Aumentar stock">+</button>
+              </div>
+              <div class="item-btns">
+                <button type="button" class="button secondary mini-btn" (click)="editarPokemon(pokemon)">Editar</button>
+                <button type="button" class="button secondary mini-btn" [class.danger]="pokemon.activo" (click)="alternarEstado(pokemon)">
+                  {{ pokemon.activo ? 'Deshabilitar' : 'Habilitar' }}
+                </button>
+              </div>
+            </article>
+          }
+        </div>
+      </div>
+    } @else {
+      <div class="orders-admin">
+        @for (pedido of comprasService.pedidos(); track pedido.id) {
+          <article class="order-card">
+            <div class="order-top">
+              <div>
+                <h2>{{ pedido.id }} — {{ pedido.nombreCliente }} (@{{ pedido.usuarioCliente }})</h2>
+                <p class="order-meta">Fecha: {{ pedido.fecha }} · Entrega: {{ pedido.datosEntrega.ciudad }}, {{ pedido.datosEntrega.direccion }} (Tel. {{ pedido.datosEntrega.telefono }})</p>
+              </div>
+              <label class="status-select">
+                <span>Estado</span>
+                <select [value]="pedido.estado" (change)="cambiarEstadoPedido(pedido.id, $any($event.target).value)">
+                  @for (est of estadosPedido; track est) {
+                    <option [value]="est">{{ est }}</option>
+                  }
+                </select>
+              </label>
+            </div>
+            <ul class="order-items">
+              @for (item of pedido.detalles; track item.pokemonId) {
+                <li>{{ item.nombre }} ×{{ item.cantidad }} — {{ item.subtotal | number:'1.0-0' }} créditos</li>
+              }
+            </ul>
+            <p class="order-total">Total: <strong>{{ pedido.total | number:'1.0-0' }} créditos</strong></p>
+          </article>
+        }
+      </div>
+    }
+  } @else {
+    <div class="state-panel">
+      <h1>Acceso restringido</h1>
+      <p>Esta sección está reservada para el perfil Administrador de catálogo (demo: usuario <code>admin</code> / <code>admin123</code>).</p>
+      <a class="button" routerLink="/InicioSesion">Iniciar sesión como administrador</a>
+    </div>
+  }
+</section>

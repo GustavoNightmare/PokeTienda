@@ -1,4 +1,59 @@
 <section class="register" aria-labelledby="register-title">
   <div class="register-card">
     <h1 id="register-title">¡Regístrate ahora!</h1>
-    <p class="intro">Crea tu cuenta para comenzar tu aventura.</p>
+    <p class="intro">Crea tu cuenta para explorar, guardar tu inventario y comprar con créditos virtuales.</p>
+    <p class="notice">Al registrarte recibirás 1,000 créditos de prueba para tus compras académicas.</p>
+
+    <form [formGroup]="formulario" (ngSubmit)="registrar()" novalidate>
+      <div class="field">
+        <label for="usuario">Usuario</label>
+        <input id="usuario" formControlName="usuario" type="text" placeholder="Ej. misty99" autocomplete="username" [attr.aria-invalid]="invalido('usuario')" />
+        @if (invalido('usuario')) { <p class="help error">Entre 3 y 30 caracteres sin espacios vacíos.</p> }
+      </div>
+
+      <div class="field">
+        <label for="nombre">Nombre completo</label>
+        <input id="nombre" formControlName="nombre" type="text" placeholder="Tu nombre" autocomplete="name" [attr.aria-invalid]="invalido('nombre')" />
+        @if (invalido('nombre')) { <p class="help error">Ingresa tu nombre.</p> }
+      </div>
+
+      <div class="field">
+        <label for="correo">Correo electrónico</label>
+        <input id="correo" formControlName="correo" type="email" placeholder="correo@ejemplo.com" autocomplete="email" [attr.aria-invalid]="invalido('correo')" />
+        @if (invalido('correo')) { <p class="help error">Ingresa un correo electrónico válido.</p> }
+      </div>
+
+      <div class="field">
+        <label for="edad">Edad</label>
+        <input id="edad" formControlName="edad" type="number" min="0" max="120" placeholder="18" [attr.aria-invalid]="invalido('edad')" />
+        @if (invalido('edad')) { <p class="help error">Ingresa una edad entera entre 0 y 120.</p> }
+      </div>
+
+      <div class="field">
+        <label for="contrasena">Contraseña</label>
+        <input id="contrasena" formControlName="contrasena" type="password" placeholder="Mínimo 8 caracteres" autocomplete="new-password" [attr.aria-invalid]="invalido('contrasena')" />
+        @if (invalido('contrasena')) { <p class="help error">Mínimo 8 caracteres.</p> }
+      </div>
+
+      <div class="field">
+        <label for="confirmacion">Confirmar contraseña</label>
+        <input id="confirmacion" formControlName="confirmacion" type="password" placeholder="Repite tu contraseña" autocomplete="new-password" [attr.aria-invalid]="invalido('confirmacion')" />
+        @if (invalido('confirmacion')) { <p class="help error">Las contraseñas deben coincidir.</p> }
+      </div>
+
+      @if (errorRegistro()) {
+        <p class="help error" role="alert">{{ errorRegistro() }}</p>
+      }
+
+      <button class="button" type="submit">Crear cuenta</button>
+    </form>
+
+    <p class="result" role="status" aria-live="polite">
+      @if (completado()) {
+        Registro simulado completado. Tu sesión ya está activa. <a routerLink="/catalogo">Ir al catálogo</a>
+      }
+    </p>
+
+    <p class="account-link">¿Ya tienes cuenta? <a routerLink="/InicioSesion">Inicia sesión</a></p>
+  </div>
+</section>

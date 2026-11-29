@@ -3,20 +3,42 @@
     <div class="login-emblem" aria-hidden="true"><span></span></div>
     <p class="eyebrow">TU CUENTA EN POKETIENDA</p>
     <h1 id="login-title">¡Qué bueno verte de nuevo!</h1>
-    <p class="intro">Inicia sesión para volver a tu aventura.</p>
+    <p class="intro">Inicia sesión para consultar tu saldo, confirmar pedidos y ver tu inventario.</p>
 
-    <form>
+    <form [formGroup]="formulario" (ngSubmit)="iniciar()" novalidate>
       <div class="field">
         <label for="usuario">Usuario</label>
-        <input id="usuario" name="usuario" type="text" placeholder="Escribe tu usuario" autocomplete="username" />
+        <input id="usuario" formControlName="usuario" type="text" placeholder="Escribe tu usuario" autocomplete="username" [attr.aria-invalid]="invalido('usuario')" />
+        @if (invalido('usuario')) {
+          <p class="field-error">Ingresa tu nombre de usuario.</p>
+        }
       </div>
       <div class="field">
         <label for="contrasena">Contraseña</label>
-        <input id="contrasena" name="contrasena" type="password" placeholder="Escribe tu contraseña" autocomplete="current-password" />
+        <input id="contrasena" formControlName="contrasena" type="password" placeholder="Escribe tu contraseña" autocomplete="current-password" [attr.aria-invalid]="invalido('contrasena')" />
+        @if (invalido('contrasena')) {
+          <p class="field-error">Ingresa tu contraseña.</p>
+        }
       </div>
-      <button class="button login-button" type="button" >Iniciar sesión</button>
-      <p class="notice">El inicio de sesión aún está en preparación.</p>
+
+      @if (errorLogin()) {
+        <p class="form-error" role="alert">{{ errorLogin() }}</p>
+      }
+
+      <button class="button login-button" type="submit">Iniciar sesión</button>
       <a class="button secondary" routerLink="/RegistrarUsuario">Crear una cuenta</a>
     </form>
+
+    <div class="demo-accounts">
+      <p class="demo-title">Cuentas de prueba (académicas)</p>
+      <div class="demo-buttons">
+        <button type="button" class="button secondary demo-btn" (click)="usarCuentaDemo('ash', 'pikachu123')">
+          Cliente: ash / pikachu123
+        </button>
+        <button type="button" class="button secondary demo-btn" (click)="usarCuentaDemo('admin', 'admin123')">
+          Admin: admin / admin123
+        </button>
+      </div>
+    </div>
   </div>
 </section>

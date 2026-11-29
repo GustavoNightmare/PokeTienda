@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { ListaPokemons } from './lista-pokemons';
 import { afterEach, vi } from 'vitest';
 
@@ -10,6 +11,7 @@ describe('ListaPokemons', () => {
     vi.useFakeTimers();
     await TestBed.configureTestingModule({
       imports: [ListaPokemons],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ListaPokemons);

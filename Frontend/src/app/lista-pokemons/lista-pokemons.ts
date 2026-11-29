@@ -2,11 +2,12 @@ import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DecimalPipe } from '@angular/common';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { Pokemon, TipoPokemon } from '../interfaces/pokemon';
+import { TraerCarrito } from '../servicios/traer-carrito';
 import { TraerPokemons } from '../servicios/traer-pokemons';
 import { FiltrosPokemon } from '../filtros-pokemon/filtros-pokemon';
-
 
 interface FiltrosCatalogo {
   tipos: TipoPokemon[];
@@ -26,24 +27,28 @@ function validarPrecios(control: AbstractControl): ValidationErrors | null {
 const FILTROS_INICIALES: FiltrosCatalogo = { tipos: [], minimo: 0, maximo: Infinity, soloDisponibles: false };
 
 @Component({
-  imports: [ReactiveFormsModule, DecimalPipe, FiltrosPokemon],
-  selector: 'app-lista-pokemons', 
+  imports: [ReactiveFormsModule, DecimalPipe, RouterLink, FiltrosPokemon],
+  selector: 'app-lista-pokemons',
   styleUrl: './lista-pokemons.css',
   templateUrl: './lista-pokemons.html',
 })
 export class ListaPokemons {
   private readonly servicio = inject(TraerPokemons);
+  protected readonly carrito = inject(TraerCarrito);
   private readonly destroyRef = inject(DestroyRef);
   private consulta?: Subscription;
 
   readonly tipos: TipoPokemon[] = ['Planta', 'Veneno', 'Fuego', 'Agua', 'Eléctrico', 'Fantasma', 'Normal'];
-  readonly pokemons = signal<Pokemon[]>([]);
+  readonly pokemons = computed(() => (this.estado() === 'listo' ? this.servicio.catalogoActivo() : this.pokemonsCarga()));
+  private readonly pokemonsCarga = signal<Pokemon[]>([]);
   readonly estado = signal<'cargando' | 'listo' | 'error'>('cargando');
   readonly busqueda = signal('');
   readonly orden = signal('destacados');
   readonly filtrosAbiertos = signal(false);
   readonly filtros = signal<FiltrosCatalogo>(FILTROS_INICIALES);
   readonly mensajeFiltros = signal('');
+  readonly avisoCarrito = signal<{ id: number; texto: string; error: boolean } | null>(null);
+
   readonly formulario = new FormGroup({
     tipos: new FormControl<TipoPokemon[]>([], { nonNullable: true }),
     minimo: new FormControl('', { nonNullable: true }),
@@ -80,8 +85,8 @@ export class ListaPokemons {
     this.consulta?.unsubscribe();
     this.estado.set('cargando');
     this.consulta = this.servicio.obtenerPokemons(simularError).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (pokemons) => { this.pokemons.set(pokemons); this.estado.set('listo'); },
-      error: () => { this.pokemons.set([]); this.estado.set('error'); },
+      next: (pokemons) => { this.pokemonsCarga.set(pokemons); this.estado.set('listo'); },
+      error: () => { this.pokemonsCarga.set([]); this.estado.set('error'); },
     });
   }
 
@@ -107,6 +112,11 @@ export class ListaPokemons {
     this.busqueda.set('');
     this.orden.set('destacados');
     this.mensajeFiltros.set('Búsqueda y filtros restablecidos.');
+  }
+
+  agregarAlCarrito(pokemon: Pokemon): void {
+    const res = this.carrito.agregar(pokemon, 1);
+    this.avisoCarrito.set({ id: pokemon.id, texto: res.mensaje, error: !res.ok });
   }
 
   private normalizar(valor: string): string {

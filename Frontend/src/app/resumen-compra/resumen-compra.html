@@ -1,1 +1,112 @@
-<p>resumen-compra works!</p>
+<section class="checkout-shell" aria-labelledby="checkout-title">
+  <div class="checkout-head">
+    <div>
+      <h1 id="checkout-title">Carrito y resumen del pedido</h1>
+      <p>Revisa tus Pokémon seleccionados, completa los datos de entrega y confirma con tus créditos virtuales.</p>
+    </div>
+    <a class="button secondary" routerLink="/catalogo">Seguir explorando</a>
+  </div>
+
+  @if (pedidoConfirmado(); as pedido) {
+    <div class="success-panel" role="status">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18"/><path d="m16 24 6 6 11-12"/></svg>
+      <h2>¡Pedido {{ pedido.id }} confirmado!</h2>
+      <p>Se descontaron <strong>{{ pedido.total | number:'1.0-0' }} créditos</strong> y tus nuevos Pokémon ya están en tu inventario personal.</p>
+      <div class="success-meta">
+        <span><strong>Destinatario:</strong> {{ pedido.datosEntrega.nombreDestinatario }}</span>
+        <span><strong>Entrega en:</strong> {{ pedido.datosEntrega.direccion }}, {{ pedido.datosEntrega.ciudad }}</span>
+      </div>
+      <div class="success-actions">
+        <a class="button" routerLink="/inventario">Ver mi inventario</a>
+        <a class="button secondary" routerLink="/pedidos">Ver historial de pedidos</a>
+        <a class="button secondary" routerLink="/catalogo">Volver al catálogo</a>
+      </div>
+    </div>
+  } @else {
+    <div class="checkout-layout">
+      <div class="cart-column">
+        <app-lista-carrito />
+      </div>
+
+      <aside class="summary-column" aria-label="Resumen y datos de entrega">
+        <div class="summary-card">
+          <h2>Resumen del pedido</h2>
+          <dl class="totals">
+            <div>
+              <dt>Unidades</dt>
+              <dd>{{ carrito.totalUnidades() }}</dd>
+            </div>
+            <div>
+              <dt>Total a pagar</dt>
+              <dd class="total-amount">{{ carrito.totalCreditos() | number:'1.0-0' }} créditos</dd>
+            </div>
+            @if (usuarioService.usuarioActual(); as usuario) {
+              <div>
+                <dt>Tu saldo actual</dt>
+                <dd>{{ usuario.creditos | number:'1.0-0' }} créditos</dd>
+              </div>
+              <div>
+                <dt>Saldo restante</dt>
+                <dd [class.insufficient]="saldoInsuficiente()">
+                  {{ (usuario.creditos - carrito.totalCreditos()) | number:'1.0-0' }} créditos
+                </dd>
+              </div>
+            }
+          </dl>
+
+          @if (saldoInsuficiente()) {
+            <p class="alert-box" role="alert">
+              Saldo insuficiente. Quita algún Pokémon o recarga créditos de prueba en tu inventario.
+            </p>
+          }
+
+          @if (!usuarioService.estaAutenticado()) {
+            <div class="login-prompt">
+              <p>Inicia sesión para confirmar tu pedido y guardar tus Pokémon en tu inventario.</p>
+              <a class="button full-width" routerLink="/InicioSesion">Iniciar sesión</a>
+            </div>
+          } @else if (carrito.items().length > 0) {
+            <form class="delivery-form" [formGroup]="formularioEntrega" (ngSubmit)="confirmarCompra()" novalidate>
+              <h3>Datos de entrega</h3>
+
+              <div class="field">
+                <label for="nombreDestinatario">Nombre de quien recibe</label>
+                <input id="nombreDestinatario" formControlName="nombreDestinatario" type="text" placeholder="Ej. Ash Ketchum" [attr.aria-invalid]="invalido('nombreDestinatario')">
+                @if (invalido('nombreDestinatario')) { <p class="field-error">Ingresa un nombre válido (mínimo 3 caracteres).</p> }
+              </div>
+
+              <div class="field">
+                <label for="telefono">Teléfono de contacto</label>
+                <input id="telefono" formControlName="telefono" type="tel" inputmode="numeric" placeholder="Ej. 3001234567" [attr.aria-invalid]="invalido('telefono')">
+                @if (invalido('telefono')) { <p class="field-error">Ingresa entre 7 y 15 dígitos sin espacios.</p> }
+              </div>
+
+              <div class="field">
+                <label for="ciudad">Ciudad</label>
+                <input id="ciudad" formControlName="ciudad" type="text" placeholder="Ej. Pueblo Paleta" [attr.aria-invalid]="invalido('ciudad')">
+                @if (invalido('ciudad')) { <p class="field-error">Ingresa la ciudad de entrega.</p> }
+              </div>
+
+              <div class="field">
+                <label for="direccion">Dirección</label>
+                <input id="direccion" formControlName="direccion" type="text" placeholder="Ej. Calle 10 # 25-30" [attr.aria-invalid]="invalido('direccion')">
+                @if (invalido('direccion')) { <p class="field-error">Ingresa una dirección válida (mínimo 5 caracteres).</p> }
+              </div>
+
+              <div class="field">
+                <label for="notas">Notas adicionales (opcional)</label>
+                <input id="notas" formControlName="notas" type="text" placeholder="Indicaciones para la entrega">
+              </div>
+
+              @if (errorCompra()) {
+                <p class="alert-box" role="alert">{{ errorCompra() }}</p>
+              }
+
+              <button type="submit" class="button full-width" [disabled]="saldoInsuficiente()">Confirmar pedido</button>
+            </form>
+          }
+        </div>
+      </aside>
+    </div>
+  }
+</section>
