@@ -4,17 +4,11 @@ import { DecimalPipe } from '@angular/common';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
+import { FiltrosCatalogo } from '../interfaces/filtros-catalogo';
 import { Pokemon, TipoPokemon } from '../interfaces/pokemon';
 import { TraerCarrito } from '../servicios/traer-carrito';
 import { TraerPokemons } from '../servicios/traer-pokemons';
 import { FiltrosPokemon } from '../filtros-pokemon/filtros-pokemon';
-
-interface FiltrosCatalogo {
-  tipos: TipoPokemon[];
-  minimo: number;
-  maximo: number;
-  soloDisponibles: boolean;
-}
 
 function validarPrecios(control: AbstractControl): ValidationErrors | null {
   const { minimo, maximo } = control.value as { minimo: string; maximo: string };

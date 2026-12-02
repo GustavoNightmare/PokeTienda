@@ -73,7 +73,7 @@ describe('RegistrarUsuario', () => {
 
   it('permite abrir el registro desde su ruta', async () => {
     const harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl('/RegistrarUsuario', RegistrarUsuario);
+    await harness.navigateByUrl('/registro', RegistrarUsuario);
     expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toContain('Regístrate');
   });
 });

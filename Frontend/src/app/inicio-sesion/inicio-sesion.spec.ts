@@ -22,6 +22,6 @@ describe('InicioSesion', () => {
   });
 
   it('ofrece un enlace al registro', () => {
-    expect(fixture.nativeElement.querySelector('a')?.getAttribute('href')).toBe('/RegistrarUsuario');
+    expect(fixture.nativeElement.querySelector('a')?.getAttribute('href')).toBe('/registro');
   });
 });

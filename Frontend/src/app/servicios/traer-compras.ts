@@ -1,6 +1,7 @@
 import { inject, Service, signal } from '@angular/core';
 import { ItemCarrito } from '../interfaces/carrito';
 import { Compras, DatosEntrega, DetalleCompra, EstadoPedido } from '../interfaces/compras';
+import { Pokemon } from '../interfaces/pokemon';
 import { Usuarios } from '../interfaces/usuarios';
 import { TraerCarrito } from './traer-carrito';
 import { TraerPokemons } from './traer-pokemons';
@@ -60,6 +61,13 @@ const PEDIDOS_DE_PRUEBA: Compras[] = [
   },
 ];
 
+/** Fecha AAAA-MM-DD según el reloj del usuario (toISOString usaría UTC y en Colombia adelantaría el día después de las 7 p. m.). */
+export function fechaLocal(fecha: Date): string {
+  const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+  const dia = String(fecha.getDate()).padStart(2, '0');
+  return `${fecha.getFullYear()}-${mes}-${dia}`;
+}
+
 @Service()
 export class TraerCompras {
   private readonly pedidosSignal = signal<Compras[]>([...PEDIDOS_DE_PRUEBA]);
@@ -82,7 +90,8 @@ export class TraerCompras {
       return { ok: false, error: 'Tu carrito está vacío.' };
     }
 
-    // Validar stock actual y estado activo en catálogo
+    // Validar contra el catálogo ACTUAL (stock, estado y precio vigente), no contra la copia del carrito.
+    const lineas: { pokemon: Pokemon; cantidad: number }[] = [];
     for (const item of items) {
       const actual = this.catalogoService.obtenerPorId(item.pokemon.id);
       if (!actual || !actual.activo || actual.stock < item.cantidad) {
@@ -91,9 +100,10 @@ export class TraerCompras {
           error: `No hay suficiente stock de ${item.pokemon.nombre} (disponible: ${actual?.activo ? actual.stock : 0}).`,
         };
       }
+      lineas.push({ pokemon: actual, cantidad: item.cantidad });
     }
 
-    const total = items.reduce((acc, item) => acc + item.pokemon.precio * item.cantidad, 0);
+    const total = lineas.reduce((acc, linea) => acc + linea.pokemon.precio * linea.cantidad, 0);
     if (usuario.creditos < total) {
       return {
         ok: false,
@@ -107,11 +117,11 @@ export class TraerCompras {
     }
 
     this.catalogoService.descontarStock(
-      items.map((i) => ({ pokemonId: i.pokemon.id, cantidad: i.cantidad }))
+      lineas.map((i) => ({ pokemonId: i.pokemon.id, cantidad: i.cantidad }))
     );
 
-    const fecha = new Date().toISOString().slice(0, 10);
-    const detalles: DetalleCompra[] = items.map((i) => ({
+    const fecha = fechaLocal(new Date());
+    const detalles: DetalleCompra[] = lineas.map((i) => ({
       pokemonId: i.pokemon.id,
       nombre: i.pokemon.nombre,
       imagen: i.pokemon.imagen,

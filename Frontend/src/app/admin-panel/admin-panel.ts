@@ -9,6 +9,12 @@ import { TraerCompras } from '../servicios/traer-compras';
 import { TraerPokemons } from '../servicios/traer-pokemons';
 import { ValidarUsuario } from '../servicios/validar-usuario';
 
+/** Acepta solo enteros (sin punto decimal ni signo). */
+const SOLO_ENTEROS = /^\d+$/;
+/** Ruta local (/images/...) o URL http(s). */
+const RUTA_IMAGEN = /^(\/|https?:\/\/)\S+$/;
+const URL_ARTE_OFICIAL = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork';
+
 @Component({
   imports: [DecimalPipe, ReactiveFormsModule, RouterLink],
   selector: 'app-admin-panel',
@@ -38,13 +44,12 @@ export class AdminPanel {
   readonly estadosPedido: EstadoPedido[] = ['Confirmado', 'En preparación', 'Entregado'];
 
   protected readonly formulario = this.fb.nonNullable.group({
-    id: [null as number | null, [Validators.required, Validators.min(1), Validators.max(9999)]],
+    id: [null as number | null, [Validators.required, Validators.min(1), Validators.max(9999), Validators.pattern(SOLO_ENTEROS)]],
     nombre: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(60), Validators.pattern(/\S/)]],
     tipos: [['Normal'] as TipoPokemon[], [Validators.required]],
-    precio: [300, [Validators.required, Validators.min(1)]],
-    stock: [5, [Validators.required, Validators.min(0)]],
-    imagen: ['/images/pokemon/133.png', [Validators.required]],
-    ilustracion: ['eevee'],
+    precio: [300, [Validators.required, Validators.min(1), Validators.pattern(SOLO_ENTEROS)]],
+    stock: [5, [Validators.required, Validators.min(0), Validators.pattern(SOLO_ENTEROS)]],
+    imagen: ['/images/pokemon/133.png', [Validators.required, Validators.pattern(RUTA_IMAGEN)]],
     descripcion: ['', [Validators.required, Validators.minLength(5), Validators.maxLength(240), Validators.pattern(/\S/)]],
   });
 
@@ -56,12 +61,33 @@ export class AdminPanel {
     this.formulario.controls.tipos.setValue(siguientes);
   }
 
+  protected invalido(campo: keyof typeof this.formulario.controls): boolean {
+    const control = this.formulario.controls[campo];
+    return control.touched && control.invalid;
+  }
+
+  protected esImagenLocal(ruta: string): boolean {
+    return this.imagenesLocales.some((i) => i.value === ruta);
+  }
+
   protected seleccionarImagen(ruta: string): void {
-    const encontrada = this.imagenesLocales.find((i) => i.value === ruta);
-    this.formulario.patchValue({
-      imagen: ruta,
-      ilustracion: encontrada?.ilustracion ?? 'eevee',
-    });
+    if (ruta) this.formulario.controls.imagen.setValue(ruta);
+  }
+
+  /** Completa la imagen con la ilustración oficial de PokeAPI según el número de Pokédex. */
+  protected usarArteOficial(): void {
+    const id = this.formulario.getRawValue().id;
+    if (!id || !Number.isInteger(Number(id))) {
+      this.mensajeAdmin.set({ texto: 'Escribe primero un número de Pokédex válido.', error: true });
+      return;
+    }
+    this.formulario.controls.imagen.setValue(`${URL_ARTE_OFICIAL}/${id}.png`);
+    this.formulario.controls.imagen.markAsTouched();
+  }
+
+  /** La ilustración (colores de la tarjeta) depende de la imagen elegida; si es externa usa el estilo neutro. */
+  private ilustracionPara(ruta: string): string {
+    return this.imagenesLocales.find((i) => i.value === ruta)?.ilustracion ?? 'generica';
   }
 
   protected editarPokemon(pokemon: Pokemon): void {
@@ -74,7 +100,6 @@ export class AdminPanel {
       precio: pokemon.precio,
       stock: pokemon.stock,
       imagen: pokemon.imagen,
-      ilustracion: pokemon.ilustracion,
       descripcion: pokemon.descripcion,
     });
     this.formulario.controls.id.disable();
@@ -90,7 +115,6 @@ export class AdminPanel {
       precio: 300,
       stock: 5,
       imagen: '/images/pokemon/133.png',
-      ilustracion: 'eevee',
       descripcion: '',
     });
   }
@@ -113,10 +137,10 @@ export class AdminPanel {
         precio: Number(raw.precio),
         stock: Number(raw.stock),
         imagen: raw.imagen,
-        ilustracion: raw.ilustracion,
+        ilustracion: this.ilustracionPara(raw.imagen),
         descripcion: raw.descripcion.trim(),
       });
-      this.carritoService.sincronizarConCatalogo(this.catalogoService.catalogo());
+      this.carritoService.sincronizarConCatalogo(this.catalogoService.catalogoActivo());
       this.mensajeAdmin.set({ texto: `Se actualizó ${raw.nombre} correctamente.`, error: false });
       this.cancelarEdicion();
       return;
@@ -129,7 +153,7 @@ export class AdminPanel {
       precio: Number(raw.precio),
       stock: Number(raw.stock),
       imagen: raw.imagen,
-      ilustracion: raw.ilustracion,
+      ilustracion: this.ilustracionPara(raw.imagen),
       descripcion: raw.descripcion.trim(),
       activo: true,
     });

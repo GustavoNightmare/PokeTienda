@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ValidarUsuario } from '../servicios/validar-usuario';
 
 @Component({
@@ -13,6 +13,7 @@ export class InicioSesion {
   private readonly fb = inject(FormBuilder);
   private readonly usuarioService = inject(ValidarUsuario);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   protected readonly errorLogin = signal('');
   protected readonly formulario = this.fb.nonNullable.group({
@@ -42,6 +43,9 @@ export class InicioSesion {
       return;
     }
 
-    this.router.navigateByUrl(res.usuario?.rol === 'admin' ? '/admin' : '/catalogo');
+    // Si un guard nos envió aquí, volvemos a la página que el usuario quería ver.
+    const volverA = this.route.snapshot.queryParamMap.get('volverA');
+    const destinoPorRol = res.usuario?.rol === 'admin' ? '/admin' : '/catalogo';
+    this.router.navigateByUrl(volverA?.startsWith('/') ? volverA : destinoPorRol);
   }
 }

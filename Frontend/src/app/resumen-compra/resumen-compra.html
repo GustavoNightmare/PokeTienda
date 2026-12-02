@@ -63,7 +63,7 @@
           @if (!usuarioService.estaAutenticado()) {
             <div class="login-prompt">
               <p>Inicia sesión para confirmar tu pedido y guardar tus Pokémon en tu inventario.</p>
-              <a class="button full-width" routerLink="/InicioSesion">Iniciar sesión</a>
+              <a class="button full-width" routerLink="/iniciar-sesion">Iniciar sesión</a>
             </div>
           } @else if (carrito.items().length > 0) {
             <form class="delivery-form" [formGroup]="formularioEntrega" (ngSubmit)="confirmarCompra()" novalidate>

@@ -40,5 +40,10 @@ input, select { width: 100%; min-width: 0; min-height: 42px; padding: 8px 10px; 
 .order-total { margin: 8px 0 0; font-size: .9375rem; }
 .state-panel { padding: 48px 24px; text-align: center; background: var(--surface); border: 1px solid var(--divider); border-radius: 9px; }
 .state-panel p { color: var(--muted); margin: 10px 0 22px; }
+.field-error { margin: 0; font-size: .8125rem; font-weight: 700; color: var(--error); }
+.field-help { margin: 0; font-size: .75rem; color: var(--muted); }
+.image-row { display: flex; gap: 8px; }
+.image-row .mini-btn { flex-shrink: 0; min-height: 42px; }
+.image-preview { width: 96px; height: 96px; object-fit: contain; background: var(--canvas); border: 1px solid var(--divider); border-radius: 6px; }
 @media (max-width: 900px) { .admin-grid { grid-template-columns: 1fr; } }
 @media (max-width: 500px) { .form-row { grid-template-columns: 1fr; } }

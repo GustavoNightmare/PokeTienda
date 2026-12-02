@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Curso de Angular con PokeTienda</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.9.0/styles/github.min.css">
+<style>
+@font-face { font-family: 'Nunito'; src: url('../Frontend/public/fonts/nunito-latin.woff2') format('woff2'); font-weight: 400 900; font-display: swap; }
+:root {
+  --canvas: #f5f6ed; --surface: #fefff9; --header: #59683e; --on-header: #fff; --text: #303c27; --muted: #576247;
+  --action: #e4d79d; --on-action: #3a3e23; --focus: #536533; --border: #7d8867; --divider: #dadfcb; --contour: #e5eacf;
+  --error: #98432f; --down: #2f6d8a; --down-bg: #e3f0f5; --up: #a4572b; --up-bg: #f8e7da; --ok: #3f7a3a; --ok-bg: #e5f1dc;
+  --mono: ui-monospace, 'Cascadia Code', 'Consolas', monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 20px; }
+body { margin: 0; font-family: 'Nunito', system-ui, sans-serif; color: var(--text); background: var(--canvas); line-height: 1.6; font-size: 16px; }
+code, pre { font-variant-ligatures: none; }
+code { font-family: var(--mono); font-size: .86em; background: var(--contour); padding: 1px 5px; border-radius: 4px; }
+pre code { background: none; padding: 0; }
+a { color: var(--focus); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+/* layout */
+.shell { display: grid; grid-template-columns: 290px minmax(0, 1fr); min-height: 100vh; }
+.side { position: sticky; top: 0; height: 100vh; overflow-y: auto; background: var(--header); color: var(--on-header); padding: 26px 16px 30px; }
+.brand { display: flex; gap: 10px; align-items: center; font-weight: 900; font-size: 1.15rem; margin: 0 8px 4px; }
+.brand svg { width: 30px; height: 30px; flex-shrink: 0; }
+.side p.sub { margin: 0 8px 18px; font-size: .82rem; color: #e5e9cf; }
+.progress { margin: 0 8px 18px; }
+.progress div { height: 8px; background: rgba(255,255,255,.18); border-radius: 99px; overflow: hidden; }
+.progress div span { display: block; height: 100%; width: 0; background: var(--action); transition: width .4s; }
+.progress small { display: block; margin-top: 6px; font-size: .78rem; color: #e5e9cf; }
+.side nav a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 6px; color: var(--on-header); text-decoration: none; font-size: .9rem; font-weight: 700; }
+.side nav a span { font-family: var(--mono); font-size: .75rem; opacity: .7; width: 20px; }
+.side nav a:hover { background: rgba(255,255,255,.1); }
+.side nav a.active { background: var(--action); color: var(--on-action); }
+.side nav a.active span { opacity: 1; }
+.done-dot { margin-left: auto; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid currentColor; opacity: .5; flex-shrink: 0; }
+a.done .done-dot { background: currentColor; opacity: 1; }
+main { padding: 40px clamp(18px, 4vw, 64px) 120px; max-width: 1180px; }
+.hero { padding: 8px 0 30px; border-bottom: 2px solid var(--divider); margin-bottom: 10px; }
+.hero small { font-weight: 800; letter-spacing: .08em; color: var(--muted); font-size: .78rem; }
+.hero h1 { margin: 6px 0 8px; font-size: clamp(2rem, 4.4vw, 3.1rem); line-height: 1.08; font-weight: 900; letter-spacing: -.02em; }
+.hero p { margin: 0; max-width: 680px; color: var(--muted); font-size: 1.08rem; }
+.lesson { padding: 56px 0 10px; border-bottom: 2px solid var(--divider); }
+.lesson-head .lnum { display: inline-block; font-family: var(--mono); font-size: .8rem; font-weight: 700; background: var(--header); color: var(--on-header); padding: 3px 10px; border-radius: 4px; }
+.lesson-head h2 { margin: 10px 0 2px; font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.15; font-weight: 900; }
+.lesson-head p { margin: 0 0 22px; color: var(--muted); font-weight: 700; }
+h3 { margin: 34px 0 12px; font-size: 1.25rem; font-weight: 900; }
+.lead { font-size: 1.1rem; }
+.muted { color: var(--muted); }
+.tag { display: inline-block; vertical-align: middle; font-size: .68rem; font-weight: 900; text-transform: uppercase; letter-spacing: .05em; background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok); padding: 0 6px; border-radius: 4px; }
+.lesson-foot { margin: 30px 0 0; }
+.mark { display: inline-flex; gap: 10px; align-items: center; font-weight: 800; padding: 10px 14px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); cursor: pointer; min-height: 44px; }
+.mark input { width: 18px; height: 18px; accent-color: var(--focus); }
+
+/* annotated code */
+.ann { margin: 18px 0 24px; background: var(--surface); border: 1px solid var(--divider); border-radius: 9px; overflow: hidden; }
+.ann-title { display: flex; justify-content: space-between; gap: 10px; padding: 8px 14px; background: var(--contour); font-family: var(--mono); font-size: .8rem; font-weight: 700; }
+.ann-title em { font-style: normal; color: var(--muted); }
+.ann .row { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); border-top: 1px solid transparent; }
+.ann .row pre { margin: 0; padding: 1px 14px; overflow-x: auto; font-size: .82rem; line-height: 1.65; white-space: pre; }
+.ann .row .note { padding: 1px 14px; font-size: .86rem; line-height: 1.55; color: var(--muted); border-left: 1px solid var(--divider); }
+.ann .row.has-note { background: rgba(228,215,157,.08); }
+.ann .row.has-note .note { color: var(--text); border-left: 3px solid var(--action); padding-top: 3px; padding-bottom: 3px; }
+.ann .row:hover { background: rgba(228,215,157,.32); }
+.ann .row:first-of-type pre, .ann .row:first-of-type .note { padding-top: 10px; }
+.ann .row:last-child pre, .ann .row:last-child .note { padding-bottom: 10px; }
+.ann .note code { background: var(--contour); }
+.ann.plain pre { margin: 0; padding: 14px; overflow-x: auto; font-size: .85rem; }
+.hljs { background: transparent !important; padding: 0 !important; }
+
+/* diagrams */
+.diagram { margin: 22px 0 26px; padding: 18px; background: var(--surface); border: 1px solid var(--divider); border-radius: 9px; overflow-x: auto; }
+.diagram pre.mermaid { margin: 0; display: flex; justify-content: center; font-family: var(--mono); font-size: .8rem; white-space: pre; }
+.diagram figcaption { margin-top: 12px; font-size: .88rem; color: var(--muted); text-align: center; }
+
+/* callouts */
+.callout { display: grid; gap: 4px; margin: 20px 0; padding: 14px 18px; border-radius: 8px; border: 1px solid; }
+.callout.info { background: var(--down-bg); border-color: #9cc3d4; }
+.callout.ok { background: var(--ok-bg); border-color: #a8cb98; }
+.callout.warn { background: var(--up-bg); border-color: #dfb08f; }
+.callout strong { font-weight: 900; }
+
+/* tables */
+.table-wrap { overflow-x: auto; margin: 14px 0 22px; border: 1px solid var(--divider); border-radius: 9px; background: var(--surface); }
+table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--divider); vertical-align: top; }
+th { background: var(--contour); font-weight: 900; }
+tr:last-child td { border-bottom: 0; }
+td.bad { color: var(--error); font-weight: 800; } td.good { color: var(--ok); font-weight: 800; }
+
+/* blocks */
+.map { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 22px 0; }
+.map-col { background: var(--surface); border: 1px solid var(--divider); border-radius: 9px; padding: 16px 18px; }
+.map-col h4 { margin: 0 0 6px; font-size: .8rem; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.map-col ol { margin: 0; padding-left: 22px; font-weight: 700; }
+.quad, .symbols, .sig-grid, .services, .changes { display: grid; gap: 12px; margin: 16px 0 22px; }
+.quad { grid-template-columns: repeat(4, 1fr); }
+.quad div, .symbols div, .sig-grid div, .services div, .changes div { background: var(--surface); border: 1px solid var(--divider); border-radius: 9px; padding: 14px 16px; display: grid; gap: 4px; align-content: start; }
+.quad b { font-family: var(--mono); font-size: 1.3rem; color: var(--focus); }
+.symbols { grid-template-columns: repeat(4, 1fr); }
+.symbols code { font-size: 1.05rem; background: var(--action); color: var(--on-action); justify-self: start; padding: 3px 8px; }
+.symbols small { font-family: var(--mono); color: var(--muted); font-size: .75rem; }
+.sig-grid { grid-template-columns: repeat(3, 1fr); }
+.sig-grid code { justify-self: start; }
+.sig-grid span, .services span, .changes span { font-size: .9rem; color: var(--muted); }
+.services { grid-template-columns: repeat(2, 1fr); }
+.services b, .changes b { font-weight: 900; }
+.services code { font-size: .75rem; background: none; padding: 0; color: var(--focus); }
+.changes { grid-template-columns: repeat(3, 1fr); }
+.changes div { border-left: 4px solid var(--ok); }
+.io { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
+.io div { display: grid; gap: 4px; padding: 16px 18px; border-radius: 9px; border: 2px solid; }
+.io b { font-family: var(--mono); font-size: 1.2rem; }
+.io-down { background: var(--down-bg); border-color: var(--down) !important; } .io-down b { color: var(--down); }
+.io-up { background: var(--up-bg); border-color: var(--up) !important; } .io-up b { color: var(--up); }
+.states { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 16px 0; }
+.states div { background: var(--surface); border: 1px solid var(--divider); border-radius: 8px; padding: 10px 14px; display: grid; }
+.states div.err { border-color: var(--error); }
+.states span { font-size: .82rem; color: var(--muted); }
+.states i { font-style: normal; font-weight: 900; color: var(--muted); }
+.testbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 14px 0; }
+.testbar .pass { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok); font-weight: 900; padding: 4px 12px; border-radius: 99px; }
+.testbar small { color: var(--muted); }
+.gloss { display: grid; grid-template-columns: max-content 1fr; gap: 8px 18px; background: var(--surface); border: 1px solid var(--divider); border-radius: 9px; padding: 18px 20px; }
+.gloss dt { font-weight: 900; } .gloss dd { margin: 0; color: var(--muted); }
+
+/* demos */
+.demo, .sim { margin: 16px 0 28px; padding: 16px; border: 2px dashed var(--border); border-radius: 12px; background: #fbfcf3; }
+.demo { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 14px; }
+.demo-col { background: var(--surface); border: 1px solid var(--divider); border-radius: 9px; padding: 12px; display: grid; gap: 10px; align-content: start; }
+.demo-col.store { border: 2px solid var(--focus); }
+.demo-label { font-size: .72rem; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.demo-btns { display: grid; gap: 8px; }
+button { font: inherit; cursor: pointer; min-height: 40px; padding: 7px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-weight: 800; }
+button:hover { background: var(--contour); }
+button.primary, .demo-btns button[data-add] { background: var(--action); border-color: var(--focus); color: var(--on-action); }
+.state { display: grid; gap: 3px; }
+.state span { font-family: var(--mono); font-size: .72rem; color: var(--muted); }
+.state pre { margin: 0; padding: 8px 10px; background: var(--canvas); border-radius: 6px; font-family: var(--mono); font-size: .76rem; white-space: pre-wrap; word-break: break-word; min-height: 34px; transition: background .4s; }
+.state.computed b { font-size: 1.35rem; font-weight: 900; transition: color .4s; }
+.flash { background: var(--action) !important; color: var(--on-action) !important; }
+.fake-nav { background: var(--header); color: #fff; padding: 10px 12px; border-radius: 6px; font-weight: 800; }
+.fake-nav small { display: block; font-weight: 600; opacity: .85; }
+.log { margin: 0; padding: 0 0 0 18px; font-family: var(--mono); font-size: .74rem; max-height: 180px; overflow-y: auto; color: var(--muted); }
+.log li { margin: 2px 0; }
+.log li.new { color: var(--text); font-weight: 700; }
+.log .up { color: var(--up); } .log .down { color: var(--down); } .log .sig { color: var(--ok); }
+
+.sim { display: grid; grid-template-columns: minmax(0, 1fr) 150px minmax(0, 1.15fr); gap: 0; align-items: stretch; }
+.sim-box { background: var(--surface); border-radius: 9px; padding: 14px; display: grid; gap: 10px; align-content: start; }
+.sim-box.child { border: 2px solid var(--up); }
+.sim-box.parent { border: 2px solid var(--down); }
+.sim-head { font-weight: 900; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.sim-head small { font-family: var(--mono); font-weight: 400; font-size: .7rem; color: var(--muted); width: 100%; }
+.badge { font-size: .66rem; letter-spacing: .06em; padding: 2px 7px; border-radius: 4px; color: #fff; }
+.child .badge { background: var(--up); } .parent .badge { background: var(--down); }
+.sim fieldset { border: 1px solid var(--divider); border-radius: 6px; padding: 6px 10px 10px; margin: 0; }
+.sim legend { font-size: .8rem; font-weight: 800; padding: 0 4px; }
+#sim-tipos { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+#sim-tipos label, .sim-check { display: inline-flex; gap: 5px; align-items: center; font-size: .86rem; font-weight: 700; }
+.sim input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--up); }
+.sim-prices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sim-prices label { display: grid; font-size: .78rem; font-weight: 800; gap: 3px; }
+.sim-prices input { font: inherit; min-height: 38px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 5px; width: 100%; background: #fff; }
+.sim-prices input.invalid { border-color: var(--error); background: #fbeeea; }
+.sim-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.sim-wire { position: relative; display: flex; flex-direction: column; justify-content: space-around; padding: 10px 8px; }
+.wire { text-align: center; font-family: var(--mono); font-size: .7rem; }
+.wire span { display: block; font-weight: 900; font-size: .85rem; }
+.wire em { font-style: normal; color: var(--muted); }
+.wire.down { color: var(--down); } .wire.up { color: var(--up); }
+.wire::after { content: ''; display: block; height: 3px; margin: 6px 4px 0; border-radius: 2px; }
+.wire.down::after { background: linear-gradient(90deg, var(--down) 60%, transparent 0) 0 0 / 10px 3px; }
+.wire.up::after { background: linear-gradient(90deg, var(--up) 60%, transparent 0) 0 0 / 10px 3px; }
+.packet { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(.6); opacity: 0; padding: 6px 8px; border-radius: 6px; font-family: var(--mono); font-size: .68rem; font-weight: 700; max-width: 145px; text-align: center; color: #fff; pointer-events: none; z-index: 2; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+.packet.go-up { background: var(--up); animation: toParent .9s ease forwards; }
+.packet.go-down { background: var(--down); animation: toChild .9s ease forwards; }
+@keyframes toParent { 0% { opacity: 0; transform: translate(-130%, -50%) scale(.7); } 25% { opacity: 1; } 80% { opacity: 1; transform: translate(20%, -50%) scale(1); } 100% { opacity: 0; transform: translate(40%, -50%) scale(.9); } }
+@keyframes toChild { 0% { opacity: 0; transform: translate(30%, -50%) scale(.7); } 25% { opacity: 1; } 80% { opacity: 1; transform: translate(-120%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-140%, -50%) scale(.9); } }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 34px; padding: 6px; background: var(--canvas); border-radius: 6px; }
+.chips span { font-size: .78rem; font-weight: 800; padding: 3px 8px; border-radius: 99px; background: var(--contour); border: 1px solid var(--divider); }
+.chips span.out { opacity: .3; text-decoration: line-through; }
+.chips em { font-size: .8rem; color: var(--muted); }
+.log.wide { grid-column: 1 / -1; margin-top: 14px; background: var(--surface); border: 1px solid var(--divider); border-radius: 8px; padding: 10px 10px 10px 30px; max-height: 220px; }
+.log .hint { list-style: none; margin-left: -18px; }
+
+/* quiz */
+.quiz { display: grid; gap: 14px; }
+.q { background: var(--surface); border: 1px solid var(--divider); border-radius: 9px; padding: 16px 18px; }
+.q p { margin: 0 0 10px; font-weight: 800; }
+.q .opts { display: grid; gap: 8px; }
+.q .opts button { text-align: left; font-weight: 700; }
+.q .opts button code { background: none; }
+.q.answered .opts button { cursor: default; }
+.q .opts button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+.q .opts button.wrong { background: #fbeeea; border-color: var(--error); color: var(--error); }
+.q .why { margin: 10px 0 0; font-size: .9rem; color: var(--muted); display: none; }
+.q.answered .why { display: block; }
+.score { font-weight: 900; font-size: 1.1rem; }
+
+/* mobile */
+.mobile-bar { display: none; }
+@media (max-width: 1100px) { .sim { grid-template-columns: 1fr; } .sim-wire { flex-direction: row; min-height: 90px; } .packet.go-up, .packet.go-down { animation-name: fadePulse; } .demo { grid-template-columns: 1fr; } .changes { grid-template-columns: 1fr 1fr; } }
+@keyframes fadePulse { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.7); } 30%, 75% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; } }
+@media (max-width: 900px) {
+  .shell { grid-template-columns: 1fr; }
+  .side { position: fixed; inset: 0 auto 0 0; width: 290px; z-index: 20; transform: translateX(-100%); transition: transform .25s; }
+  body.menu-open .side { transform: none; box-shadow: 0 0 0 100vmax rgba(0,0,0,.35); }
+  .mobile-bar { display: flex; position: sticky; top: 0; z-index: 10; align-items: center; gap: 12px; padding: 10px 16px; background: var(--header); color: #fff; font-weight: 900; }
+  .mobile-bar button { background: var(--action); color: var(--on-action); border: 0; min-height: 44px; }
+  main { padding-top: 20px; }
+  .ann .row { grid-template-columns: 1fr; }
+  .ann .row .note:empty { display: none; }
+  .ann .row.has-note .note { border-left: 3px solid var(--action); margin: 0 10px 6px; padding: 4px 10px; }
+  .map, .quad, .symbols, .sig-grid, .services, .io, .changes { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 560px) { .map, .quad, .symbols, .sig-grid, .services, .io, .changes { grid-template-columns: 1fr; } .gloss { grid-template-columns: 1fr; } .gloss dd { margin-bottom: 8px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<div class="mobile-bar"><button type="button" id="menu-btn" aria-expanded="false" aria-controls="side">☰ Lecciones</button><span>Curso PokeTienda</span></div>
+<div class="shell">
+  <aside class="side" id="side">
+    <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="#fefff9" stroke="#303c27" stroke-width="2"/><path d="M3 16a13 13 0 0 1 26 0Z" fill="#e4d79d" stroke="#303c27" stroke-width="2"/><circle cx="16" cy="16" r="4" fill="#fefff9" stroke="#303c27" stroke-width="2"/></svg>Angular con PokeTienda</div>
+    <p class="sub">Clase magistral sobre tu propio proyecto</p>
+    <div class="progress"><div><span id="prog-bar"></span></div><small id="prog-txt">0 de 16 lecciones</small></div>
+    <nav aria-label="Lecciones"><a href="#inicio" data-id="inicio"><span>00</span>Cómo usar este curso<i class="done-dot"></i></a><a href="#arranque" data-id="arranque"><span>01</span>Cómo arranca Angular<i class="done-dot"></i></a><a href="#generate" data-id="generate"><span>02</span>Lo que crea ng generate<i class="done-dot"></i></a><a href="#componente" data-id="componente"><span>03</span>Anatomía de un componente<i class="done-dot"></i></a><a href="#plantillas" data-id="plantillas"><span>04</span>Plantillas: los 4 símbolos<i class="done-dot"></i></a><a href="#interfaces" data-id="interfaces"><span>05</span>Interfaces: las fichas técnicas<i class="done-dot"></i></a><a href="#signals" data-id="signals"><span>06</span>Signals: datos que avisan<i class="done-dot"></i></a><a href="#servicios" data-id="servicios"><span>07</span>Servicios e inyección<i class="done-dot"></i></a><a href="#comunicacion" data-id="comunicacion"><span>08</span>Comunicación entre componentes<i class="done-dot"></i></a><a href="#formularios" data-id="formularios"><span>09</span>Formularios reactivos<i class="done-dot"></i></a><a href="#rutas" data-id="rutas"><span>10</span>Rutas y guards<i class="done-dot"></i></a><a href="#compra" data-id="compra"><span>11</span>El flujo completo de compra<i class="done-dot"></i></a><a href="#admin" data-id="admin"><span>12</span>El panel de administración<i class="done-dot"></i></a><a href="#observables" data-id="observables"><span>13</span>Observables y el backend futuro<i class="done-dot"></i></a><a href="#tests" data-id="tests"><span>14</span>Tests automáticos<i class="done-dot"></i></a><a href="#repaso" data-id="repaso"><span>15</span>Repaso, cambios y quiz<i class="done-dot"></i></a></nav>
+  </aside>
+  <main>
+    <header class="hero">
+      <small>DESARROLLO DE APLICACIONES WEB · PRIMERA ENTREGA</small>
+      <h1>Cómo está hecha PokeTienda, pieza por pieza.</h1>
+      <p>Desde <code>ng generate</code> hasta cómo hablan los filtros con el catálogo. Pasa el cursor sobre cualquier línea de código para resaltarla junto a su explicación.</p>
+    </header>
+    
+<section class="lesson" id="inicio" data-num="00">
+  <header class="lesson-head"><span class="lnum">Lección 00</span><h2>Cómo usar este curso</h2><p>El mapa antes del viaje</p></header>
+  
+<p class="lead">Este curso explica <strong>tu propio proyecto</strong>, PokeTienda, de abajo hacia arriba. Cada lección toma archivos reales de <code>Frontend/src/app</code> y los explica <strong>línea por línea</strong>: a la izquierda el código, a la derecha qué significa.</p>
+
+<div class="map">
+  <div class="map-col"><h4>Bases</h4><ol start="1"><li>Cómo arranca Angular</li><li>Lo que crea <code>ng generate</code></li><li>Anatomía de un componente</li><li>Plantillas</li><li>Interfaces</li></ol></div>
+  <div class="map-col"><h4>El cerebro</h4><ol start="6"><li>Signals</li><li>Servicios e inyección</li><li><strong>Comunicación entre componentes (filtros)</strong></li><li>Formularios reactivos</li><li>Rutas y guards</li></ol></div>
+  <div class="map-col"><h4>Todo junto</h4><ol start="11"><li>Flujo completo de compra</li><li>Panel de administración</li><li>Observables y backend futuro</li><li>Tests</li><li>Repaso, cambios y quiz</li></ol></div>
+</div>
+
+<aside class="callout info"><strong>Una idea para no perderte</strong><div>Angular es como una <strong>tienda física</strong>: los <em>componentes</em> son los mostradores que ve el cliente, los <em>servicios</em> son la bodega donde se guardan las cosas, las <em>interfaces</em> son las fichas que describen cada producto y el <em>router</em> es el letrero que te dice en qué pasillo estás. Usaremos esta metáfora todo el curso.</div></aside>
+
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  subgraph Mostradores["🧩 Componentes (lo que se ve)"]
+    LP[ListaPokemons]
+    FP[FiltrosPokemon]
+    IP[InformacionPokemons]
+    RC[ResumenCompra]
+    LC[ListaCarrito]
+    AP[AdminPanel]
+    BN[BarraNavegacion]
+  end
+  subgraph Bodega["📦 Servicios (los datos)"]
+    TP[(TraerPokemons)]
+    TC[(TraerCarrito)]
+    TCo[(TraerCompras)]
+    VU[(ValidarUsuario)]
+  end
+  LP --&gt; TP &amp; TC
+  FP -. "input/output" .- LP
+  IP --&gt; TP &amp; TC
+  RC --&gt; TC &amp; TCo &amp; VU
+  LC --&gt; TC
+  AP --&gt; TP &amp; TC &amp; TCo &amp; VU
+  BN --&gt; TC &amp; VU
+  TCo --&gt; TP &amp; TC &amp; VU</pre><figcaption>Vista general: cada flecha significa “este componente usa (inyecta) este servicio”.</figcaption></figure>
+
+  <footer class="lesson-foot"><label class="mark"><input type="checkbox" data-done="inicio"> Marcar lección como entendida</label></footer>
+</section>
+<section class="lesson" id="arranque" data-num="01">
+  <header class="lesson-head"><span class="lnum">Lección 01</span><h2>Cómo arranca Angular</h2><p>De index.html a la pantalla</p></header>
+  
+<p>Angular construye una <strong>SPA</strong> (<em>Single Page Application</em>): el navegador descarga <strong>una sola página HTML</strong> y luego JavaScript cambia lo que ves sin recargar. Por eso al pasar de “Catálogo” a “Carrito” la página no parpadea.</p>
+
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  A["index.html&lt;br/&gt;tiene &amp;lt;app-root&amp;gt;"] --&gt; B["main.ts&lt;br/&gt;bootstrapApplication(App, appConfig)"]
+  B --&gt; C["app.config.ts&lt;br/&gt;provideRouter(routes)"]
+  B --&gt; D["App (app.ts + app.html)"]
+  D --&gt; E["&amp;lt;app-barra-navegacion/&amp;gt;&lt;br/&gt;siempre visible"]
+  D --&gt; F["&amp;lt;router-outlet/&amp;gt;&lt;br/&gt;hueco que cambia según la URL"]
+  C --&gt; G["app.routes.ts&lt;br/&gt;/catalogo → ListaPokemons&lt;br/&gt;/carrito → ResumenCompra ..."]
+  G -. llena .-&gt; F</pre><figcaption>El orden de arranque de PokeTienda.</figcaption></figure>
+
+<figure class="ann"><div class="ann-title"><span>src/index.html</span><em>html</em></div><div class="row has-note"><pre><code class="language-html">&lt;body&gt;</code></pre><div class="note">Página única. Nunca se recarga mientras navegas.</div></div><div class="row has-note"><pre><code class="language-html">  &lt;app-root&gt;&lt;/app-root&gt;</code></pre><div class="note">Etiqueta “mágica”: Angular la reemplaza por el componente <code>App</code>.</div></div><div class="row"><pre><code class="language-html">&lt;/body&gt;</code></pre><div class="note"></div></div></figure>
+
+<figure class="ann"><div class="ann-title"><span>src/main.ts</span><em>typescript</em></div><div class="row has-note"><pre><code class="language-typescript">import { bootstrapApplication } from '@angular/platform-browser';</code></pre><div class="note">Función que “enciende” Angular en el navegador.</div></div><div class="row has-note"><pre><code class="language-typescript">import { appConfig } from './app/app.config';</code></pre><div class="note">Configuración global (router, etc.).</div></div><div class="row has-note"><pre><code class="language-typescript">import { App } from './app/app';</code></pre><div class="note">El componente raíz.</div></div><div class="row"><pre><code class="language-typescript"> ##!</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">bootstrapApplication(App, appConfig)</code></pre><div class="note">“Arranca usando App como raíz y con esta configuración”.</div></div><div class="row has-note"><pre><code class="language-typescript">  .catch((err) =&gt; console.error(err));</code></pre><div class="note">Si algo falla al arrancar, lo muestra en la consola.</div></div></figure>
+
+<figure class="ann"><div class="ann-title"><span>src/app/app.config.ts</span><em>typescript</em></div><div class="row"><pre><code class="language-typescript">export const appConfig: ApplicationConfig = {</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">  providers: [</code></pre><div class="note">“Proveedores”: cosas que estarán disponibles para TODA la app.</div></div><div class="row has-note"><pre><code class="language-typescript">    provideBrowserGlobalErrorListeners(),</code></pre><div class="note">Captura errores no manejados.</div></div><div class="row has-note"><pre><code class="language-typescript">    provideRouter(routes)</code></pre><div class="note">Activa el sistema de rutas con la tabla de <code>app.routes.ts</code>.</div></div><div class="row"><pre><code class="language-typescript">  ]</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">};</code></pre><div class="note"></div></div></figure>
+
+<figure class="ann"><div class="ann-title"><span>src/app/app.html</span><em>html</em></div><div class="row has-note"><pre><code class="language-html">&lt;a class="skip-link" href="#contenido"&gt;Saltar al catálogo&lt;/a&gt;</code></pre><div class="note">Accesibilidad: con Tab aparece para saltar el menú.</div></div><div class="row has-note"><pre><code class="language-html">&lt;app-barra-navegacion /&gt;</code></pre><div class="note">El componente BarraNavegacion. Está FUERA del router-outlet → no cambia nunca.</div></div><div class="row"><pre><code class="language-html">&lt;main id="contenido" class="page-shell" tabindex="-1"&gt;</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-html">  &lt;router-outlet /&gt;</code></pre><div class="note">El “hueco”: aquí Angular pinta el componente de la ruta actual.</div></div><div class="row"><pre><code class="language-html">&lt;/main&gt;</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-html">&lt;footer class="site-footer page-shell"&gt;...&lt;/footer&gt;</code></pre><div class="note">Pie de página fijo.</div></div></figure>
+
+<aside class="callout ok"><strong>Para recordar</strong><div><code>app.html</code> es el <strong>marco</strong> de la tienda. Solo cambia lo que está dentro de <code>&lt;router-outlet/&gt;</code>.</div></aside>
+
+  <footer class="lesson-foot"><label class="mark"><input type="checkbox" data-done="arranque"> Marcar lección como entendida</label></footer>
+</section>
+<section class="lesson" id="generate" data-num="02">
+  <header class="lesson-head"><span class="lnum">Lección 02</span><h2>Lo que crea ng generate</h2><p>Los ladrillos del proyecto</p></header>
+  
+<p>Cuando escribiste <code>ng generate</code> (o <code>ng g</code>), la CLI de Angular creó archivos con una plantilla base. Estos son los tipos que usa PokeTienda:</p>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Comando</th><th>Archivos creados</th><th>Para qué</th><th>Ejemplo en PokeTienda</th></tr></thead>
+<tbody>
+<tr><td><code>ng g component lista-carrito</code></td><td><code>.ts</code> <code>.html</code> <code>.css</code> <code>.spec.ts</code></td><td>Una pieza de pantalla</td><td>ListaCarrito, AdminPanel…</td></tr>
+<tr><td><code>ng g service servicios/traer-carrito</code></td><td><code>.ts</code> <code>.spec.ts</code></td><td>Guardar datos y lógica compartida</td><td>TraerCarrito, TraerCompras…</td></tr>
+<tr><td><code>ng g interface interfaces/pokemon</code></td><td><code>.ts</code></td><td>Describir la forma de un dato</td><td>Pokemon, Compras…</td></tr>
+<tr><td><code>ng g guard guards/auth</code></td><td><code>.ts</code> <code>.spec.ts</code></td><td>Proteger rutas</td><td>authGuard, adminGuard <span class="tag">nuevo</span></td></tr>
+</tbody></table></div>
+
+<h3>Los 4 archivos de un componente</h3>
+<div class="quad">
+  <div><b>.ts</b><span>El <em>cerebro</em>: datos y funciones (clase TypeScript).</span></div>
+  <div><b>.html</b><span>La <em>cara</em>: lo que se dibuja (plantilla).</span></div>
+  <div><b>.css</b><span>La <em>ropa</em>: estilos que SOLO afectan a ese componente.</span></div>
+  <div><b>.spec.ts</b><span>El <em>examen</em>: pruebas automáticas.</span></div>
+</div>
+
+<figure class="ann"><div class="ann-title"><span>Lo que generó hoy: ng g guard guards/auth --implements CanActivate</span><em>typescript</em></div><div class="row"><pre><code class="language-typescript">import { CanActivateFn } from '@angular/router';</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript"> ##!</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">export const authGuard: CanActivateFn = (route, state) =&gt; {</code></pre><div class="note">Lo que genera <code>ng g guard</code>: una función vacía…</div></div><div class="row has-note"><pre><code class="language-typescript">  return true;</code></pre><div class="note">…que deja pasar a todos. Nosotros le pusimos la lógica (lección 10).</div></div><div class="row"><pre><code class="language-typescript">};</code></pre><div class="note"></div></div></figure>
+
+<aside class="callout info"><strong>¿Por qué el .css no afecta a otros componentes?</strong><div>Angular “encapsula” los estilos: añade atributos invisibles a cada etiqueta para que <code>.price</code> de ListaPokemons no choque con <code>.price</code> de InformacionPokemons. Los estilos globales (colores <code>--action</code>, <code>.button</code>) están en <code>src/styles.css</code>.</div></aside>
+
+  <footer class="lesson-foot"><label class="mark"><input type="checkbox" data-done="generate"> Marcar lección como entendida</label></footer>
+</section>
+<section class="lesson" id="componente" data-num="03">
+  <header class="lesson-head"><span class="lnum">Lección 03</span><h2>Anatomía de un componente</h2><p>ListaCarrito línea por línea</p></header>
+  
+<p>Tomemos el componente más pequeño y completo: <strong>ListaCarrito</strong>, la lista de productos dentro de la página del carrito.</p>
+
+<figure class="ann"><div class="ann-title"><span>lista-carrito/lista-carrito.ts</span><em>typescript</em></div><div class="row has-note"><pre><code class="language-typescript">import { DecimalPipe } from '@angular/common';</code></pre><div class="note">Pipe para formatear números: 1500 → “1,500”.</div></div><div class="row has-note"><pre><code class="language-typescript">import { Component, inject, signal } from '@angular/core';</code></pre><div class="note">Herramientas base de Angular.</div></div><div class="row has-note"><pre><code class="language-typescript">import { RouterLink } from '@angular/router';</code></pre><div class="note">Para usar <code>routerLink</code> en el HTML (enlaces sin recargar).</div></div><div class="row has-note"><pre><code class="language-typescript">import { TraerCarrito } from '../servicios/traer-carrito';</code></pre><div class="note">El servicio (la “bodega”) del carrito.</div></div><div class="row"><pre><code class="language-typescript"> ##!</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">@Component({</code></pre><div class="note">DECORADOR: convierte la clase de abajo en un componente.</div></div><div class="row has-note"><pre><code class="language-typescript">  imports: [DecimalPipe, RouterLink],</code></pre><div class="note">Lo que el HTML de este componente puede usar. Si falta → error.</div></div><div class="row has-note"><pre><code class="language-typescript">  selector: 'app-lista-carrito',</code></pre><div class="note">El nombre de la etiqueta: <code>&amp;lt;app-lista-carrito /&amp;gt;</code>.</div></div><div class="row has-note"><pre><code class="language-typescript">  styleUrl: './lista-carrito.css',</code></pre><div class="note">Su hoja de estilos.</div></div><div class="row has-note"><pre><code class="language-typescript">  templateUrl: './lista-carrito.html',</code></pre><div class="note">Su plantilla HTML.</div></div><div class="row"><pre><code class="language-typescript">})</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">export class ListaCarrito {</code></pre><div class="note">La clase: aquí viven datos y funciones.</div></div><div class="row has-note"><pre><code class="language-typescript">  protected readonly carrito = inject(TraerCarrito);</code></pre><div class="note">Pide el servicio. <code>protected</code> = el HTML lo puede usar.</div></div><div class="row has-note"><pre><code class="language-typescript">  protected readonly aviso = signal('');</code></pre><div class="note">Un dato reactivo: mensaje de error (empieza vacío).</div></div><div class="row"><pre><code class="language-typescript"> ##!</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">  cambiarCantidad(pokemonId: number, nuevaCantidad: number): void {</code></pre><div class="note">Se llama al pulsar − o +.</div></div><div class="row has-note"><pre><code class="language-typescript">    const res = this.carrito.actualizarCantidad(pokemonId, nuevaCantidad);</code></pre><div class="note">Le delega el trabajo al servicio.</div></div><div class="row has-note"><pre><code class="language-typescript">    this.aviso.set(res.ok ? '' : (res.mensaje ?? ''));</code></pre><div class="note">Si falló, muestra el mensaje; si no, lo borra.</div></div><div class="row"><pre><code class="language-typescript">  }</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript"> ##!</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">  quitar(pokemonId: number): void {</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">    this.carrito.quitar(pokemonId);</code></pre><div class="note">Quita el ítem en la bodega…</div></div><div class="row has-note"><pre><code class="language-typescript">    this.aviso.set('');</code></pre><div class="note">…y limpia el aviso.</div></div><div class="row"><pre><code class="language-typescript">  }</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">}</code></pre><div class="note"></div></div></figure>
+
+<aside class="callout warn"><strong>Regla de oro del proyecto</strong><div>Los componentes <strong>no guardan</strong> el carrito: solo <em>muestran</em> y <em>piden</em>. El que guarda es el servicio. Por eso la barra de navegación (otro componente) ve el mismo número de unidades.</div></aside>
+
+<h3>Palabras clave que verás en todas partes</h3>
+<div class="table-wrap"><table>
+<tbody>
+<tr><td><code>readonly</code></td><td>No se puede reasignar la variable (pero sí cambiar el valor del signal con <code>.set</code>).</td></tr>
+<tr><td><code>protected</code></td><td>Visible para la clase y su HTML, no para otros componentes.</td></tr>
+<tr><td><code>private</code></td><td>Solo la clase. Ni siquiera el HTML.</td></tr>
+<tr><td><code>: void</code></td><td>La función no devuelve nada.</td></tr>
+<tr><td><code>??</code></td><td>“Si lo de la izquierda es null/undefined, usa lo de la derecha”.</td></tr>
+<tr><td><code>?.</code></td><td>“Si existe, accede; si no, devuelve undefined sin romperse”.</td></tr>
+</tbody></table></div>
+
+  <footer class="lesson-foot"><label class="mark"><input type="checkbox" data-done="componente"> Marcar lección como entendida</label></footer>
+</section>
+<section class="lesson" id="plantillas" data-num="04">
+  <header class="lesson-head"><span class="lnum">Lección 04</span><h2>Plantillas: los 4 símbolos</h2><p>{{ }} · [ ] · ( ) · @if/@for</p></header>
+  
+<p>Todo el HTML de Angular se reduce a cuatro ideas. Si entiendes estas, lees cualquier plantilla.</p>
+
+<div class="symbols">
+  <div><code>{{ x }}</code><b>Interpolación</b><span>Muestra un valor como texto.</span><small>TS → pantalla</small></div>
+  <div><code>[prop]="x"</code><b>Property binding</b><span>Pasa un valor a una propiedad.</span><small>TS → elemento</small></div>
+  <div><code>(evento)="f()"</code><b>Event binding</b><span>Ejecuta código cuando pasa algo.</span><small>elemento → TS</small></div>
+  <div><code>@if / @for</code><b>Control de flujo</b><span>Mostrar u ocultar, repetir.</span><small>estructura</small></div>
+</div>
+
+<figure class="ann"><div class="ann-title"><span>lista-carrito/lista-carrito.html (simplificado)</span><em>html</em></div><div class="row has-note"><pre><code class="language-html">@if (carrito.items().length === 0) {</code></pre><div class="note">@if: si no hay ítems, muestra el estado vacío…</div></div><div class="row"><pre><code class="language-html">  &lt;h2&gt;Tu carrito está vacío&lt;/h2&gt;</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-html">  &lt;a class="button" routerLink="/catalogo"&gt;Ir al catálogo&lt;/a&gt;</code></pre><div class="note">routerLink: navega SIN recargar la página.</div></div><div class="row has-note"><pre><code class="language-html">} @else {</code></pre><div class="note">…si no, la lista.</div></div><div class="row has-note"><pre><code class="language-html">  @for (item of carrito.items(); track item.pokemon.id) {</code></pre><div class="note">@for: repite por cada ítem. <code>track</code> = identificador único para que Angular no re-dibuje todo.</div></div><div class="row"><pre><code class="language-html">    &lt;article class="cart-item"&gt;</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-html">      &lt;img [src]="item.pokemon.imagen" [alt]="item.pokemon.nombre"&gt;</code></pre><div class="note">[src]: la ruta de la imagen sale de los datos.</div></div><div class="row has-note"><pre><code class="language-html">      &lt;h3&gt;{{ item.pokemon.nombre }}&lt;/h3&gt;</code></pre><div class="note">{{ }}: imprime el nombre.</div></div><div class="row has-note"><pre><code class="language-html">      &lt;p&gt;{{ item.pokemon.precio | number:'1.0-0' }} créditos&lt;/p&gt;</code></pre><div class="note"><code>| number</code> es un PIPE: transforma 1500 → 1,500.</div></div><div class="row has-note"><pre><code class="language-html">      &lt;button (click)="cambiarCantidad(item.pokemon.id, item.cantidad - 1)"&gt;−&lt;/button&gt;</code></pre><div class="note">(click): al pulsar, llama la función del .ts.</div></div><div class="row"><pre><code class="language-html">      &lt;span&gt;{{ item.cantidad }}&lt;/span&gt;</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-html">      &lt;button (click)="cambiarCantidad(item.pokemon.id, item.cantidad + 1)"</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-html">              [disabled]="item.cantidad &gt;= item.pokemon.stock"&gt;+&lt;/button&gt;</code></pre><div class="note">[disabled]: se bloquea si ya llegaste al stock.</div></div><div class="row"><pre><code class="language-html">    &lt;/article&gt;</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-html">  }</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-html">}</code></pre><div class="note"></div></div></figure>
+
+<h3>Variantes que usa PokeTienda</h3>
+<div class="table-wrap"><table><tbody>
+<tr><td><code>[class.unavailable]="!pokemon.stock"</code></td><td>Pone la clase CSS <code>unavailable</code> solo si no hay stock.</td></tr>
+<tr><td><code>[attr.aria-label]="'Agregar ' + pokemon.nombre"</code></td><td><code>attr.</code> para atributos HTML puros (accesibilidad).</td></tr>
+<tr><td><code>@if (pokemon(); as p)</code></td><td>Guarda el resultado en <code>p</code> para no repetir <code>pokemon()</code>.</td></tr>
+<tr><td><code>$event</code></td><td>Lo que trae el evento. En <code>(input)</code> es el evento del teclado; en un <code>output()</code> es lo que se emitió.</td></tr>
+<tr><td><code>$any($event.target).value</code></td><td>Lee el valor escrito. <code>$any</code> le dice a TypeScript “confía en mí”.</td></tr>
+</tbody></table></div>
+
+<aside class="callout info"><strong>¿Por qué hay paréntesis en carrito.items()?</strong><div>Porque <code>items</code> es un <strong>signal</strong>: para leerlo se “llama” como función. Lo vemos en la lección 6.</div></aside>
+
+  <footer class="lesson-foot"><label class="mark"><input type="checkbox" data-done="plantillas"> Marcar lección como entendida</label></footer>
+</section>
+<section class="lesson" id="interfaces" data-num="05">
+  <header class="lesson-head"><span class="lnum">Lección 05</span><h2>Interfaces: las fichas técnicas</h2><p>La forma de los datos</p></header>
+  
+<p>Una <strong>interface</strong> no hace nada en ejecución: es un <em>contrato</em> para TypeScript. Si escribes <code>pokemon.precioo</code> (con doble o), el editor te avisa antes de ejecutar. Son la base que luego tu backend (PostgreSQL) deberá respetar.</p>
+
+<figure class="diagram"><pre class="mermaid">classDiagram
+  class Pokemon {
+    id: number
+    nombre: string
+    tipos: TipoPokemon[]
+    precio: number
+    stock: number
+    imagen: string
+    ilustracion: string
+    descripcion: string
+    activo: boolean
+  }
+  class ItemCarrito {
+    pokemon: Pokemon
+    cantidad: number
+  }
+  class Compras {
+    id: string
+    usuarioId: number
+    fecha: string
+    estado: EstadoPedido
+    datosEntrega: DatosEntrega
+    detalles: DetalleCompra[]
+    total: number
+  }
+  class DetalleCompra {
+    pokemonId: number
+    nombre: string
+    precioUnitario: number
+    cantidad: number
+    subtotal: number
+  }
+  class DatosEntrega {
+    nombreDestinatario: string
+    telefono: string
+    ciudad: string
+    direccion: string
+    notas?: string
+  }
+  class Usuarios {
+    id: number
+    usuario: string
+    rol: RolUsuario
+    creditos: number
+  }
+  ItemCarrito --&gt; Pokemon : contiene
+  Compras --&gt; DatosEntrega : tiene 1
+  Compras --&gt; DetalleCompra : tiene muchos
+  Compras --&gt; Usuarios : pertenece a</pre><figcaption>Cómo se relacionan las interfaces. Fíjate: un pedido guarda una COPIA del precio (precioUnitario), no el Pokémon.</figcaption></figure>
+
+<figure class="ann"><div class="ann-title"><span>interfaces/pokemon.ts</span><em>typescript</em></div><div class="row has-note"><pre><code class="language-typescript">export type TipoPokemon = 'Planta' | 'Veneno' | 'Fuego' | 'Agua' | 'Eléctrico' | 'Fantasma' | 'Normal';</code></pre><div class="note"><code>type</code> con <code>|</code> = SOLO esos valores. 'Dragón' daría error.</div></div><div class="row"><pre><code class="language-typescript"> ##!</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">/** Contrato del catálogo. Precio en créditos virtuales enteros. */</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">export interface Pokemon {</code></pre><div class="note"><code>export</code> = otros archivos pueden importarla.</div></div><div class="row has-note"><pre><code class="language-typescript">  id: number;</code></pre><div class="note">Número de Pokédex: identificador único.</div></div><div class="row"><pre><code class="language-typescript">  nombre: string;</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">  tipos: TipoPokemon[];</code></pre><div class="note"><code>[]</code> = lista. Bulbasaur tiene ['Planta', 'Veneno']. Son tus “categorías”.</div></div><div class="row"><pre><code class="language-typescript">  precio: number;</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">  stock: number;</code></pre><div class="note">Unidades disponibles. 0 = agotado.</div></div><div class="row has-note"><pre><code class="language-typescript">  ilustracion: string;</code></pre><div class="note">Nombre del estilo de color de la tarjeta (pikachu, gengar…).</div></div><div class="row has-note"><pre><code class="language-typescript">  imagen: string;</code></pre><div class="note">Ruta o URL de la imagen.</div></div><div class="row"><pre><code class="language-typescript">  descripcion: string;</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">  activo: boolean;</code></pre><div class="note">false = el admin lo ocultó (no se borra, para no romper historiales).</div></div><div class="row"><pre><code class="language-typescript">}</code></pre><div class="note"></div></div></figure>
+
+<figure class="ann"><div class="ann-title"><span>interfaces/compras.ts (fragmento)</span><em>typescript</em></div><div class="row"><pre><code class="language-typescript">export interface DatosEntrega {</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">  nombreDestinatario: string;</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">  telefono: string;</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">  ciudad: string;</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">  direccion: string;</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">  notas?: string;</code></pre><div class="note"><code>?</code> = opcional. Puede no venir.</div></div><div class="row"><pre><code class="language-typescript">}</code></pre><div class="note"></div></div></figure>
+
+<aside class="callout ok"><strong>¿Por qué el pedido copia el precio?</strong><div>Requisito de la 2.ª entrega: “registrar el precio unitario <strong>vigente</strong>”. Si mañana Pikachu sube a 400, tu pedido de ayer debe seguir diciendo 350. Por eso <code>DetalleCompra</code> guarda <code>precioUnitario</code>.</div></aside>
+
+  <footer class="lesson-foot"><label class="mark"><input type="checkbox" data-done="interfaces"> Marcar lección como entendida</label></footer>
+</section>
+<section class="lesson" id="signals" data-num="06">
+  <header class="lesson-head"><span class="lnum">Lección 06</span><h2>Signals: datos que avisan</h2><p>signal · computed · set · update</p></header>
+  
+<p>Un <strong>signal</strong> es una cajita con un valor que <em>avisa</em> cuando cambia. Todo lo que lo lea (plantillas, <code>computed</code>) se actualiza solo. Es el motor de toda PokeTienda.</p>
+
+<div class="sig-grid">
+  <div><code>signal(0)</code><span>Crea la cajita con valor inicial.</span></div>
+  <div><code>x()</code><span>Lee el valor (por eso los paréntesis).</span></div>
+  <div><code>x.set(5)</code><span>Reemplaza el valor.</span></div>
+  <div><code>x.update(v =&gt; v + 1)</code><span>Calcula el nuevo a partir del anterior.</span></div>
+  <div><code>computed(() =&gt; …)</code><span>Valor DERIVADO: se recalcula solo cuando cambia lo que usa.</span></div>
+  <div><code>x.asReadonly()</code><span>Versión de solo lectura para que nadie de afuera la modifique.</span></div>
+</div>
+
+<h3>Pruébalo: un carrito de juguete</h3>
+<p class="muted">Esta demo imita a <code>TraerCarrito</code>. Pulsa los botones y mira cómo el signal y los computed se actualizan solos, y cómo la “barra de navegación” (otro componente) se entera sin que nadie le avise.</p>
+<div class="demo" id="demo-signals">
+  <div class="demo-col">
+    <div class="demo-label">Componente: Catálogo</div>
+    <div class="demo-btns">
+      <button data-add="Pikachu" data-price="350">+ Pikachu (350)</button>
+      <button data-add="Eevee" data-price="400">+ Eevee (400)</button>
+      <button data-clear>Vaciar</button>
+    </div>
+  </div>
+  <div class="demo-col store">
+    <div class="demo-label">Servicio TraerCarrito</div>
+    <div class="state"><span>itemsSignal()</span><pre id="sig-items">[]</pre></div>
+    <div class="state computed"><span>totalUnidades = computed</span><b id="sig-u">0</b></div>
+    <div class="state computed"><span>totalCreditos = computed</span><b id="sig-c">0</b></div>
+  </div>
+  <div class="demo-col">
+    <div class="demo-label">Componente: BarraNavegacion</div>
+    <div class="fake-nav">🛒 Carrito <small id="sig-nav">vacío</small></div>
+    <ol class="log" id="sig-log"></ol>
+  </div>
+</div>
+
+<figure class="ann"><div class="ann-title"><span>servicios/traer-carrito.ts (fragmento)</span><em>typescript</em></div><div class="row has-note"><pre><code class="language-typescript">@Service()</code></pre><div class="note">Angular 22: marca la clase como servicio ÚNICO para toda la app (singleton).</div></div><div class="row"><pre><code class="language-typescript">export class TraerCarrito {</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">  private readonly itemsSignal = signal&lt;ItemCarrito[]&gt;([]);</code></pre><div class="note">La cajita privada. <code>&amp;lt;ItemCarrito[]&amp;gt;</code> = qué tipo guarda.</div></div><div class="row"><pre><code class="language-typescript"> ##!</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">  readonly items = this.itemsSignal.asReadonly();</code></pre><div class="note">Lo que ven los demás: solo lectura. Nadie puede hacer items.set() desde afuera.</div></div><div class="row has-note"><pre><code class="language-typescript">  readonly totalUnidades = computed(() =&gt;</code></pre><div class="note">Derivado: suma las cantidades.</div></div><div class="row has-note"><pre><code class="language-typescript">    this.itemsSignal().reduce((acc, item) =&gt; acc + item.cantidad, 0)</code></pre><div class="note"><code>reduce</code> recorre la lista acumulando. Empieza en 0.</div></div><div class="row"><pre><code class="language-typescript">  );</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">  readonly totalCreditos = computed(() =&gt;</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">    this.itemsSignal().reduce((acc, item) =&gt; acc + item.pokemon.precio * item.cantidad, 0)</code></pre><div class="note">precio × cantidad de cada uno.</div></div><div class="row"><pre><code class="language-typescript">  );</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript"> ##!</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">  agregar(pokemon: Pokemon, cantidad = 1): { ok: boolean; mensaje: string } {</code></pre><div class="note"><code>cantidad = 1</code> = valor por defecto.</div></div><div class="row has-note"><pre><code class="language-typescript">    if (pokemon.stock &lt;= 0) {</code></pre><div class="note">Validación 1: agotado.</div></div><div class="row has-note"><pre><code class="language-typescript">      return { ok: false, mensaje: `${pokemon.nombre} está agotado.` };</code></pre><div class="note">Comillas invertidas <code>…${x}…</code> = texto con variables.</div></div><div class="row"><pre><code class="language-typescript">    }</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">    const existente = this.itemsSignal().find((i) =&gt; i.pokemon.id === pokemon.id);</code></pre><div class="note">¿Ya estaba en el carrito?</div></div><div class="row has-note"><pre><code class="language-typescript">    const nuevaCantidad = (existente?.cantidad ?? 0) + cantidad;</code></pre><div class="note">Lo que había (o 0) + lo nuevo.</div></div><div class="row has-note"><pre><code class="language-typescript">    if (nuevaCantidad &gt; pokemon.stock) {</code></pre><div class="note">Validación 2: no superar el stock (requisito de la entrega).</div></div><div class="row"><pre><code class="language-typescript">      return { ok: false, mensaje: `Solo hay ${pokemon.stock} unidades disponibles de ${pokemon.nombre}.` };</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">    }</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">    if (existente) {</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">      this.itemsSignal.update((lista) =&gt;</code></pre><div class="note">update: recibe la lista vieja y devuelve una NUEVA.</div></div><div class="row has-note"><pre><code class="language-typescript">        lista.map((i) =&gt; i.pokemon.id === pokemon.id ? { pokemon: { ...pokemon }, cantidad: nuevaCantidad } : i)</code></pre><div class="note">map: cambia solo ese ítem.</div></div><div class="row"><pre><code class="language-typescript">      );</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">    } else {</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">      this.itemsSignal.update((lista) =&gt; [...lista, { pokemon: { ...pokemon }, cantidad }]);</code></pre><div class="note"><code>...lista</code> copia todo y añade uno al final.</div></div><div class="row"><pre><code class="language-typescript">    }</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">    return { ok: true, mensaje: `Se agregó ${pokemon.nombre} al carrito.` };</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">  }</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">}</code></pre><div class="note"></div></div></figure>
+
+<aside class="callout warn"><strong>¿Por qué tantas copias con ...?</strong><div>Los signals avisan cuando reciben un objeto <strong>nuevo</strong>. Si hicieras <code>lista.push(x)</code> modificas la misma lista y el signal <em>no se entera</em>. Por eso siempre se crea una lista nueva con <code>[...lista, x]</code> o <code>lista.map(...)</code>. Esto se llama <strong>inmutabilidad</strong>.</div></aside>
+
+  <footer class="lesson-foot"><label class="mark"><input type="checkbox" data-done="signals"> Marcar lección como entendida</label></footer>
+</section>
+<section class="lesson" id="servicios" data-num="07">
+  <header class="lesson-head"><span class="lnum">Lección 07</span><h2>Servicios e inyección</h2><p>La bodega compartida</p></header>
+  
+<p>Un <strong>servicio</strong> es una clase que Angular crea <strong>una sola vez</strong> y reparte a quien la pida con <code>inject()</code>. Como todos reciben <em>la misma instancia</em>, es la forma de que componentes que no se conocen compartan datos.</p>
+
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  subgraph app["Toda la aplicación"]
+    direction LR
+    S[("TraerCarrito&lt;br/&gt;(UNA instancia)")]
+    A["ListaPokemons&lt;br/&gt;inject(TraerCarrito)"] -- "agregar(pikachu)" --&gt; S
+    B["BarraNavegacion&lt;br/&gt;inject(TraerCarrito)"] -- "lee totalUnidades()" --&gt; S
+    C["ListaCarrito&lt;br/&gt;inject(TraerCarrito)"] -- "lee items()" --&gt; S
+    D["InformacionPokemons&lt;br/&gt;inject(TraerCarrito)"] -- "agregar(p, 3)" --&gt; S
+  end</pre><figcaption>Cuatro componentes, una sola bodega: cuando uno escribe, los otros se enteran por los signals.</figcaption></figure>
+
+<h3>Los 4 servicios de PokeTienda</h3>
+<div class="services">
+  <div><b>TraerPokemons</b><span>Catálogo: lista, buscar por id, descontar stock, CRUD del admin.</span><code>catalogo · catalogoActivo · obtenerPokemons() · descontarStock()</code></div>
+  <div><b>TraerCarrito</b><span>Ítems del carrito y totales. Valida contra el stock.</span><code>items · totalUnidades · totalCreditos · agregar() · quitar()</code></div>
+  <div><b>TraerCompras</b><span>Pedidos: confirmar, listar por usuario, cambiar estado.</span><code>pedidos · confirmarPedido() · obtenerPorUsuario()</code></div>
+  <div><b>ValidarUsuario</b><span>Sesión, registro, créditos e inventario personal.</span><code>usuarioActual · esAdmin · iniciarSesion() · descontarCreditos()</code></div>
+</div>
+
+<figure class="ann"><div class="ann-title"><span>servicios/traer-compras.ts (inicio)</span><em>typescript</em></div><div class="row"><pre><code class="language-typescript">@Service()</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">export class TraerCompras {</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">  private readonly pedidosSignal = signal&lt;Compras[]&gt;([...PEDIDOS_DE_PRUEBA]);</code></pre><div class="note">Empieza con 2 pedidos de ejemplo.</div></div><div class="row has-note"><pre><code class="language-typescript">  private readonly catalogoService = inject(TraerPokemons);</code></pre><div class="note">¡Un servicio puede inyectar OTROS servicios!</div></div><div class="row has-note"><pre><code class="language-typescript">  private readonly usuarioService = inject(ValidarUsuario);</code></pre><div class="note">Lo necesita para descontar créditos.</div></div><div class="row has-note"><pre><code class="language-typescript">  private readonly carritoService = inject(TraerCarrito);</code></pre><div class="note">Lo necesita para vaciar el carrito al final.</div></div></figure>
+
+<aside class="callout info"><strong>¿Qué es @Service()?</strong><div>Es la forma nueva (Angular 22) de declarar un servicio. Equivale a la clásica <code>@Injectable({ providedIn: 'root' })</code> que verás en tutoriales: “créalo una vez para toda la app”.</div></aside>
+<aside class="callout warn"><strong>Límite actual</strong><div>Todo vive en <strong>memoria</strong>: si recargas con F5, se reinicia (carrito, sesión, pedidos nuevos). En la 2.ª entrega estos servicios llamarán a tu API con <code>HttpClient</code> y PostgreSQL guardará los datos de verdad.</div></aside>
+
+  <footer class="lesson-foot"><label class="mark"><input type="checkbox" data-done="servicios"> Marcar lección como entendida</label></footer>
+</section>
+<section class="lesson" id="comunicacion" data-num="08">
+  <header class="lesson-head"><span class="lnum">Lección 08</span><h2>Comunicación entre componentes</h2><p>El caso de los filtros, paso a paso</p></header>
+  
+<p class="lead">Aquí está lo que no te quedó claro. <strong>ListaPokemons</strong> (el <em>padre</em>) pinta dentro de su HTML a <strong>FiltrosPokemon</strong> (el <em>hijo</em>). Hablan por dos canales:</p>
+
+<div class="io">
+  <div class="io-down"><b>input()</b> ⬇ <span>El padre le <strong>pasa datos</strong> al hijo.<br/>En el HTML del padre: <code>[nombre]="valor"</code></span></div>
+  <div class="io-up"><b>output()</b> ⬆ <span>El hijo le <strong>avisa</strong> al padre que pasó algo.<br/>En el HTML del padre: <code>(nombre)="funcion($event)"</code></span></div>
+</div>
+
+<aside class="callout info"><strong>La regla de las flechas</strong><div>Los <strong>corchetes</strong> <code>[ ]</code> parecen una caja que <em>baja</em> datos. Los <strong>paréntesis</strong> <code>( )</code> parecen orejas que <em>escuchan</em> eventos. El hijo <strong>nunca</strong> cambia los filtros por su cuenta: solo avisa, y el padre decide.</div></aside>
+
+<h3>Simulador interactivo</h3>
+<p class="muted">Marca un tipo, escribe precios y pulsa “Aplicar”. Verás viajar los mensajes entre hijo y padre, en el mismo orden en que ocurre en tu código.</p>
+
+<div class="sim" id="sim">
+  <div class="sim-box child">
+    <div class="sim-head"><span class="badge">HIJO</span> FiltrosPokemon <small>filtros-pokemon.html</small></div>
+    <fieldset><legend>Tipo</legend><div id="sim-tipos"></div></fieldset>
+    <div class="sim-prices"><label>Desde<input id="sim-min" inputmode="numeric" placeholder="0"></label><label>Hasta<input id="sim-max" inputmode="numeric" placeholder="Sin límite"></label></div>
+    <label class="sim-check"><input type="checkbox" id="sim-disp"> Solo disponibles</label>
+    <div class="sim-actions"><button id="sim-apply" class="primary">Aplicar filtros</button><button id="sim-clear">Limpiar</button></div>
+  </div>
+  <div class="sim-wire">
+    <div class="wire down"><span>⬇ input()</span><em>[formulario] [tipos]<br/>[cantidadFiltros]</em></div>
+    <div class="packet" id="sim-packet"></div>
+    <div class="wire up"><span>⬆ output()</span><em>(tipoCambiado) (aplicar)<br/>(limpiar)</em></div>
+  </div>
+  <div class="sim-box parent">
+    <div class="sim-head"><span class="badge">PADRE</span> ListaPokemons <small>lista-pokemons.ts</small></div>
+    <div class="state"><span>formulario.tipos (borrador)</span><pre id="sim-form">[]</pre></div>
+    <div class="state"><span>filtros() — signal APLICADO</span><pre id="sim-filtros">{ tipos: [], minimo: 0, maximo: Infinity }</pre></div>
+    <div class="state computed"><span>resultados() — computed</span><div id="sim-res" class="chips"></div></div>
+  </div>
+  <ol class="log wide" id="sim-log"><li class="hint">Los eventos aparecerán aquí…</li></ol>
+</div>
+
+<h3>Paso 1 · El padre conecta al hijo</h3>
+<figure class="ann"><div class="ann-title"><span>lista-pokemons/lista-pokemons.html — PADRE</span><em>html</em></div><div class="row has-note"><pre><code class="language-html">&lt;app-filtros-pokemon</code></pre><div class="note">Aquí el padre “dibuja” al hijo usando su selector.</div></div><div class="row has-note"><pre><code class="language-html">  [tipos]="tipos"</code></pre><div class="note">⬇ INPUT: le pasa la lista de tipos (Planta, Fuego…).</div></div><div class="row has-note"><pre><code class="language-html">  [formulario]="formulario"</code></pre><div class="note">⬇ INPUT: le pasa EL MISMO FormGroup (el objeto, no una copia).</div></div><div class="row has-note"><pre><code class="language-html">  [filtrosAbiertos]="filtrosAbiertos()"</code></pre><div class="note">⬇ INPUT: ¿el panel está desplegado? (en móvil).</div></div><div class="row has-note"><pre><code class="language-html">  [cantidadFiltros]="cantidadFiltros()"</code></pre><div class="note">⬇ INPUT: número para el contador “Filtrar catálogo (2)”.</div></div><div class="row has-note"><pre><code class="language-html">  (toggleAbiertos)="filtrosAbiertos.set(!filtrosAbiertos())"</code></pre><div class="note">⬆ OUTPUT: cuando el hijo avise, el padre invierte el booleano.</div></div><div class="row has-note"><pre><code class="language-html">  (tipoCambiado)="cambiarTipo($event.tipo, $event.seleccionado)"</code></pre><div class="note">⬆ OUTPUT: $event es el objeto que emitió el hijo.</div></div><div class="row has-note"><pre><code class="language-html">  (aplicar)="aplicarFiltros()"</code></pre><div class="note">⬆ OUTPUT: “pulsaron Aplicar”.</div></div><div class="row has-note"><pre><code class="language-html">  (limpiar)="limpiarFiltros()"&gt;</code></pre><div class="note">⬆ OUTPUT: “pulsaron Limpiar”.</div></div><div class="row"><pre><code class="language-html">&lt;/app-filtros-pokemon&gt;</code></pre><div class="note"></div></div></figure>
+
+<h3>Paso 2 · El hijo declara qué recibe y qué avisa</h3>
+<figure class="ann"><div class="ann-title"><span>filtros-pokemon/filtros-pokemon.ts — HIJO</span><em>typescript</em></div><div class="row"><pre><code class="language-typescript">export class FiltrosPokemon {</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">  readonly tipos = input.required&lt;TipoPokemon[]&gt;();</code></pre><div class="note">input.required: el padre ESTÁ OBLIGADO a pasarlo. Se lee como signal: tipos().</div></div><div class="row has-note"><pre><code class="language-typescript">  readonly formulario = input.required&lt;FormGroup&gt;();</code></pre><div class="note">El formulario vive en el PADRE; el hijo solo lo usa.</div></div><div class="row"><pre><code class="language-typescript">  readonly filtrosAbiertos = input.required&lt;boolean&gt;();</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">  readonly cantidadFiltros = input.required&lt;number&gt;();</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript"> ##!</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">  readonly toggleAbiertos = output&lt;void&gt;();</code></pre><div class="note">output&lt;void&gt;: avisa sin enviar datos.</div></div><div class="row has-note"><pre><code class="language-typescript">  readonly tipoCambiado = output&lt;{ tipo: TipoPokemon; seleccionado: boolean }&gt;();</code></pre><div class="note">Avisa CON datos: qué tipo y si quedó marcado.</div></div><div class="row"><pre><code class="language-typescript">  readonly aplicar = output&lt;void&gt;();</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">  readonly limpiar = output&lt;void&gt;();</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">}</code></pre><div class="note">¡No tiene ninguna lógica! Es un componente “tonto” (presentacional): solo pinta y avisa.</div></div></figure>
+
+<h3>Paso 3 · El hijo emite cuando el usuario actúa</h3>
+<figure class="ann"><div class="ann-title"><span>filtros-pokemon/filtros-pokemon.html — HIJO</span><em>html</em></div><div class="row has-note"><pre><code class="language-html">@for (tipo of tipos(); track tipo) {</code></pre><div class="note">Recorre el input <code>tipos</code> (fíjate en los paréntesis: es signal).</div></div><div class="row"><pre><code class="language-html">  &lt;label class="check"&gt;</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-html">    &lt;input type="checkbox"</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-html">      [checked]="formulario().controls['tipos'].value.includes(tipo)"</code></pre><div class="note">⬇ ¿Está marcado? Lo lee del formulario del padre.</div></div><div class="row has-note"><pre><code class="language-html">      (change)="tipoCambiado.emit({ tipo, seleccionado: $any($event.target).checked })"&gt;</code></pre><div class="note">⬆ Al cambiar: EMITE hacia el padre.</div></div><div class="row"><pre><code class="language-html">    {{ tipo }}</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-html">  &lt;/label&gt;</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-html">}</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-html">...</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-html">&lt;form [formGroup]="formulario()" (ngSubmit)="aplicar.emit()"&gt;</code></pre><div class="note">Al enviar el form (botón submit) → avisa “aplicar”.</div></div><div class="row has-note"><pre><code class="language-html">  &lt;input formControlName="minimo"&gt;</code></pre><div class="note">Los precios se escriben DIRECTO en el FormGroup del padre (es el mismo objeto).</div></div><div class="row"><pre><code class="language-html">  &lt;input formControlName="maximo"&gt;</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-html">  &lt;button type="submit"&gt;Aplicar filtros&lt;/button&gt;</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-html">  &lt;button type="button" (click)="limpiar.emit()"&gt;Limpiar búsqueda y filtros&lt;/button&gt;</code></pre><div class="note">type="button" para que NO envíe el form.</div></div><div class="row"><pre><code class="language-html">&lt;/form&gt;</code></pre><div class="note"></div></div></figure>
+
+<h3>Paso 4 · El padre reacciona</h3>
+<figure class="ann"><div class="ann-title"><span>lista-pokemons/lista-pokemons.ts — PADRE</span><em>typescript</em></div><div class="row has-note"><pre><code class="language-typescript">cambiarTipo(tipo: TipoPokemon, seleccionado: boolean): void {</code></pre><div class="note">Recibe lo que emitió el hijo.</div></div><div class="row has-note"><pre><code class="language-typescript">  const actuales = this.formulario.controls.tipos.value;</code></pre><div class="note">Tipos marcados ahora, ej. ['Agua'].</div></div><div class="row has-note"><pre><code class="language-typescript">  this.formulario.controls.tipos.setValue(seleccionado</code></pre><div class="note">Guarda en el BORRADOR (formulario), todavía no filtra.</div></div><div class="row has-note"><pre><code class="language-typescript">    ? [...new Set([...actuales, tipo])]</code></pre><div class="note">Si se marcó: añádelo (Set evita duplicados).</div></div><div class="row has-note"><pre><code class="language-typescript">    : actuales.filter((actual) =&gt; actual !== tipo));</code></pre><div class="note">Si se desmarcó: quítalo.</div></div><div class="row"><pre><code class="language-typescript">}</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript"> ##!</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">aplicarFiltros(): void {</code></pre><div class="note">Se ejecuta por (aplicar).</div></div><div class="row has-note"><pre><code class="language-typescript">  this.formulario.markAllAsTouched();</code></pre><div class="note">Marca los campos como “tocados” para que se vean los errores.</div></div><div class="row has-note"><pre><code class="language-typescript">  if (this.formulario.invalid) return;</code></pre><div class="note">Si el rango es inválido (ej. 500 a 300), no aplica.</div></div><div class="row"><pre><code class="language-typescript">  const valores = this.formulario.getRawValue();</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">  this.filtros.set({</code></pre><div class="note">✅ AQUÍ se aplican: se copia el borrador al signal <code>filtros</code>.</div></div><div class="row"><pre><code class="language-typescript">    tipos: [...valores.tipos],</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">    minimo: valores.minimo === '' ? 0 : Number(valores.minimo),</code></pre><div class="note">Vacío = sin mínimo.</div></div><div class="row has-note"><pre><code class="language-typescript">    maximo: valores.maximo === '' ? Infinity : Number(valores.maximo),</code></pre><div class="note">Vacío = sin máximo (Infinity).</div></div><div class="row"><pre><code class="language-typescript">    soloDisponibles: valores.soloDisponibles,</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">  });</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">}</code></pre><div class="note"></div></div></figure>
+
+<h3>Paso 5 · El computed recalcula y la grilla se redibuja sola</h3>
+<figure class="ann"><div class="ann-title"><span>lista-pokemons/lista-pokemons.ts — PADRE</span><em>typescript</em></div><div class="row has-note"><pre><code class="language-typescript">readonly resultados = computed(() =&gt; {</code></pre><div class="note">Depende de: busqueda(), filtros(), pokemons() y orden().</div></div><div class="row has-note"><pre><code class="language-typescript">  const termino = this.normalizar(this.busqueda().trim()).replace(/^#/, '');</code></pre><div class="note">“Pikachú” o “#25” también sirven.</div></div><div class="row has-note"><pre><code class="language-typescript">  const filtro = this.filtros();</code></pre><div class="note">Lee el signal → si cambia, este computed se recalcula.</div></div><div class="row"><pre><code class="language-typescript">  const resultado = this.pokemons().filter((pokemon) =&gt; {</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">    const coincideBusqueda = !termino || this.normalizar(pokemon.nombre).includes(termino)</code></pre><div class="note">Por nombre…</div></div><div class="row has-note"><pre><code class="language-typescript">      || (/^\d+$/.test(termino) &amp;&amp; pokemon.id === Number(termino));</code></pre><div class="note">…o por número exacto.</div></div><div class="row"><pre><code class="language-typescript">    return coincideBusqueda</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">      &amp;&amp; (!filtro.tipos.length || pokemon.tipos.some((tipo) =&gt; filtro.tipos.includes(tipo)))</code></pre><div class="note">Sin tipos = todos. Si hay, basta con UNO.</div></div><div class="row has-note"><pre><code class="language-typescript">      &amp;&amp; pokemon.precio &gt;= filtro.minimo &amp;&amp; pokemon.precio &lt;= filtro.maximo</code></pre><div class="note">Rango de precio.</div></div><div class="row has-note"><pre><code class="language-typescript">      &amp;&amp; (!filtro.soloDisponibles || pokemon.stock &gt; 0);</code></pre><div class="note">Solo disponibles.</div></div><div class="row"><pre><code class="language-typescript">  });</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">  ...ordenar según this.orden()...</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">  return resultado;</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">});</code></pre><div class="note"></div></div></figure>
+
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  actor U as Usuario
+  participant H as FiltrosPokemon (hijo)
+  participant P as ListaPokemons (padre)
+  participant C as computed resultados()
+  U-&gt;&gt;H: marca "Fuego"
+  H-&gt;&gt;P: tipoCambiado.emit({tipo:'Fuego', seleccionado:true})
+  P-&gt;&gt;P: cambiarTipo() → formulario.tipos = ['Fuego'] (borrador)
+  P--&gt;&gt;H: [formulario] es el mismo objeto → checkbox queda marcado
+  U-&gt;&gt;H: pulsa "Aplicar filtros"
+  H-&gt;&gt;P: aplicar.emit()
+  P-&gt;&gt;P: aplicarFiltros() → filtros.set({...})
+  P-&gt;&gt;C: filtros cambió → recalcular
+  C--&gt;&gt;P: [Charmander]
+  P--&gt;&gt;U: la grilla se redibuja sola</pre><figcaption>Resumen: el hijo avisa (⬆), el padre decide y guarda, el computed recalcula y la vista se actualiza.</figcaption></figure>
+
+<h3>Las 3 formas de comunicación en PokeTienda</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Forma</th><th>Cuándo</th><th>Ejemplo</th></tr></thead>
+<tbody>
+<tr><td><b>input() / output()</b></td><td>Padre ↔ hijo directo (uno dentro del HTML del otro)</td><td>ListaPokemons ↔ FiltrosPokemon</td></tr>
+<tr><td><b>Servicio compartido</b></td><td>Componentes lejanos que no se ven entre sí</td><td>Catálogo agrega → BarraNavegacion muestra “2 unidades”</td></tr>
+<tr><td><b>Router (URL)</b></td><td>Pasar un dato al cambiar de página</td><td><code>/catalogo/25</code> → InformacionPokemons lee <code>id = 25</code></td></tr>
+<tr><td><b>Etiqueta sin inputs</b></td><td>El hijo se las arregla con un servicio</td><td><code>&lt;app-lista-carrito /&gt;</code> dentro de ResumenCompra</td></tr>
+</tbody></table></div>
+
+  <footer class="lesson-foot"><label class="mark"><input type="checkbox" data-done="comunicacion"> Marcar lección como entendida</label></footer>
+</section>
+<section class="lesson" id="formularios" data-num="09">
+  <header class="lesson-head"><span class="lnum">Lección 09</span><h2>Formularios reactivos</h2><p>FormGroup · Validators · errores</p></header>
+  
+<p>Los formularios de PokeTienda (login, registro, entrega, admin, filtros) son <strong>reactivos</strong>: el formulario se define en el <code>.ts</code> y el HTML solo se “engancha” con <code>formControlName</code>.</p>
+
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  TS["TS: fb.nonNullable.group({...})&lt;br/&gt;con Validators"] -- "[formGroup]" --&gt; F["&amp;lt;form&amp;gt;"]
+  F -- "formControlName='telefono'" --&gt; I["&amp;lt;input&amp;gt;"]
+  I -- "cada tecla" --&gt; V{"¿válido?"}
+  V -- no --&gt; E["control.invalid = true&lt;br/&gt;@if muestra el error"]
+  V -- sí --&gt; OK["control.valid"]
+  F -- "(ngSubmit)" --&gt; S["confirmarCompra()"]</pre></figure>
+
+<figure class="ann"><div class="ann-title"><span>resumen-compra/resumen-compra.ts</span><em>typescript</em></div><div class="row has-note"><pre><code class="language-typescript">private readonly fb = inject(FormBuilder);</code></pre><div class="note">FormBuilder: atajo para crear formularios.</div></div><div class="row"><pre><code class="language-typescript"> ##!</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">protected readonly formularioEntrega = this.fb.nonNullable.group({</code></pre><div class="note">nonNullable: al hacer reset vuelve a '' (no a null).</div></div><div class="row has-note"><pre><code class="language-typescript">  nombreDestinatario: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100), Validators.pattern(/\S/)]],</code></pre><div class="note">[valorInicial, [reglas]]. /\S/ = al menos un carácter que no sea espacio.</div></div><div class="row has-note"><pre><code class="language-typescript">  telefono: ['', [Validators.required, Validators.pattern(/^\d{7,15}$/)]],</code></pre><div class="note">Regex: solo dígitos, de 7 a 15.</div></div><div class="row"><pre><code class="language-typescript">  ciudad: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(80), Validators.pattern(/\S/)]],</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">  direccion: ['', [Validators.required, Validators.minLength(5), Validators.maxLength(150), Validators.pattern(/\S/)]],</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">  notas: ['', [Validators.maxLength(200)]],</code></pre><div class="note">Opcional: sin required.</div></div><div class="row"><pre><code class="language-typescript">});</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript"> ##!</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">protected invalido(campo: keyof typeof this.formularioEntrega.controls): boolean {</code></pre><div class="note"><code>keyof</code> = solo nombres de campos que existen.</div></div><div class="row"><pre><code class="language-typescript">  const control = this.formularioEntrega.controls[campo];</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">  return control.touched &amp;&amp; control.invalid;</code></pre><div class="note">Error solo si el usuario ya lo tocó (no asustar al abrir).</div></div><div class="row"><pre><code class="language-typescript">}</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript"> ##!</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">protected confirmarCompra(): void {</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">  this.formularioEntrega.markAllAsTouched();</code></pre><div class="note">Al enviar, “toca” todo para mostrar todos los errores.</div></div><div class="row has-note"><pre><code class="language-typescript">  if (this.formularioEntrega.invalid) return;</code></pre><div class="note">Corta aquí si algo está mal.</div></div><div class="row"><pre><code class="language-typescript">  const usuario = this.usuarioService.usuarioActual();</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">  if (!usuario) { this.errorCompra.set('Debes iniciar sesión...'); return; }</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">  const res = this.comprasService.confirmarPedido(usuario, this.carrito.items(), this.formularioEntrega.getRawValue());</code></pre><div class="note">getRawValue(): todos los valores como objeto DatosEntrega.</div></div><div class="row"><pre><code class="language-typescript">  ...</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">}</code></pre><div class="note"></div></div></figure>
+
+<figure class="ann"><div class="ann-title"><span>resumen-compra/resumen-compra.html (fragmento)</span><em>html</em></div><div class="row has-note"><pre><code class="language-html">&lt;form [formGroup]="formularioEntrega" (ngSubmit)="confirmarCompra()" novalidate&gt;</code></pre><div class="note">novalidate: desactiva los globitos del navegador; validamos nosotros.</div></div><div class="row has-note"><pre><code class="language-html">  &lt;label for="telefono"&gt;Teléfono de contacto&lt;/label&gt;</code></pre><div class="note"><code>for</code> + <code>id</code> iguales = accesibilidad (clic en la etiqueta enfoca el input).</div></div><div class="row"><pre><code class="language-html">  &lt;input id="telefono" formControlName="telefono" type="tel" [attr.aria-invalid]="invalido('telefono')"&gt;</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-html">  @if (invalido('telefono')) { &lt;p class="field-error"&gt;Ingresa entre 7 y 15 dígitos sin espacios.&lt;/p&gt; }</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-html">  &lt;button type="submit" [disabled]="saldoInsuficiente()"&gt;Confirmar pedido&lt;/button&gt;</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-html">&lt;/form&gt;</code></pre><div class="note"></div></div></figure>
+
+<h3>Validador personalizado: el rango de precios</h3>
+<figure class="ann"><div class="ann-title"><span>lista-pokemons/lista-pokemons.ts</span><em>typescript</em></div><div class="row has-note"><pre><code class="language-typescript">function validarPrecios(control: AbstractControl): ValidationErrors | null {</code></pre><div class="note">Recibe el GRUPO entero (para comparar 2 campos).</div></div><div class="row has-note"><pre><code class="language-typescript">  const { minimo, maximo } = control.value as { minimo: string; maximo: string };</code></pre><div class="note">Desestructuración: saca los dos valores.</div></div><div class="row"><pre><code class="language-typescript">  if ([minimo, maximo].some((valor) =&gt; valor !== '' &amp;&amp; (!/^\d+$/.test(valor) ...))) {</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">    return { precioInvalido: true };</code></pre><div class="note">Devolver un objeto = HAY error (con ese nombre).</div></div><div class="row"><pre><code class="language-typescript">  }</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">  return minimo !== '' &amp;&amp; maximo !== '' &amp;&amp; Number(minimo) &gt; Number(maximo) ? { rangoInvalido: true } : null;</code></pre><div class="note">null = todo bien.</div></div><div class="row"><pre><code class="language-typescript">}</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">// Se usa así: new FormGroup({...}, { validators: validarPrecios })</code></pre><div class="note">Y en el HTML: formulario().hasError('rangoInvalido').</div></div></figure>
+
+  <footer class="lesson-foot"><label class="mark"><input type="checkbox" data-done="formularios"> Marcar lección como entendida</label></footer>
+</section>
+<section class="lesson" id="rutas" data-num="10">
+  <header class="lesson-head"><span class="lnum">Lección 10</span><h2>Rutas y guards</h2><p>URL → componente, y quién puede entrar</p></header>
+  
+<figure class="ann"><div class="ann-title"><span>app.routes.ts</span><em>typescript</em></div><div class="row has-note"><pre><code class="language-typescript">export const routes: Routes = [</code></pre><div class="note">Tabla: “si la URL es X, muestra el componente Y”.</div></div><div class="row has-note"><pre><code class="language-typescript">  { path: '', pathMatch: 'full', redirectTo: 'catalogo' },</code></pre><div class="note">Raíz “/” → redirige al catálogo.</div></div><div class="row has-note"><pre><code class="language-typescript">  { path: 'catalogo', title: 'Catálogo | PokeTienda', component: ListaPokemons },</code></pre><div class="note"><code>title</code> = texto de la pestaña del navegador.</div></div><div class="row has-note"><pre><code class="language-typescript">  { path: 'catalogo/:id', title: 'Detalle de Pokémon | PokeTienda', component: InformacionPokemons },</code></pre><div class="note"><code>:id</code> = PARÁMETRO. /catalogo/25 → id = '25'.</div></div><div class="row has-note"><pre><code class="language-typescript">  { path: 'carrito', ..., component: ResumenCompra },</code></pre><div class="note">Rutas en minúscula y con guiones (corregido hoy).</div></div><div class="row"><pre><code class="language-typescript">  { path: 'iniciar-sesion', ..., component: InicioSesion },</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">  { path: 'registro', ..., component: RegistrarUsuario },</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">  { path: 'inventario', ..., component: InventarioUsuario, canActivate: [authGuard] },</code></pre><div class="note">canActivate: antes de entrar, pregunta al guard.</div></div><div class="row"><pre><code class="language-typescript">  { path: 'pedidos', ..., component: HistorialPedidos, canActivate: [authGuard] },</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">  { path: 'admin', ..., component: AdminPanel, canActivate: [adminGuard] },</code></pre><div class="note">Solo el rol admin.</div></div><div class="row has-note"><pre><code class="language-typescript">  { path: '**', redirectTo: 'catalogo' },</code></pre><div class="note"><code>**</code> = cualquier otra URL (404) → catálogo. Siempre va AL FINAL.</div></div><div class="row"><pre><code class="language-typescript">];</code></pre><div class="note"></div></div></figure>
+
+<h3>Leer el parámetro :id</h3>
+<figure class="ann"><div class="ann-title"><span>informacion-pokemons/informacion-pokemons.ts</span><em>typescript</em></div><div class="row has-note"><pre><code class="language-typescript">private readonly route = inject(ActivatedRoute);</code></pre><div class="note">Información de la ruta ACTUAL.</div></div><div class="row has-note"><pre><code class="language-typescript">private readonly pokemonId = signal(Number(this.route.snapshot.paramMap.get('id')));</code></pre><div class="note">snapshot = foto de la URL al entrar. '25' → 25.</div></div><div class="row has-note"><pre><code class="language-typescript">readonly pokemon = computed(() =&gt; this.catalogo.catalogoActivo().find((p) =&gt; p.id === this.pokemonId()));</code></pre><div class="note">Busca el Pokémon. Si no existe → undefined → “Pokémon no encontrado”.</div></div></figure>
+
+<h3>Guards: el portero <span class="tag">nuevo</span></h3>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  U["Usuario va a /admin"] --&gt; G{"adminGuard"}
+  G -- "esAdmin() = true" --&gt; OK["✅ entra a AdminPanel"]
+  G -- "no hay sesión" --&gt; L["↪ /iniciar-sesion?volverA=/admin"]
+  G -- "es cliente" --&gt; C["↪ /catalogo"]
+  L --&gt; LOG["inicia sesión"] --&gt; V{"¿hay volverA?"}
+  V -- sí --&gt; OK2["navega a /admin"]
+  V -- no --&gt; R["admin → /admin · cliente → /catalogo"]</pre><figcaption>Antes el admin solo se ocultaba en el HTML; ahora el router ni siquiera carga la página.</figcaption></figure>
+
+<figure class="ann"><div class="ann-title"><span>guards/admin-guard.ts</span><em>typescript</em></div><div class="row has-note"><pre><code class="language-typescript">export const adminGuard: CanActivateFn = (_route, state) =&gt; {</code></pre><div class="note">Función que el router llama ANTES de entrar. <code>state.url</code> = a dónde quería ir.</div></div><div class="row has-note"><pre><code class="language-typescript">  const usuarioService = inject(ValidarUsuario);</code></pre><div class="note">Los guards también pueden usar inject().</div></div><div class="row"><pre><code class="language-typescript">  const router = inject(Router);</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript"> ##!</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">  if (usuarioService.esAdmin()) return true;</code></pre><div class="note">true = puede pasar.</div></div><div class="row"><pre><code class="language-typescript">  if (!usuarioService.estaAutenticado()) {</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">    return router.createUrlTree(['/iniciar-sesion'], { queryParams: { volverA: state.url } });</code></pre><div class="note">Devolver una URL = “en vez de entrar, ve aquí”. ?volverA=/admin</div></div><div class="row"><pre><code class="language-typescript">  }</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">  return router.createUrlTree(['/catalogo']);</code></pre><div class="note">Logueado pero cliente → al catálogo.</div></div><div class="row"><pre><code class="language-typescript">};</code></pre><div class="note"></div></div></figure>
+
+<figure class="ann"><div class="ann-title"><span>inicio-sesion/inicio-sesion.ts — al iniciar sesión</span><em>typescript</em></div><div class="row has-note"><pre><code class="language-typescript">const volverA = this.route.snapshot.queryParamMap.get('volverA');</code></pre><div class="note">Lee ?volverA=/pedidos de la URL del login.</div></div><div class="row"><pre><code class="language-typescript">const destinoPorRol = res.usuario?.rol === 'admin' ? '/admin' : '/catalogo';</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">this.router.navigateByUrl(volverA?.startsWith('/') ? volverA : destinoPorRol);</code></pre><div class="note">Solo rutas internas (empiezan con /) por seguridad.</div></div></figure>
+
+<aside class="callout warn"><strong>Importante para la 2.ª entrega</strong><div>Los guards protegen la <em>interfaz</em>, pero cualquiera puede manipular el navegador. La protección REAL de funciones administrativas debe estar en el <strong>backend</strong> (token + verificación de rol en cada endpoint).</div></aside>
+
+  <footer class="lesson-foot"><label class="mark"><input type="checkbox" data-done="rutas"> Marcar lección como entendida</label></footer>
+</section>
+<section class="lesson" id="compra" data-num="11">
+  <header class="lesson-head"><span class="lnum">Lección 11</span><h2>El flujo completo de compra</h2><p>Del clic en “Agregar” al historial</p></header>
+  
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  actor U as Cliente
+  participant D as InformacionPokemons
+  participant TC as TraerCarrito
+  participant R as ResumenCompra
+  participant TCo as TraerCompras
+  participant TP as TraerPokemons
+  participant VU as ValidarUsuario
+  U-&gt;&gt;D: elige cantidad 2 y pulsa "Agregar"
+  D-&gt;&gt;TC: agregar(pikachu, 2)
+  TC--&gt;&gt;D: ok / "Solo hay N unidades"
+  U-&gt;&gt;R: va a /carrito, llena datos de entrega
+  R-&gt;&gt;R: valida formulario
+  R-&gt;&gt;TCo: confirmarPedido(usuario, items, entrega)
+  loop por cada ítem
+    TCo-&gt;&gt;TP: obtenerPorId(id) — precio y stock ACTUALES
+  end
+  TCo-&gt;&gt;TCo: ¿stock suficiente? ¿créditos suficientes?
+  TCo-&gt;&gt;VU: descontarCreditos(total)
+  TCo-&gt;&gt;TP: descontarStock(items)
+  TCo-&gt;&gt;VU: agregarAlInventario(...)
+  TCo-&gt;&gt;TCo: pedidosSignal.update([nuevo, ...lista])
+  TCo-&gt;&gt;TC: vaciar()
+  TCo--&gt;&gt;R: { ok: true, pedido }
+  R--&gt;&gt;U: "¡Pedido PED-1003 confirmado!"</pre><figcaption>Todo lo que ocurre al confirmar. Fíjate en que primero se valida TODO y solo después se modifica algo.</figcaption></figure>
+
+<figure class="ann"><div class="ann-title"><span>servicios/traer-compras.ts — confirmarPedido()</span><em>typescript</em></div><div class="row has-note"><pre><code class="language-typescript">// Validar contra el catálogo ACTUAL (stock, estado y precio vigente), no contra la copia del carrito.</code></pre><div class="note">🔧 Corregido hoy.</div></div><div class="row"><pre><code class="language-typescript">const lineas: { pokemon: Pokemon; cantidad: number }[] = [];</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">for (const item of items) {</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">  const actual = this.catalogoService.obtenerPorId(item.pokemon.id);</code></pre><div class="note">El Pokémon como está AHORA en el catálogo.</div></div><div class="row has-note"><pre><code class="language-typescript">  if (!actual || !actual.activo || actual.stock &lt; item.cantidad) {</code></pre><div class="note">¿Existe, está activo y alcanza el stock?</div></div><div class="row has-note"><pre><code class="language-typescript">    return { ok: false, error: `No hay suficiente stock de ${item.pokemon.nombre} ...` };</code></pre><div class="note">Si falla uno, no se compra NADA.</div></div><div class="row"><pre><code class="language-typescript">  }</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">  lineas.push({ pokemon: actual, cantidad: item.cantidad });</code></pre><div class="note">Usamos <code>actual</code> (precio vigente), no item.pokemon.</div></div><div class="row"><pre><code class="language-typescript">}</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript"> ##!</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">const total = lineas.reduce((acc, linea) =&gt; acc + linea.pokemon.precio * linea.cantidad, 0);</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">if (usuario.creditos &lt; total) { return { ok: false, error: `Saldo insuficiente...` }; }</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript"> ##!</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">this.usuarioService.descontarCreditos(total);</code></pre><div class="note">A partir de aquí SÍ se modifican datos.</div></div><div class="row"><pre><code class="language-typescript">this.catalogoService.descontarStock(lineas.map((i) =&gt; ({ pokemonId: i.pokemon.id, cantidad: i.cantidad })));</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript"> ##!</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">const fecha = fechaLocal(new Date());</code></pre><div class="note">🔧 Corregido hoy: antes toISOString() daba la fecha UTC (¡mañana, después de las 7 p. m.!).</div></div><div class="row has-note"><pre><code class="language-typescript">const detalles: DetalleCompra[] = lineas.map((i) =&gt; ({</code></pre><div class="note">Cada línea del pedido con su precio CONGELADO.</div></div><div class="row"><pre><code class="language-typescript">  pokemonId: i.pokemon.id, nombre: i.pokemon.nombre, imagen: i.pokemon.imagen,</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">  precioUnitario: i.pokemon.precio, cantidad: i.cantidad, subtotal: i.pokemon.precio * i.cantidad,</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">}));</code></pre><div class="note"></div></div></figure>
+
+<figure class="ann"><div class="ann-title"><span>servicios/traer-compras.ts</span><em>typescript</em></div><div class="row has-note"><pre><code class="language-typescript">export function fechaLocal(fecha: Date): string {</code></pre><div class="note">Función pura y exportada → fácil de probar en un test.</div></div><div class="row has-note"><pre><code class="language-typescript">  const mes = String(fecha.getMonth() + 1).padStart(2, '0');</code></pre><div class="note">getMonth() va de 0 a 11 → +1. padStart: 5 → '05'.</div></div><div class="row has-note"><pre><code class="language-typescript">  const dia = String(fecha.getDate()).padStart(2, '0');</code></pre><div class="note">getDate() = día del mes según el reloj LOCAL.</div></div><div class="row has-note"><pre><code class="language-typescript">  return `${fecha.getFullYear()}-${mes}-${dia}`;</code></pre><div class="note">'2026-11-29'</div></div><div class="row"><pre><code class="language-typescript">}</code></pre><div class="note"></div></div></figure>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Cuándo</th><th>Con toISOString() (antes)</th><th>Con fechaLocal() (ahora)</th></tr></thead>
+<tbody><tr><td>28 nov, 11:00 p. m. en Colombia (UTC−5)</td><td class="bad">2026-11-29 ❌</td><td class="good">2026-11-28 ✅</td></tr></tbody>
+</table></div>
+
+  <footer class="lesson-foot"><label class="mark"><input type="checkbox" data-done="compra"> Marcar lección como entendida</label></footer>
+</section>
+<section class="lesson" id="admin" data-num="12">
+  <header class="lesson-head"><span class="lnum">Lección 12</span><h2>El panel de administración</h2><p>Pestañas, crear, editar y stock</p></header>
+  
+<p><strong>AdminPanel</strong> es el componente más grande. Lo entiendes si lo divides en 5 piezas:</p>
+
+<figure class="diagram"><pre class="mermaid">flowchart TB
+  A["AdminPanel"] --&gt; T["pestana = signal('catalogo' | 'pedidos')"]
+  T --&gt;|catalogo| F["Formulario crear/editar&lt;br/&gt;editandoId = signal(null | id)"]
+  T --&gt;|catalogo| L["Lista: −/+ stock · Editar · Habilitar/Deshabilitar"]
+  T --&gt;|pedidos| P["Tarjetas de pedido con select de estado"]
+  F --&gt;|guardarPokemon| TP[(TraerPokemons)]
+  L --&gt;|ajustarStock / cambiarEstado| TP
+  L --&gt;|sincronizarConCatalogo| TC[(TraerCarrito)]
+  P --&gt;|actualizarEstado| TCo[(TraerCompras)]</pre></figure>
+
+<h3>Un mismo formulario para crear y editar</h3>
+<figure class="ann"><div class="ann-title"><span>admin-panel/admin-panel.ts</span><em>typescript</em></div><div class="row has-note"><pre><code class="language-typescript">protected readonly editandoId = signal&lt;number | null&gt;(null);</code></pre><div class="note">null = modo CREAR. Un número = modo EDITAR ese Pokémon.</div></div><div class="row"><pre><code class="language-typescript"> ##!</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">protected editarPokemon(pokemon: Pokemon): void {</code></pre><div class="note">Al pulsar “Editar” en la lista.</div></div><div class="row has-note"><pre><code class="language-typescript">  this.editandoId.set(pokemon.id);</code></pre><div class="note">Cambia a modo editar → el título y el botón cambian solos.</div></div><div class="row has-note"><pre><code class="language-typescript">  this.formulario.patchValue({ id: pokemon.id, nombre: pokemon.nombre, ... });</code></pre><div class="note">patchValue: rellena el formulario con sus datos.</div></div><div class="row has-note"><pre><code class="language-typescript">  this.formulario.controls.id.disable();</code></pre><div class="note">El número de Pokédex no se puede cambiar al editar.</div></div><div class="row"><pre><code class="language-typescript">}</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript"> ##!</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">protected guardarPokemon(): void {</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">  this.formulario.markAllAsTouched();</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">  if (this.formulario.invalid || ...) { ...mensaje de error...; return; }</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">  const raw = this.formulario.getRawValue();</code></pre><div class="note">getRawValue incluye también los campos DESHABILITADOS (el id).</div></div><div class="row has-note"><pre><code class="language-typescript">  if (this.editandoId() !== null) {</code></pre><div class="note">¿Editando?</div></div><div class="row has-note"><pre><code class="language-typescript">    this.catalogoService.actualizarPokemon(idEdit, { ... });</code></pre><div class="note">→ actualizar</div></div><div class="row has-note"><pre><code class="language-typescript">    this.carritoService.sincronizarConCatalogo(this.catalogoService.catalogoActivo());</code></pre><div class="note">🔧 Hoy: usa catalogoActivo() como el resto.</div></div><div class="row"><pre><code class="language-typescript">  } else {</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">    this.catalogoService.agregarPokemon({ ... activo: true });</code></pre><div class="note">→ crear (falla si el número ya existe).</div></div><div class="row"><pre><code class="language-typescript">  }</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">}</code></pre><div class="note"></div></div></figure>
+
+<h3>Validaciones nuevas <span class="tag">nuevo</span></h3>
+<figure class="ann"><div class="ann-title"><span>admin-panel/admin-panel.ts</span><em>typescript</em></div><div class="row has-note"><pre><code class="language-typescript">const SOLO_ENTEROS = /^\d+$/;</code></pre><div class="note">Solo dígitos: '300' ✅ · '300.5' ❌ · '-3' ❌</div></div><div class="row has-note"><pre><code class="language-typescript">const RUTA_IMAGEN = /^(\/|https?:\/\/)\S+$/;</code></pre><div class="note">Empieza por / (local) o por http(s)://</div></div><div class="row"><pre><code class="language-typescript"> ##!</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">precio: [300, [Validators.required, Validators.min(1), Validators.pattern(SOLO_ENTEROS)]],</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">stock: [5, [Validators.required, Validators.min(0), Validators.pattern(SOLO_ENTEROS)]],</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">imagen: ['/images/pokemon/133.png', [Validators.required, Validators.pattern(RUTA_IMAGEN)]],</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript"> ##!</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">protected usarArteOficial(): void {</code></pre><div class="note">Botón “Arte oficial por N.º”.</div></div><div class="row"><pre><code class="language-typescript">  const id = this.formulario.getRawValue().id;</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">  this.formulario.controls.imagen.setValue(`${URL_ARTE_OFICIAL}/${id}.png`);</code></pre><div class="note">#150 → ilustración oficial de Mewtwo en PokeAPI.</div></div><div class="row"><pre><code class="language-typescript">}</code></pre><div class="note"></div></div></figure>
+
+<h3>¿Por qué “Deshabilitar” y no “Borrar”?</h3>
+<p>Si borraras a Pikachu, el pedido PED-1001 e inventarios que lo mencionan quedarían “huérfanos”. Con <code>activo: false</code> desaparece del catálogo público (<code>catalogoActivo</code>), pero el historial sigue intacto. Es lo que se llama <strong>borrado lógico</strong> y es lo mismo que harás en PostgreSQL.</p>
+
+<figure class="ann"><div class="ann-title"><span>servicios/traer-carrito.ts</span><em>typescript</em></div><div class="row has-note"><pre><code class="language-typescript">sincronizarConCatalogo(catalogo: Pokemon[]): void {</code></pre><div class="note">En TraerCarrito: se llama cuando el admin toca algo.</div></div><div class="row"><pre><code class="language-typescript">  this.itemsSignal.update((lista) =&gt; lista</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">    .map((item) =&gt; {</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">      const actual = catalogo.find((p) =&gt; p.id === item.pokemon.id);</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">      if (!actual || actual.stock &lt;= 0) return null;</code></pre><div class="note">Si ya no está o se agotó → se va del carrito.</div></div><div class="row has-note"><pre><code class="language-typescript">      return { pokemon: { ...actual }, cantidad: Math.min(item.cantidad, actual.stock) };</code></pre><div class="note">Si bajó el stock, recorta la cantidad.</div></div><div class="row"><pre><code class="language-typescript">    })</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">    .filter((item): item is ItemCarrito =&gt; item !== null));</code></pre><div class="note">Quita los null. <code>item is ItemCarrito</code> ayuda a TypeScript.</div></div><div class="row"><pre><code class="language-typescript">}</code></pre><div class="note"></div></div></figure>
+
+  <footer class="lesson-foot"><label class="mark"><input type="checkbox" data-done="admin"> Marcar lección como entendida</label></footer>
+</section>
+<section class="lesson" id="observables" data-num="13">
+  <header class="lesson-head"><span class="lnum">Lección 13</span><h2>Observables y el backend futuro</h2><p>Por qué hay un timer(250)</p></header>
+  
+<p>Un <strong>Observable</strong> (de la librería RxJS) representa algo que <em>llegará después</em>, como la respuesta de un servidor. En la 1.ª entrega no hay servidor, así que <code>TraerPokemons</code> lo <strong>simula</strong> con una espera de 250 ms. Así la pantalla ya maneja los estados de <em>cargando</em> y <em>error</em>.</p>
+
+<div class="states">
+  <div><b>cargando</b><span>Tarjetas grises animadas</span></div><i>→</i>
+  <div><b>listo</b><span>Grilla de Pokémon</span></div>
+  <div class="err"><b>error</b><span>“No pudimos cargar” + Reintentar</span></div>
+</div>
+
+<figure class="ann"><div class="ann-title"><span>servicios/traer-pokemons.ts — HOY (simulado)</span><em>typescript</em></div><div class="row has-note"><pre><code class="language-typescript">obtenerPokemons(simularError = false): Observable&lt;Pokemon[]&gt; {</code></pre><div class="note">Devuelve “una promesa de lista de Pokémon”.</div></div><div class="row has-note"><pre><code class="language-typescript">  return timer(250).pipe(</code></pre><div class="note">Espera 250 ms (finge la red)…</div></div><div class="row has-note"><pre><code class="language-typescript">    map(() =&gt; {</code></pre><div class="note">…y luego transforma ese aviso en datos.</div></div><div class="row has-note"><pre><code class="language-typescript">      if (simularError) throw new Error('Error de conexión simulado.');</code></pre><div class="note">Para probar la pantalla de error.</div></div><div class="row has-note"><pre><code class="language-typescript">      return this.catalogoActivo().map((pokemon) =&gt; ({ ...pokemon, tipos: [...pokemon.tipos] }));</code></pre><div class="note">Copias, para que nadie toque el original.</div></div><div class="row"><pre><code class="language-typescript">    })</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">  );</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">}</code></pre><div class="note"></div></div></figure>
+
+<figure class="ann"><div class="ann-title"><span>lista-pokemons/lista-pokemons.ts</span><em>typescript</em></div><div class="row"><pre><code class="language-typescript">cargar(simularError = false): void {</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">  this.consulta?.unsubscribe();</code></pre><div class="note">Cancela una consulta anterior si seguía en curso.</div></div><div class="row"><pre><code class="language-typescript">  this.estado.set('cargando');</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">  this.consulta = this.servicio.obtenerPokemons(simularError)</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">    .pipe(takeUntilDestroyed(this.destroyRef))</code></pre><div class="note">Si sales de la página, se cancela sola (evita fugas de memoria).</div></div><div class="row has-note"><pre><code class="language-typescript">    .subscribe({</code></pre><div class="note">subscribe = “avísame cuando llegue”. Sin subscribe, el Observable NO se ejecuta.</div></div><div class="row has-note"><pre><code class="language-typescript">      next: (pokemons) =&gt; { this.pokemonsCarga.set(pokemons); this.estado.set('listo'); },</code></pre><div class="note">Llegaron los datos.</div></div><div class="row has-note"><pre><code class="language-typescript">      error: () =&gt; { this.pokemonsCarga.set([]); this.estado.set('error'); },</code></pre><div class="note">Falló.</div></div><div class="row"><pre><code class="language-typescript">    });</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">}</code></pre><div class="note"></div></div></figure>
+
+<figure class="ann"><div class="ann-title"><span>servicios/traer-pokemons.ts — 2.ª ENTREGA (así quedaría)</span><em>typescript</em></div><div class="row has-note"><pre><code class="language-typescript">private readonly http = inject(HttpClient);</code></pre><div class="note">Requiere provideHttpClient() en app.config.ts.</div></div><div class="row"><pre><code class="language-typescript"> ##!</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">obtenerPokemons(): Observable&lt;Pokemon[]&gt; {</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">  return this.http.get&lt;Pokemon[]&gt;('/api/pokemons');</code></pre><div class="note">¡Una línea! El componente NO cambia porque sigue recibiendo un Observable.</div></div><div class="row"><pre><code class="language-typescript">}</code></pre><div class="note"></div></div></figure>
+
+<aside class="callout ok"><strong>Bien pensado por Antigravity</strong><div>Como los componentes solo dependen de que el servicio devuelva un <code>Observable</code>, pasar a backend real solo cambia el <strong>interior</strong> de los servicios. Lo mismo aplicará a <code>confirmarPedido</code>, <code>iniciarSesion</code>, etc. (que hoy son síncronos y tendrán que volverse Observables).</div></aside>
+
+  <footer class="lesson-foot"><label class="mark"><input type="checkbox" data-done="observables"> Marcar lección como entendida</label></footer>
+</section>
+<section class="lesson" id="tests" data-num="14">
+  <header class="lesson-head"><span class="lnum">Lección 14</span><h2>Tests automáticos</h2><p>describe · it · expect</p></header>
+  
+<p>Los archivos <code>.spec.ts</code> son pruebas que se ejecutan con <code>npm test</code> (motor Vitest). Comprueban que el código hace lo que dice, para que si cambias algo mañana te enteres si rompiste otra cosa.</p>
+
+<div class="testbar"><span class="pass">18 archivos ✓</span><span class="pass">57 tests ✓</span><small>Antes: 14 archivos, 40 tests</small></div>
+
+<figure class="ann"><div class="ann-title"><span>servicios/traer-compras.spec.ts</span><em>typescript</em></div><div class="row has-note"><pre><code class="language-typescript">describe('TraerCompras', () =&gt; {</code></pre><div class="note">describe = grupo de pruebas sobre una cosa.</div></div><div class="row"><pre><code class="language-typescript">  let service: TraerCompras;</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">  ...</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">  beforeEach(() =&gt; {</code></pre><div class="note">Se ejecuta ANTES de cada <code>it</code> → cada prueba empieza limpia.</div></div><div class="row has-note"><pre><code class="language-typescript">    TestBed.configureTestingModule({});</code></pre><div class="note">TestBed = mini-Angular de laboratorio.</div></div><div class="row has-note"><pre><code class="language-typescript">    service = TestBed.inject(TraerCompras);</code></pre><div class="note">Pide el servicio igual que un componente.</div></div><div class="row"><pre><code class="language-typescript">    usuarios.iniciarSesion('ash', 'pikachu123');</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">  });</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript"> ##!</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">  it('registra el precio VIGENTE del catálogo aunque el carrito tenga uno viejo', () =&gt; {</code></pre><div class="note">it = UNA prueba, con su descripción.</div></div><div class="row has-note"><pre><code class="language-typescript">    carrito.agregar(catalogo.obtenerPorId(25)!, 2);</code></pre><div class="note">Preparar: 2 Pikachu a 350. <code>!</code> = “sé que no es undefined”.</div></div><div class="row has-note"><pre><code class="language-typescript">    catalogo.actualizarPokemon(25, { precio: 400 });</code></pre><div class="note">Actuar: el admin sube el precio.</div></div><div class="row"><pre><code class="language-typescript">    const res = service.confirmarPedido(usuarios.usuarioActual()!, carrito.items(), entrega);</code></pre><div class="note"></div></div><div class="row has-note"><pre><code class="language-typescript">    expect(res.pedido!.detalles[0].precioUnitario).toBe(400);</code></pre><div class="note">Comprobar: expect(real).toBe(esperado).</div></div><div class="row"><pre><code class="language-typescript">    expect(res.pedido!.total).toBe(800);</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">  });</code></pre><div class="note"></div></div><div class="row"><pre><code class="language-typescript">});</code></pre><div class="note"></div></div></figure>
+
+<aside class="callout info"><strong>Patrón AAA</strong><div>Casi todo test sigue <strong>Preparar → Actuar → Comprobar</strong> (<em>Arrange, Act, Assert</em>). Si un test se lee raro, búscale esas tres partes.</div></aside>
+
+<h3>Tests nuevos de hoy</h3>
+<div class="table-wrap"><table><tbody>
+<tr><td><code>admin-panel.spec.ts</code></td><td>Lista el catálogo, agrega Mewtwo, rechaza 300.5, etiqueta “Stock disponible”, URL de PokeAPI.</td></tr>
+<tr><td><code>historial-pedidos.spec.ts</code></td><td>Ash solo ve SUS pedidos; estado vacío si no tiene.</td></tr>
+<tr><td><code>inventario-usuario.spec.ts</code></td><td>Muestra los Pokémon comprados; botón +500 créditos.</td></tr>
+<tr><td><code>traer-compras.spec.ts</code></td><td>Precio vigente, descuento de stock/créditos, no sobrevender, fecha local.</td></tr>
+<tr><td><code>auth-guard / admin-guard.spec.ts</code></td><td>Redirecciones con y sin sesión, cliente vs admin.</td></tr>
+</tbody></table></div>
+
+<figure class="ann plain"><div class="ann-title"><span>Comandos útiles</span><em>bash</em></div><pre><code class="language-bash">cd Frontend
+npm start        # servidor de desarrollo en http://localhost:4200
+npm test         # ejecutar todas las pruebas
+npm run build    # compilar para producción (carpeta dist/)</code></pre></figure>
+
+  <footer class="lesson-foot"><label class="mark"><input type="checkbox" data-done="tests"> Marcar lección como entendida</label></footer>
+</section>
+<section class="lesson" id="repaso" data-num="15">
+  <header class="lesson-head"><span class="lnum">Lección 15</span><h2>Repaso, cambios y quiz</h2><p>Comprueba lo que aprendiste</p></header>
+  
+<h3>Lo que se corrigió hoy</h3>
+<div class="changes">
+  <div><b>Fecha local</b><span><code>fechaLocal()</code> en vez de <code>toISOString()</code></span></div>
+  <div><b>Precio vigente</b><span>El pedido toma el precio del catálogo actual</span></div>
+  <div><b>Enteros en admin</b><span>Precio, stock y N.º rechazan decimales</span></div>
+  <div><b>Rutas en minúscula</b><span><code>/carrito</code> · <code>/iniciar-sesion</code> · <code>/registro</code></span></div>
+  <div><b>Código sobrante</b><span>Borrado <code>registro-sesion/</code>; <code>FiltrosCatalogo</code> único en <code>interfaces/</code></span></div>
+  <div><b>Coherencia</b><span><code>catalogoActivo()</code> al sincronizar; “Stock disponible” al editar</span></div>
+  <div><b>Guards</b><span><code>authGuard</code> y <code>adminGuard</code> con <code>?volverA=</code></span></div>
+  <div><b>Imágenes</b><span>URL libre + botón de arte oficial de PokeAPI + vista previa</span></div>
+  <div><b>Tests</b><span>De 40 a 57; admin, historial, inventario, compras y guards</span></div>
+</div>
+
+<h3>Glosario rápido</h3>
+<dl class="gloss">
+<dt>Componente</dt><dd>Pieza de pantalla (.ts + .html + .css).</dd>
+<dt>Servicio</dt><dd>Clase única compartida con datos y lógica.</dd>
+<dt>inject()</dt><dd>Pedirle a Angular un servicio.</dd>
+<dt>signal</dt><dd>Valor reactivo que avisa al cambiar.</dd>
+<dt>computed</dt><dd>Valor derivado que se recalcula solo.</dd>
+<dt>input()</dt><dd>Dato que baja del padre al hijo: <code>[x]</code>.</dd>
+<dt>output()</dt><dd>Aviso que sube del hijo al padre: <code>(x)</code>.</dd>
+<dt>Pipe</dt><dd>Transforma un valor en la plantilla: <code>| number</code>.</dd>
+<dt>FormGroup</dt><dd>Grupo de campos de formulario con validaciones.</dd>
+<dt>Guard</dt><dd>Portero que decide si se entra a una ruta.</dd>
+<dt>Observable</dt><dd>Valor que llegará en el futuro; se escucha con subscribe.</dd>
+<dt>Inmutabilidad</dt><dd>Crear objetos nuevos en vez de modificar los existentes.</dd>
+</dl>
+
+<h3>Quiz</h3>
+<div class="quiz" id="quiz"></div>
+<p class="score" id="quiz-score"></p>
+
+  <footer class="lesson-foot"><label class="mark"><input type="checkbox" data-done="repaso"> Marcar lección como entendida</label></footer>
+</section>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.9.0/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script>
+/* ---------- resaltado y diagramas ---------- */
+if (window.hljs) document.querySelectorAll('pre code').forEach(el => { if (el.textContent.trim()) hljs.highlightElement(el); });
+if (window.mermaid) {
+  mermaid.initialize({ startOnLoad: false, theme: 'base', securityLevel: 'loose', fontFamily: 'Nunito, system-ui, sans-serif',
+    themeVariables: { primaryColor: '#f0ecd0', primaryBorderColor: '#7d8867', primaryTextColor: '#303c27', lineColor: '#576247', secondaryColor: '#e5eacf', tertiaryColor: '#fefff9', clusterBkg: '#f5f6ed', clusterBorder: '#b8c09f', actorBkg: '#e4d79d', actorBorder: '#59683e', noteBkgColor: '#fefff9', fontSize: '15px' },
+    flowchart: { padding: 18, wrappingWidth: 220 }, sequence: { wrap: true, width: 170 } });
+  // Esperar a que cargue la fuente: si no, Mermaid mide mal el texto y lo recorta.
+  document.fonts.ready.then(() => mermaid.run({ querySelector: '.mermaid' })).catch(e => console.warn(e));
+}
+
+/* ---------- navegación y progreso ---------- */
+const links = [...document.querySelectorAll('.side nav a')];
+const done = new Set(JSON.parse(localStorage.getItem('curso-poke-done') || '[]'));
+function pintarProgreso() {
+  links.forEach(a => a.classList.toggle('done', done.has(a.dataset.id)));
+  document.querySelectorAll('[data-done]').forEach(c => c.checked = done.has(c.dataset.done));
+  document.getElementById('prog-bar').style.width = (done.size / links.length * 100) + '%';
+  document.getElementById('prog-txt').textContent = `${done.size} de ${links.length} lecciones entendidas`;
+}
+document.addEventListener('change', e => {
+  const id = e.target.dataset?.done; if (!id) return;
+  e.target.checked ? done.add(id) : done.delete(id);
+  localStorage.setItem('curso-poke-done', JSON.stringify([...done])); pintarProgreso();
+});
+pintarProgreso();
+const obs = new IntersectionObserver(entries => entries.forEach(en => {
+  if (en.isIntersecting) links.forEach(a => a.classList.toggle('active', a.dataset.id === en.target.id));
+}), { rootMargin: '-40% 0px -55% 0px' });
+document.querySelectorAll('.lesson').forEach(s => obs.observe(s));
+const menuBtn = document.getElementById('menu-btn');
+menuBtn.addEventListener('click', () => { const o = document.body.classList.toggle('menu-open'); menuBtn.setAttribute('aria-expanded', o); });
+links.forEach(a => a.addEventListener('click', () => { document.body.classList.remove('menu-open'); menuBtn.setAttribute('aria-expanded', false); }));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.body.classList.remove('menu-open'); });
+
+function flash(el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 600); }
+function log(list, html) {
+  const ol = document.getElementById(list); ol.querySelector('.hint')?.remove();
+  ol.querySelectorAll('.new').forEach(li => li.classList.remove('new'));
+  const li = document.createElement('li'); li.className = 'new'; li.innerHTML = html; ol.appendChild(li); ol.scrollTop = ol.scrollHeight;
+}
+
+/* ---------- demo de signals ---------- */
+(() => {
+  let items = [];
+  const $ = id => document.getElementById(id);
+  function render() {
+    $('sig-items').textContent = items.length ? JSON.stringify(items.map(i => ({ pokemon: i.nombre, cantidad: i.cantidad })), null, 1).replace(/\n\s*/g, ' ') : '[]';
+    const u = items.reduce((a, i) => a + i.cantidad, 0), c = items.reduce((a, i) => a + i.precio * i.cantidad, 0);
+    $('sig-u').textContent = u; $('sig-c').textContent = c.toLocaleString('es-CO');
+    $('sig-nav').textContent = u ? `${u} ${u === 1 ? 'unidad' : 'unidades'}` : 'vacío';
+    [$('sig-items'), $('sig-u'), $('sig-c'), $('sig-nav')].forEach(flash);
+  }
+  document.querySelectorAll('#demo-signals [data-add]').forEach(b => b.addEventListener('click', () => {
+    const nombre = b.dataset.add, precio = +b.dataset.price, ex = items.find(i => i.nombre === nombre);
+    items = ex ? items.map(i => i === ex ? { ...i, cantidad: i.cantidad + 1 } : i) : [...items, { nombre, precio, cantidad: 1 }];
+    log('sig-log', `<span class="sig">itemsSignal.update(…)</span> ${nombre}`);
+    log('sig-log', `↻ computed recalculados → nav se repinta`);
+    render();
+  }));
+  document.querySelector('#demo-signals [data-clear]').addEventListener('click', () => { items = []; log('sig-log', '<span class="sig">itemsSignal.set([])</span>'); render(); });
+})();
+
+/* ---------- simulador de filtros ---------- */
+(() => {
+  const POKES = [
+    { n: 'Pikachu', t: ['Eléctrico'], p: 350, s: 12 }, { n: 'Bulbasaur', t: ['Planta', 'Veneno'], p: 300, s: 8 },
+    { n: 'Charmander', t: ['Fuego'], p: 320, s: 5 }, { n: 'Squirtle', t: ['Agua'], p: 300, s: 9 },
+    { n: 'Gengar', t: ['Fantasma', 'Veneno'], p: 650, s: 0 }, { n: 'Eevee', t: ['Normal'], p: 400, s: 6 } ];
+  const TIPOS = ['Planta', 'Veneno', 'Fuego', 'Agua', 'Eléctrico', 'Fantasma', 'Normal'];
+  const $ = id => document.getElementById(id);
+  let borrador = [];
+  let filtros = { tipos: [], minimo: 0, maximo: Infinity, soloDisponibles: false };
+  $('sim-tipos').innerHTML = TIPOS.map(t => `<label><input type="checkbox" value="${t}">${t}</label>`).join('');
+  function paquete(dir, texto) {
+    const p = $('sim-packet'); p.className = 'packet'; p.textContent = texto; void p.offsetWidth; p.classList.add(dir === 'up' ? 'go-up' : 'go-down');
+  }
+  const fmt = f => `{ tipos: ${JSON.stringify(f.tipos)}, minimo: ${f.minimo}, maximo: ${f.maximo === Infinity ? 'Infinity' : f.maximo}, soloDisponibles: ${f.soloDisponibles} }`;
+  function renderRes() {
+    const r = POKES.filter(k => (!filtros.tipos.length || k.t.some(t => filtros.tipos.includes(t))) && k.p >= filtros.minimo && k.p <= filtros.maximo && (!filtros.soloDisponibles || k.s > 0));
+    $('sim-res').innerHTML = POKES.map(k => `<span class="${r.includes(k) ? '' : 'out'}">${k.n} · ${k.p}</span>`).join('') + `<em>${r.length} de 6</em>`;
+  }
+  $('sim-tipos').addEventListener('change', e => {
+    const tipo = e.target.value, sel = e.target.checked;
+    paquete('up', `tipoCambiado.emit({tipo:'${tipo}', seleccionado:${sel}})`);
+    log('sim-log', `<span class="up">⬆ HIJO emite</span> tipoCambiado → { tipo: '${tipo}', seleccionado: ${sel} }`);
+    setTimeout(() => {
+      borrador = sel ? [...new Set([...borrador, tipo])] : borrador.filter(t => t !== tipo);
+      $('sim-form').textContent = JSON.stringify(borrador); flash($('sim-form'));
+      log('sim-log', `<span class="down">PADRE</span> cambiarTipo() → formulario.tipos = ${JSON.stringify(borrador)} <i>(borrador: la grilla aún NO cambia)</i>`);
+    }, 650);
+  });
+  ['sim-min', 'sim-max'].forEach(id => $(id).addEventListener('input', () => log('sim-log', `<span class="down">formControlName</span> escribe directo en el FormGroup del padre: ${id === 'sim-min' ? 'minimo' : 'maximo'} = '${$(id).value}'`)));
+  $('sim-disp').addEventListener('change', () => log('sim-log', `<span class="down">formControlName</span> soloDisponibles = ${$('sim-disp').checked}`));
+  $('sim-apply').addEventListener('click', () => {
+    paquete('up', 'aplicar.emit()');
+    log('sim-log', `<span class="up">⬆ HIJO emite</span> aplicar (vía ngSubmit)`);
+    setTimeout(() => {
+      const mi = $('sim-min').value.trim(), ma = $('sim-max').value.trim();
+      const malo = [mi, ma].some(v => v !== '' && !/^\d+$/.test(v)), rango = !malo && mi !== '' && ma !== '' && +mi > +ma;
+      $('sim-min').classList.toggle('invalid', malo || rango); $('sim-max').classList.toggle('invalid', malo || rango);
+      if (malo || rango) { log('sim-log', `<span class="down">PADRE</span> aplicarFiltros() → formulario.invalid (${malo ? 'precioInvalido' : 'rangoInvalido'}) → <b>return</b>, no se aplica nada`); paquete('down', `[formulario] → muestra error`); return; }
+      filtros = { tipos: [...borrador], minimo: mi === '' ? 0 : +mi, maximo: ma === '' ? Infinity : +ma, soloDisponibles: $('sim-disp').checked };
+      $('sim-filtros').textContent = fmt(filtros); flash($('sim-filtros'));
+      log('sim-log', `<span class="sig">PADRE filtros.set(…)</span> ${fmt(filtros)}`);
+      setTimeout(() => { renderRes(); flash($('sim-res')); log('sim-log', `<span class="sig">↻ computed resultados()</span> se recalcula solo → grilla actualizada`);
+        paquete('down', `[cantidadFiltros]=${filtros.tipos.length + (filtros.minimo > 0) + (filtros.maximo !== Infinity) + filtros.soloDisponibles}`); }, 350);
+    }, 650);
+  });
+  $('sim-clear').addEventListener('click', () => {
+    paquete('up', 'limpiar.emit()');
+    log('sim-log', `<span class="up">⬆ HIJO emite</span> limpiar`);
+    setTimeout(() => {
+      borrador = []; filtros = { tipos: [], minimo: 0, maximo: Infinity, soloDisponibles: false };
+      document.querySelectorAll('#sim-tipos input').forEach(c => c.checked = false); $('sim-min').value = ''; $('sim-max').value = ''; $('sim-disp').checked = false;
+      $('sim-min').classList.remove('invalid'); $('sim-max').classList.remove('invalid');
+      $('sim-form').textContent = '[]'; $('sim-filtros').textContent = fmt(filtros); renderRes(); flash($('sim-res'));
+      log('sim-log', `<span class="down">PADRE</span> limpiarFiltros() → formulario.reset() + filtros.set(FILTROS_INICIALES)`);
+    }, 650);
+  });
+  renderRes();
+})();
+
+/* ---------- quiz ---------- */
+(() => {
+  const Q = [["En el padre, ¿qué sintaxis usas para ESCUCHAR un output() del hijo?", ["[aplicar]=\"aplicarFiltros()\"", "(aplicar)=\"aplicarFiltros()\"", "{{ aplicar }}"], 1, "Paréntesis = escuchar eventos. Corchetes = pasar datos."], ["¿Por qué la barra de navegación ve el número de unidades del carrito si no es hija del catálogo?", ["Porque usan input()", "Porque ambos inyectan el mismo servicio TraerCarrito", "Porque el router se lo pasa"], 1, "El servicio es una sola instancia compartida; sus signals avisan a todos."], ["¿Qué pasa si haces lista.push(x) dentro de un signal en vez de [...lista, x]?", ["Funciona igual", "El signal no se entera del cambio", "Da error de compilación"], 1, "Los signals comparan referencias: hay que entregar un objeto NUEVO."], ["Al marcar “Fuego” en los filtros, ¿cuándo cambia la grilla?", ["Al instante", "Solo al pulsar “Aplicar filtros”", "Al recargar la página"], 1, "cambiarTipo() modifica el borrador (formulario); aplicarFiltros() hace filtros.set() y el computed recalcula."], ["¿Qué hace adminGuard si un cliente entra a /admin?", ["Lo deja entrar", "Lo manda a /iniciar-sesion", "Lo manda a /catalogo"], 2, "Si hay sesión pero no es admin, devuelve createUrlTree(['/catalogo'])."], ["¿Por qué DetalleCompra guarda precioUnitario?", ["Para congelar el precio vigente al momento de comprar", "Por error", "Para el carrito"], 0, "Si el precio cambia mañana, el pedido histórico no debe cambiar."]]; let ok = 0, resp = 0;
+  const cont = document.getElementById('quiz');
+  const e = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  Q.forEach(([q, opts, right, why], i) => {
+    const d = document.createElement('div'); d.className = 'q';
+    d.innerHTML = `<p>${i + 1}. ${e(q)}</p><div class="opts">${opts.map((o, j) => `<button type="button" data-j="${j}">${/[\[\(\{=]/.test(o) ? '<code>' + e(o) + '</code>' : e(o)}</button>`).join('')}</div><p class="why">${e(why)}</p>`;
+    d.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      if (d.classList.contains('answered')) return;
+      d.classList.add('answered'); resp++;
+      const j = +b.dataset.j; d.querySelectorAll('button')[right].classList.add('right');
+      if (j === right) ok++; else b.classList.add('wrong');
+      document.getElementById('quiz-score').textContent = `Puntaje: ${ok} de ${resp}` + (resp === Q.length ? (ok === Q.length ? ' — ¡Perfecto! 🏆' : ' — repasa las lecciones de las preguntas falladas.') : '');
+    }));
+    cont.appendChild(d);
+  });
+})();
+</script>
+</body>
+</html>

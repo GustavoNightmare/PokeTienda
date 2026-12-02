@@ -52,7 +52,7 @@
           <div class="feedback" [class.error]="msg.error" role="status">
             <span>{{ msg.texto }}</span>
             @if (!msg.error) {
-              <a routerLink="/Carrito">Ir al carrito ({{ carrito.totalUnidades() }})</a>
+              <a routerLink="/carrito">Ir al carrito ({{ carrito.totalUnidades() }})</a>
             }
           </div>
         }
