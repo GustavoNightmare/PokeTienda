@@ -1,0 +1,19 @@
+:host { display: contents; }
+dialog { width: min(720px, calc(100% - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: 0; border: 1px solid var(--control-border); border-radius: 9px; background: var(--surface); color: var(--text); overflow: auto; }
+dialog::backdrop { background: rgb(30 39 23 / 65%); }
+.sheet { position: relative; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; padding: 56px 28px 28px; }
+.close { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; padding: 10px; }
+.close svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; }
+.art { display: grid; align-content: center; justify-items: center; gap: 12px; background: var(--canvas); border-radius: 5px; padding: 16px; }
+.number { justify-self: start; font-size: .875rem; font-variant-numeric: tabular-nums; color: var(--muted); }
+.art img { width: 100%; max-width: 260px; height: auto; object-fit: contain; }
+h2 { margin: 0 0 10px; font-size: 2rem; font-weight: 900; line-height: 1.15; overflow-wrap: anywhere; }
+.types { display: inline-block; margin: 0; padding: 4px 8px; border-radius: 3px; background: var(--contour); font-size: .875rem; font-weight: 800; }
+.description { margin: 20px 0; line-height: 1.6; overflow-wrap: anywhere; }
+dl { margin: 0 0 24px; display: flex; flex-wrap: wrap; gap: 16px 28px; }
+dt { margin-bottom: 6px; color: var(--muted); font-size: .875rem; }
+dd { margin: 0; font-weight: 800; font-variant-numeric: tabular-nums; }
+.price { font-size: 1.25rem; }.price small { font-size: .875rem; }
+.purchase { display: flex; flex-wrap: wrap; gap: 12px; }.quantity { display: flex; align-items: center; gap: 12px; }.quantity .button { min-width: 44px; padding: 8px; }.quantity span { min-width: 2ch; text-align: center; font-variant-numeric: tabular-nums; }
+.add { flex: 1; }.feedback { margin-top: 16px; line-height: 1.5; }.feedback p { margin: 0 0 8px; }.error { color: var(--error); }.note { margin: 20px 0 0; font-size: .875rem; color: var(--muted); }
+@media (max-width: 600px) { .sheet { grid-template-columns: minmax(0, 1fr); padding: 60px 20px 24px; gap: 24px; }.art { padding: 12px; }.art img { max-width: 180px; }.purchase { gap: 16px; } }

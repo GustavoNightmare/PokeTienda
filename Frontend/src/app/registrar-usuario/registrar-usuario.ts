@@ -2,9 +2,11 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ValidarUsuario } from '../servicios/validar-usuario';
+import { EntradaValidada } from '../entrada-validada';
+import { NOMBRE_PERSONA, NOMBRE_USUARIO, SOLO_DIGITOS } from '../validaciones-formulario';
 
 @Component({
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, EntradaValidada],
   selector: 'app-registrar-usuario',
   styleUrl: './registrar-usuario.css',
   templateUrl: './registrar-usuario.html',
@@ -15,12 +17,12 @@ export class RegistrarUsuario {
   protected readonly completado = signal(false);
   protected readonly errorRegistro = signal('');
   protected readonly formulario = inject(FormBuilder).nonNullable.group({
-    usuario: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(30), Validators.pattern(/\S/)]],
+    usuario: ['', [Validators.required, Validators.pattern(NOMBRE_USUARIO)]],
     contrasena: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(128), Validators.pattern(/\S/)]],
     confirmacion: ['', Validators.required],
-    nombre: ['', [Validators.required, Validators.maxLength(100), Validators.pattern(/\S/)]],
+    nombre: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100), Validators.pattern(NOMBRE_PERSONA)]],
     correo: ['', [Validators.required, Validators.email, Validators.maxLength(254)]],
-    edad: [null as number | null, [Validators.required, Validators.min(0), Validators.max(120), Validators.pattern(/^\d+$/)]],
+    edad: ['', [Validators.required, Validators.min(0), Validators.max(120), Validators.pattern(SOLO_DIGITOS)]],
   }, {
     validators: (grupo) => grupo.get('contrasena')?.value === grupo.get('confirmacion')?.value
       ? null : { contrasenasDistintas: true },

@@ -15,8 +15,10 @@ h1 { font-size: clamp(1.75rem, 2.5vw, 2.25rem); font-weight: 900; line-height: 1
 .product-grid,.loading-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .product { background: var(--surface); border: 1px solid var(--divider); border-radius: 9px; padding: 12px 16px 16px; min-width: 0; }
 .art { position: relative; height: 148px; display: flex; align-items: center; justify-content: center; text-decoration: none; }
-.product h2 a { text-decoration: none; }
-.product h2 a:hover { text-decoration: underline; }
+.art-trigger,.name-trigger { border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; padding: 0; }
+.art-trigger { width: 100%; }
+.name-trigger { text-align: start; font-weight: inherit; }
+.name-trigger:hover { text-decoration: underline; }
 .card-feedback { margin: 10px 0 0; font-size: .75rem; font-weight: 700; color: var(--focus); }
 .card-feedback.error { color: var(--error); }
 .number { position: absolute; left: 0; top: 0; color: var(--muted); font-size: .75rem; font-variant-numeric: tabular-nums; }

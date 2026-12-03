@@ -1,0 +1,41 @@
+<dialog #dialogo aria-labelledby="ficha-titulo" aria-describedby="ficha-descripcion" (close)="alCerrar()" (keydown)="mantenerFoco($event)" (pointerdown)="iniciarPulsacion($event)" (click)="pulsarFondo($event)">
+  <div class="sheet">
+    <button class="close button secondary" type="button" aria-label="Cerrar ficha" autofocus (click)="cerrar()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button>
+    @if (pokemon(); as p) {
+      <div class="art">
+        <span class="number">#{{ p.id.toString().padStart(4, '0') }}</span>
+        <img [src]="p.imagen" [alt]="'Ilustración oficial de ' + p.nombre" width="260" height="260">
+      </div>
+      <div class="info">
+        <h2 id="ficha-titulo">{{ p.nombre }}</h2>
+        <p class="types">{{ p.tipos.join(' / ') }}</p>
+        <p id="ficha-descripcion" class="description">{{ p.descripcion }}</p>
+        <dl>
+          <div><dt>Precio</dt><dd class="price">{{ p.precio | number:'1.0-0' }} <small>créditos</small></dd></div>
+          <div><dt>Disponibilidad</dt><dd [class.error]="!p.stock">@if (p.stock) { {{ p.stock }} unidades } @else { Agotado }</dd></div>
+        </dl>
+        @if (disponibles() > 0) {
+          <div class="purchase">
+            <div class="quantity" role="group" aria-label="Cantidad a agregar">
+              <button class="button secondary" type="button" aria-label="Disminuir cantidad" [disabled]="cantidad() <= 1" (click)="cambiarCantidad(-1)">−</button>
+              <span aria-live="polite">{{ cantidad() }}</span>
+              <button class="button secondary" type="button" aria-label="Aumentar cantidad" [disabled]="cantidad() >= disponibles()" (click)="cambiarCantidad(1)">+</button>
+            </div>
+            <button class="button add" type="button" (click)="agregar()">Agregar al carrito</button>
+          </div>
+        } @else {
+          <button class="button add" type="button" disabled>{{ p.stock ? 'Todas las unidades están en tu carrito' : 'Agotado' }}</button>
+        }
+        <div class="feedback" role="status" aria-live="polite">
+          @if (mensaje(); as msg) {
+            <p [class.error]="msg.error">{{ msg.texto }}</p>
+            @if (!msg.error) { <a routerLink="/carrito" (click)="cerrar()">Ir al carrito ({{ carrito.totalUnidades() }})</a> }
+          }
+        </div>
+        <p class="note">Datos de demostración · Créditos virtuales</p>
+      </div>
+    }
+  </div>
+</dialog>

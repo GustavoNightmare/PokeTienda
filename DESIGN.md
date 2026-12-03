@@ -170,6 +170,12 @@ Esquinas suavemente redondeadas: etiquetas pequeñas, campos discretos, controle
 
 Fuentes de verdad: `Frontend/src/styles.css`, `Frontend/src/app/barra-navegacion/barra-navegacion.{css,html}`, `Frontend/src/app/lista-pokemons/lista-pokemons.{css,html}` y `Frontend/src/app/app.{css,html}`. Los snippets de `.impeccable/design.json` son muestras estáticas sin dependencias Angular; no implementan lógica de producto.
 
+### Ficha emergente del catálogo
+
+La imagen y el nombre de cada Pokémon son botones que abren un `dialog` nativo sin cambiar de ruta ni reiniciar filtros, búsqueda o posición del catálogo. La ficha conserva Oliva y Nunito: superficie clara, imagen oficial sin recortar, nombre, tipos, descripción, precio, existencias y selector de cantidad para agregar al carrito. En escritorio se organiza en dos columnas; hasta 600px, en una columna con desplazamiento interno cuando hace falta.
+
+La ficha se centra sobre un fondo oscurecido, bloquea el desplazamiento del documento y mantiene el foco dentro. Se cierra con el botón de cierre, Escape o una pulsación completa en el fondo; devuelve el foco al disparador. La ruta directa de detalle sigue disponible por compatibilidad. Implementación: `Frontend/src/app/ficha-pokemon/`. Verificación: 92 pruebas unitarias y comprobación en Edge sin interfaz gráfica a 1365×900 y 375×812, incluyendo imágenes, teclado, cierre, carrito y conservación de búsqueda.
+
 ## Do's and Don'ts
 
 ### Do:

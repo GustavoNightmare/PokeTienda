@@ -1,8 +1,8 @@
-import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DecimalPipe } from '@angular/common';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { FichaPokemon } from '../ficha-pokemon/ficha-pokemon';
 import { Subscription } from 'rxjs';
 import { FiltrosCatalogo } from '../interfaces/filtros-catalogo';
 import { Pokemon, TipoPokemon } from '../interfaces/pokemon';
@@ -21,12 +21,13 @@ function validarPrecios(control: AbstractControl): ValidationErrors | null {
 const FILTROS_INICIALES: FiltrosCatalogo = { tipos: [], minimo: 0, maximo: Infinity, soloDisponibles: false };
 
 @Component({
-  imports: [ReactiveFormsModule, DecimalPipe, RouterLink, FiltrosPokemon],
+  imports: [ReactiveFormsModule, DecimalPipe, FichaPokemon, FiltrosPokemon],
   selector: 'app-lista-pokemons',
   styleUrl: './lista-pokemons.css',
   templateUrl: './lista-pokemons.html',
 })
 export class ListaPokemons {
+  protected readonly ficha = viewChild.required(FichaPokemon);
   private readonly servicio = inject(TraerPokemons);
   protected readonly carrito = inject(TraerCarrito);
   private readonly destroyRef = inject(DestroyRef);

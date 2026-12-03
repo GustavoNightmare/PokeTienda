@@ -1,6 +1,8 @@
 import { computed, Service, signal } from '@angular/core';
 import { DetalleCompra } from '../interfaces/compras';
 import { PokemonAdquirido, Usuarios } from '../interfaces/usuarios';
+import { FormControl, Validators } from '@angular/forms';
+import { NOMBRE_PERSONA, NOMBRE_USUARIO } from '../validaciones-formulario';
 
 interface UsuarioInterno extends Usuarios {
   contrasena: string;
@@ -76,6 +78,22 @@ export class ValidarUsuario {
   }): { ok: boolean; error?: string; usuario?: Usuarios } {
     const limpio = datos.usuario.trim().toLowerCase();
     const correoLimpio = datos.correo.trim().toLowerCase();
+
+    if (!NOMBRE_USUARIO.test(datos.usuario)) {
+      return { ok: false, error: 'El usuario debe tener entre 3 y 30 caracteres: letras sin tildes, números, punto, guion o guion bajo.' };
+    }
+    if (datos.nombre.length < 2 || datos.nombre.length > 100 || !NOMBRE_PERSONA.test(datos.nombre)) {
+      return { ok: false, error: 'El nombre debe tener entre 2 y 100 caracteres y no puede contener números.' };
+    }
+    if (!Number.isInteger(datos.edad) || datos.edad < 0 || datos.edad > 120) {
+      return { ok: false, error: 'La edad debe ser un número entero entre 0 y 120.' };
+    }
+    if (new FormControl(datos.correo, [Validators.required, Validators.email, Validators.maxLength(254)]).invalid) {
+      return { ok: false, error: 'Ingresa un correo electrónico válido.' };
+    }
+    if (datos.contrasena.length < 8 || datos.contrasena.length > 128 || !/\S/.test(datos.contrasena)) {
+      return { ok: false, error: 'La contraseña debe tener entre 8 y 128 caracteres y no puede contener solo espacios.' };
+    }
 
     if (this.usuariosRegistrados().some((u) => u.usuario.toLowerCase() === limpio)) {
       return { ok: false, error: 'Ese nombre de usuario ya está registrado.' };

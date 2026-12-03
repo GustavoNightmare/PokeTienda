@@ -7,9 +7,11 @@ import { ListaCarrito } from '../lista-carrito/lista-carrito';
 import { TraerCarrito } from '../servicios/traer-carrito';
 import { TraerCompras } from '../servicios/traer-compras';
 import { ValidarUsuario } from '../servicios/validar-usuario';
+import { EntradaValidada } from '../entrada-validada';
+import { NOMBRE_PERSONA } from '../validaciones-formulario';
 
 @Component({
-  imports: [DecimalPipe, ReactiveFormsModule, RouterLink, ListaCarrito],
+  imports: [DecimalPipe, ReactiveFormsModule, RouterLink, ListaCarrito, EntradaValidada],
   selector: 'app-resumen-compra',
   styleUrl: './resumen-compra.css',
   templateUrl: './resumen-compra.html',
@@ -24,7 +26,7 @@ export class ResumenCompra {
   protected readonly errorCompra = signal('');
 
   protected readonly formularioEntrega = this.fb.nonNullable.group({
-    nombreDestinatario: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100), Validators.pattern(/\S/)]],
+    nombreDestinatario: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100), Validators.pattern(NOMBRE_PERSONA)]],
     telefono: ['', [Validators.required, Validators.pattern(/^\d{7,15}$/)]],
     ciudad: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(80), Validators.pattern(/\S/)]],
     direccion: ['', [Validators.required, Validators.minLength(5), Validators.maxLength(150), Validators.pattern(/\S/)]],

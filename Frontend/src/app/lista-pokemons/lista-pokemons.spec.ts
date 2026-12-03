@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { ListaPokemons } from './lista-pokemons';
 import { afterEach, vi } from 'vitest';
+import { TraerCarrito } from '../servicios/traer-carrito';
 
 describe('ListaPokemons', () => {
   let component: ListaPokemons;
@@ -26,14 +27,14 @@ describe('ListaPokemons', () => {
     expect(component).toBeTruthy();
   });
 
-  it('muestra los seis Pokémon de demostración', () => {
+  it('muestra los dieciséis Pokémon de demostración', () => {
     expect(component.estado()).toBe('listo');
-    expect(fixture.nativeElement.querySelectorAll('article.product')).toHaveLength(6);
+    expect(fixture.nativeElement.querySelectorAll('article.product')).toHaveLength(16);
   });
 
   it('muestra imágenes oficiales locales con texto alternativo', () => {
     const imagenes = fixture.nativeElement.querySelectorAll('img.pokemon-art') as NodeListOf<HTMLImageElement>;
-    expect(imagenes).toHaveLength(6);
+    expect(imagenes).toHaveLength(16);
     expect(imagenes[0].getAttribute('src')).toBe('/images/pokemon/25.png');
     expect(imagenes[0].alt).toBe('Ilustración oficial de Pikachu');
     expect(fixture.nativeElement.querySelector('a[href="https://pokeapi.co/"]')).toBeTruthy();
@@ -50,7 +51,7 @@ describe('ListaPokemons', () => {
     component.cambiarTipo('Veneno', true);
     component.formulario.patchValue({ minimo: '300', maximo: '650', soloDisponibles: true });
     component.aplicarFiltros();
-    expect(component.resultados().map((pokemon) => pokemon.nombre)).toEqual(['Bulbasaur']);
+    expect(component.resultados().map((pokemon) => pokemon.nombre)).toEqual(['Bulbasaur', 'Ivysaur', 'Gastly']);
   });
 
   it('combina tipos como alternativas y no duplica resultados', () => {
@@ -58,7 +59,7 @@ describe('ListaPokemons', () => {
     component.cambiarTipo('Veneno', true);
     component.cambiarTipo('Planta', true);
     component.aplicarFiltros();
-    expect(component.resultados().map((pokemon) => pokemon.nombre)).toEqual(['Bulbasaur', 'Gengar']);
+    expect(component.resultados().map((pokemon) => pokemon.nombre)).toEqual(['Bulbasaur', 'Gengar', 'Ivysaur', 'Venusaur', 'Gastly']);
   });
 
   it('no aplica rangos invertidos, negativos, decimales ni valores no seguros', () => {
@@ -66,7 +67,7 @@ describe('ListaPokemons', () => {
       component.formulario.patchValue({ minimo, maximo });
       component.aplicarFiltros();
       expect(component.formulario.invalid).toBe(true);
-      expect(component.resultados()).toHaveLength(6);
+      expect(component.resultados()).toHaveLength(16);
     }
   });
 
@@ -81,7 +82,7 @@ describe('ListaPokemons', () => {
 
   it('ordena sin mutar el catálogo original', () => {
     component.orden.set('precio-desc');
-    expect(component.resultados()[0].nombre).toBe('Gengar');
+    expect(component.resultados()[0].nombre).toBe('Venusaur');
     expect(component.pokemons()[0].nombre).toBe('Pikachu');
   });
 
@@ -90,7 +91,7 @@ describe('ListaPokemons', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('No encontramos Pokémon');
     component.limpiarFiltros();
-    expect(component.resultados()).toHaveLength(6);
+    expect(component.resultados()).toHaveLength(16);
     expect(component.cantidadFiltros()).toBe(0);
   });
 
@@ -111,6 +112,65 @@ describe('ListaPokemons', () => {
     component.cargar();
     await vi.advanceTimersByTimeAsync(400);
     expect(component.estado()).toBe('listo');
-    expect(component.pokemons()).toHaveLength(6);
+    expect(component.pokemons()).toHaveLength(16);
+  });
+
+  function abrirFicha(nombre = 'Pikachu'): HTMLDialogElement {
+    const dialogo = fixture.nativeElement.querySelector('dialog') as HTMLDialogElement;
+    // JSDOM no implementa el foco ni la capa modal del navegador.
+    dialogo.showModal = vi.fn(() => dialogo.setAttribute('open', ''));
+    dialogo.close = vi.fn(() => {
+      dialogo.removeAttribute('open');
+      dialogo.dispatchEvent(new Event('close'));
+    });
+    const boton = fixture.nativeElement.querySelector(`[aria-label="Ver ficha de ${nombre}"]`) as HTMLButtonElement;
+    boton.focus();
+    boton.click();
+    fixture.detectChanges();
+    return dialogo;
+  }
+
+  it('abre una ficha sin navegación y conserva la búsqueda al cerrarla', () => {
+    component.busqueda.set('Pikachu');
+    fixture.detectChanges();
+    const dialogo = abrirFicha();
+    expect(dialogo.open).toBe(true);
+    expect(dialogo.querySelector('h2')?.textContent).toBe('Pikachu');
+    expect(dialogo.querySelector('img')?.getAttribute('src')).toBe('/images/pokemon/25.png');
+    expect(document.body.style.overflow).toBe('hidden');
+    (dialogo.querySelector('[aria-label="Cerrar ficha"]') as HTMLButtonElement).click();
+    expect(dialogo.open).toBe(false);
+    expect(document.body.style.overflow).not.toBe('hidden');
+    expect(component.busqueda()).toBe('Pikachu');
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Ver ficha de Pikachu');
+  });
+
+  it('agrega la cantidad elegida al carrito desde la ficha', () => {
+    const dialogo = abrirFicha();
+    (dialogo.querySelector('[aria-label="Aumentar cantidad"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    (dialogo.querySelector('.add') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(TestBed.inject(TraerCarrito).cantidadDe(25)).toBe(2);
+    expect(dialogo.querySelector('[role="status"]')?.textContent).toContain('Se agregó Pikachu');
+    dialogo.close();
+  });
+
+  it('muestra el estado agotado en la ficha', () => {
+    const dialogo = abrirFicha('Gengar');
+    const boton = dialogo.querySelector('.add') as HTMLButtonElement;
+    expect(boton.disabled).toBe(true);
+    expect(boton.textContent).toContain('Agotado');
+    dialogo.close();
+  });
+
+  it('cierra al pulsar el fondo, pero no el contenido', () => {
+    const dialogo = abrirFicha();
+    dialogo.querySelector('.sheet')?.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    (dialogo.querySelector('h2') as HTMLElement).click();
+    expect(dialogo.open).toBe(true);
+    dialogo.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    dialogo.click();
+    expect(dialogo.open).toBe(false);
   });
 });

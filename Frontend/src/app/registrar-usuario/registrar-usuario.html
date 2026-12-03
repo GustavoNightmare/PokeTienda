@@ -7,38 +7,38 @@
     <form [formGroup]="formulario" (ngSubmit)="registrar()" novalidate>
       <div class="field">
         <label for="usuario">Usuario</label>
-        <input id="usuario" formControlName="usuario" type="text" placeholder="Ej. misty99" autocomplete="username" [attr.aria-invalid]="invalido('usuario')" />
-        @if (invalido('usuario')) { <p class="help error">Entre 3 y 30 caracteres sin espacios vacíos.</p> }
+        <input id="usuario" formControlName="usuario" entradaValidada="usuario" type="text" maxlength="30" placeholder="Ej. misty99" autocomplete="username" aria-describedby="usuario-ayuda" [attr.aria-invalid]="invalido('usuario')" />
+        <p id="usuario-ayuda" class="help" [class.error]="invalido('usuario')">Entre 3 y 30 caracteres: letras sin tildes, números, punto, guion o guion bajo. Sin espacios.</p>
       </div>
 
       <div class="field">
         <label for="nombre">Nombre completo</label>
-        <input id="nombre" formControlName="nombre" type="text" placeholder="Tu nombre" autocomplete="name" [attr.aria-invalid]="invalido('nombre')" />
-        @if (invalido('nombre')) { <p class="help error">Ingresa tu nombre.</p> }
+        <input id="nombre" formControlName="nombre" entradaValidada="nombre" type="text" maxlength="100" placeholder="Tu nombre" autocomplete="name" aria-describedby="nombre-ayuda" [attr.aria-invalid]="invalido('nombre')" />
+        <p id="nombre-ayuda" class="help" [class.error]="invalido('nombre')">De 2 a 100 caracteres. Solo letras, espacios entre nombres, guiones y apóstrofos; sin números.</p>
       </div>
 
       <div class="field">
         <label for="correo">Correo electrónico</label>
-        <input id="correo" formControlName="correo" type="email" placeholder="correo@ejemplo.com" autocomplete="email" [attr.aria-invalid]="invalido('correo')" />
-        @if (invalido('correo')) { <p class="help error">Ingresa un correo electrónico válido.</p> }
+        <input id="correo" formControlName="correo" type="email" maxlength="254" placeholder="correo@ejemplo.com" autocomplete="email" aria-describedby="correo-error" [attr.aria-invalid]="invalido('correo')" />
+        @if (invalido('correo')) { <p id="correo-error" class="help error">Ingresa un correo electrónico válido.</p> }
       </div>
 
       <div class="field">
         <label for="edad">Edad</label>
-        <input id="edad" formControlName="edad" type="number" min="0" max="120" placeholder="18" [attr.aria-invalid]="invalido('edad')" />
-        @if (invalido('edad')) { <p class="help error">Ingresa una edad entera entre 0 y 120.</p> }
+        <input id="edad" formControlName="edad" entradaValidada="entero" type="text" inputmode="numeric" maxlength="3" placeholder="18" aria-describedby="edad-ayuda" [attr.aria-invalid]="invalido('edad')" />
+        <p id="edad-ayuda" class="help" [class.error]="invalido('edad')">Solo números enteros entre 0 y 120, sin letras, signos ni decimales.</p>
       </div>
 
       <div class="field">
         <label for="contrasena">Contraseña</label>
-        <input id="contrasena" formControlName="contrasena" type="password" placeholder="Mínimo 8 caracteres" autocomplete="new-password" [attr.aria-invalid]="invalido('contrasena')" />
-        @if (invalido('contrasena')) { <p class="help error">Mínimo 8 caracteres.</p> }
+        <input id="contrasena" formControlName="contrasena" type="password" maxlength="128" placeholder="Mínimo 8 caracteres" autocomplete="new-password" aria-describedby="contrasena-error" [attr.aria-invalid]="invalido('contrasena')" />
+        @if (invalido('contrasena')) { <p id="contrasena-error" class="help error">Entre 8 y 128 caracteres; no puede contener solo espacios.</p> }
       </div>
 
       <div class="field">
         <label for="confirmacion">Confirmar contraseña</label>
-        <input id="confirmacion" formControlName="confirmacion" type="password" placeholder="Repite tu contraseña" autocomplete="new-password" [attr.aria-invalid]="invalido('confirmacion')" />
-        @if (invalido('confirmacion')) { <p class="help error">Las contraseñas deben coincidir.</p> }
+        <input id="confirmacion" formControlName="confirmacion" type="password" maxlength="128" placeholder="Repite tu contraseña" autocomplete="new-password" aria-describedby="confirmacion-error" [attr.aria-invalid]="invalido('confirmacion')" />
+        @if (invalido('confirmacion')) { <p id="confirmacion-error" class="help error">Las contraseñas deben coincidir.</p> }
       </div>
 
       @if (errorRegistro()) {

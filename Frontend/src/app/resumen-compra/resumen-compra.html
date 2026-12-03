@@ -71,31 +71,32 @@
 
               <div class="field">
                 <label for="nombreDestinatario">Nombre de quien recibe</label>
-                <input id="nombreDestinatario" formControlName="nombreDestinatario" type="text" placeholder="Ej. Ash Ketchum" [attr.aria-invalid]="invalido('nombreDestinatario')">
-                @if (invalido('nombreDestinatario')) { <p class="field-error">Ingresa un nombre válido (mínimo 3 caracteres).</p> }
+                <input id="nombreDestinatario" formControlName="nombreDestinatario" entradaValidada="nombre" type="text" maxlength="100" autocomplete="name" placeholder="Ej. Ash Ketchum" aria-describedby="destinatario-ayuda" [attr.aria-invalid]="invalido('nombreDestinatario')">
+                <p id="destinatario-ayuda" [class.field-error]="invalido('nombreDestinatario')">De 3 a 100 caracteres: letras, espacios entre nombres, guiones y apóstrofos. Sin números.</p>
               </div>
 
               <div class="field">
                 <label for="telefono">Teléfono de contacto</label>
-                <input id="telefono" formControlName="telefono" type="tel" inputmode="numeric" placeholder="Ej. 3001234567" [attr.aria-invalid]="invalido('telefono')">
-                @if (invalido('telefono')) { <p class="field-error">Ingresa entre 7 y 15 dígitos sin espacios.</p> }
+                <input id="telefono" formControlName="telefono" entradaValidada="entero" type="tel" inputmode="numeric" maxlength="15" autocomplete="tel" placeholder="Ej. 3001234567" aria-describedby="telefono-ayuda" [attr.aria-invalid]="invalido('telefono')">
+                <p id="telefono-ayuda" [class.field-error]="invalido('telefono')">Entre 7 y 15 dígitos, sin letras ni espacios.</p>
               </div>
 
               <div class="field">
                 <label for="ciudad">Ciudad</label>
-                <input id="ciudad" formControlName="ciudad" type="text" placeholder="Ej. Pueblo Paleta" [attr.aria-invalid]="invalido('ciudad')">
+                <input id="ciudad" formControlName="ciudad" type="text" maxlength="80" placeholder="Ej. Pueblo Paleta" [attr.aria-invalid]="invalido('ciudad')">
                 @if (invalido('ciudad')) { <p class="field-error">Ingresa la ciudad de entrega.</p> }
               </div>
 
               <div class="field">
                 <label for="direccion">Dirección</label>
-                <input id="direccion" formControlName="direccion" type="text" placeholder="Ej. Calle 10 # 25-30" [attr.aria-invalid]="invalido('direccion')">
+                <input id="direccion" formControlName="direccion" type="text" maxlength="150" placeholder="Ej. Calle 10 # 25-30" [attr.aria-invalid]="invalido('direccion')">
                 @if (invalido('direccion')) { <p class="field-error">Ingresa una dirección válida (mínimo 5 caracteres).</p> }
               </div>
 
               <div class="field">
                 <label for="notas">Notas adicionales (opcional)</label>
-                <input id="notas" formControlName="notas" type="text" placeholder="Indicaciones para la entrega">
+                <input id="notas" formControlName="notas" type="text" maxlength="200" placeholder="Indicaciones para la entrega" [attr.aria-invalid]="invalido('notas')">
+                @if (invalido('notas')) { <p class="field-error">Las notas no pueden superar los 200 caracteres.</p> }
               </div>
 
               @if (errorCompra()) {

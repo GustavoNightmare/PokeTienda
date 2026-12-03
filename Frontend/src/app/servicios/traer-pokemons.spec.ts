@@ -22,7 +22,8 @@ describe('TraerPokemons', () => {
     const consulta = firstValueFrom(service.obtenerPokemons());
     await vi.advanceTimersByTimeAsync(400);
     const resultado = await consulta;
-    expect(resultado).toHaveLength(6);
+    expect(resultado).toHaveLength(16);
+    expect(new Set(resultado.map((pokemon) => pokemon.id)).size).toBe(16);
     expect(resultado.some((pokemon) => pokemon.stock === 0)).toBe(true);
     expect(resultado.every((pokemon) => Number.isInteger(pokemon.precio) && pokemon.precio > 0)).toBe(true);
   });
