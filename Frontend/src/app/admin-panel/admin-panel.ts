@@ -1,5 +1,5 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { EstadoPedido } from '../interfaces/compras';
@@ -31,6 +31,31 @@ export class AdminPanel {
   protected readonly pestana = signal<'catalogo' | 'pedidos'>('catalogo');
   protected readonly editandoId = signal<number | null>(null);
   protected readonly mensajeAdmin = signal<{ texto: string; error: boolean } | null>(null);
+  protected readonly busqueda = signal('');
+  private readonly paginaSolicitada = signal(1);
+  protected readonly porPagina = 9;
+  protected readonly pokemonFiltrados = computed(() => {
+    const texto = this.busqueda().trim().toLocaleLowerCase('es');
+    const numero = texto.replace(/^#/, '');
+    return this.catalogoService.catalogo().filter((pokemon) =>
+      pokemon.nombre.toLocaleLowerCase('es').includes(texto) ||
+      (numero !== '' && /^\d+$/.test(numero) && pokemon.id === Number(numero))
+    );
+  });
+  protected readonly totalPaginas = computed(() => Math.max(1, Math.ceil(this.pokemonFiltrados().length / this.porPagina)));
+  protected readonly pagina = computed(() => Math.min(this.paginaSolicitada(), this.totalPaginas()));
+  protected readonly pokemonPagina = computed(() => this.pokemonFiltrados().slice(
+    (this.pagina() - 1) * this.porPagina, this.pagina() * this.porPagina
+  ));
+
+  protected buscar(texto: string): void {
+    this.busqueda.set(texto);
+    this.paginaSolicitada.set(1);
+  }
+
+  protected cambiarPagina(delta: number): void {
+    this.paginaSolicitada.set(Math.max(1, Math.min(this.totalPaginas(), this.pagina() + delta)));
+  }
 
   readonly tiposDisponibles: TipoPokemon[] = ['Planta', 'Veneno', 'Fuego', 'Agua', 'Eléctrico', 'Fantasma', 'Normal'];
   readonly imagenesLocales = [

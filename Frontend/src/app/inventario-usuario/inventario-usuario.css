@@ -15,6 +15,12 @@ h1 { margin: 0 0 6px; font-size: clamp(1.5rem, 2.5vw, 2rem); font-weight: 900; }
 .qty-badge { padding: 3px 8px; border-radius: 3px; background: var(--action); color: var(--on-action); font-size: .8125rem; font-weight: 900; font-variant-numeric: tabular-nums; }
 .inv-types { margin: 6px 0 4px; font-size: .8125rem; font-weight: 700; color: var(--muted); }
 .inv-date { margin: 0; font-size: .75rem; color: var(--muted); }
+.inv-deliveries { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
+.inv-deliveries:empty { display: none; }
+.inv-deliveries li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+.delivery-status { padding: 3px 7px; border-radius: 3px; background: var(--action); color: var(--on-action); font-size: .8125rem; font-weight: 800; }
+.delivery-status.delivered { background: var(--disabled); color: var(--text); }
+.delivery-order { color: var(--muted); font-size: .75rem; }
 .state-panel { padding: 48px 24px; text-align: center; background: var(--surface); border: 1px solid var(--divider); border-radius: 9px; }
 .state-panel p { color: var(--muted); margin: 10px 0 22px; }
 @media (max-width: 900px) { .inventory-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

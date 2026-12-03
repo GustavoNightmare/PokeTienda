@@ -101,7 +101,14 @@
 
         <div class="admin-list">
           <h2>Pokémon en catálogo</h2>
-          @for (pokemon of catalogoService.catalogo(); track pokemon.id) {
+          <div class="catalog-search">
+            <label for="adm-busqueda">Buscar por nombre o número de Pokédex</label>
+            <input id="adm-busqueda" type="search" placeholder="Ej. Pikachu o #25" [value]="busqueda()" (input)="buscar($any($event.target).value)">
+          </div>
+          <p class="catalog-results" role="status">
+            {{ pokemonFiltrados().length }} Pokémon encontrados · Hasta 9 por página
+          </p>
+          @for (pokemon of pokemonPagina(); track pokemon.id) {
             <article class="admin-item" [class.inactive]="!pokemon.activo">
               <img [src]="pokemon.imagen" [alt]="pokemon.nombre" width="56" height="56">
               <div class="item-main">
@@ -123,6 +130,18 @@
                 </button>
               </div>
             </article>
+          } @empty {
+            <div class="catalog-empty">
+              <p>No hay Pokémon que coincidan con tu búsqueda.</p>
+              <button type="button" class="button secondary" (click)="buscar('')">Limpiar búsqueda</button>
+            </div>
+          }
+          @if (pokemonFiltrados().length > 0) {
+            <nav class="catalog-pagination" aria-label="Páginas del catálogo administrativo">
+              <button type="button" class="button secondary" [disabled]="pagina() === 1" (click)="cambiarPagina(-1)">Anterior</button>
+              <span aria-live="polite" aria-atomic="true">Página {{ pagina() }} de {{ totalPaginas() }}</span>
+              <button type="button" class="button secondary" [disabled]="pagina() === totalPaginas()" (click)="cambiarPagina(1)">Siguiente</button>
+            </nav>
           }
         </div>
       </div>

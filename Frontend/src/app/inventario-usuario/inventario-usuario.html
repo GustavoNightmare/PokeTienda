@@ -37,6 +37,14 @@
               </div>
               <p class="inv-types">{{ item.pokemon?.tipos?.join(' / ') || 'Pokémon adquirido' }}</p>
               <p class="inv-date">Última compra: {{ item.ultimaCompra }}</p>
+              <ul class="inv-deliveries" aria-label="Estado de tus compras">
+                @for (entrega of item.entregas; track entrega.pedidoId) {
+                  <li>
+                    <span class="delivery-status" [class.delivered]="entrega.estado === 'Entregado'">{{ entrega.estado }} · ×{{ entrega.cantidad }}</span>
+                    <span class="delivery-order">{{ entrega.pedidoId }}</span>
+                  </li>
+                }
+              </ul>
             </div>
           </article>
         }
