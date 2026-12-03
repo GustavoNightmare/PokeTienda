@@ -1,4 +1,4 @@
-import { Component, computed, DestroyRef, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, DestroyRef, inject, linkedSignal, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DecimalPipe } from '@angular/common';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors } from '@angular/forms';
@@ -73,6 +73,22 @@ export class ListaPokemons {
     if (orden === 'numero') resultado.sort((a, b) => a.id - b.id);
     return resultado;
   });
+
+  readonly porPagina = 9;
+  readonly paginaActual = linkedSignal(() => {
+    this.resultados();
+    return 1;
+  });
+  readonly totalPaginas = computed(() => Math.max(1, Math.ceil(this.resultados().length / this.porPagina)));
+  readonly paginas = computed(() => Array.from({ length: this.totalPaginas() }, (_, indice) => indice + 1));
+  readonly inicioPagina = computed(() => (this.paginaActual() - 1) * this.porPagina);
+  readonly finPagina = computed(() => Math.min(this.inicioPagina() + this.porPagina, this.resultados().length));
+  readonly pokemonsPagina = computed(() => this.resultados().slice(this.inicioPagina(), this.finPagina()));
+
+  cambiarPagina(pagina: number): void {
+    if (!Number.isInteger(pagina) || pagina < 1 || pagina > this.totalPaginas()) return;
+    this.paginaActual.set(pagina);
+  }
 
   constructor() { this.cargar(); }
 

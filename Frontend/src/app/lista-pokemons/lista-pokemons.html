@@ -27,7 +27,7 @@
       </select></label>
     </div>
     <div class="results-line" role="status" aria-live="polite" aria-atomic="true">
-      <span>@if (estado() === 'listo') { {{ resultados().length }} de {{ pokemons().length }} Pokémon @if (cantidadFiltros()) { · Filtros activos } } @else if (estado() === 'cargando') { Cargando catálogo… } @else { Catálogo no disponible }</span>
+      <span>@if (estado() === 'listo') { @if (resultados().length) { Mostrando {{ inicioPagina() + 1 }}–{{ finPagina() }} de {{ resultados().length }} Pokémon · Página {{ paginaActual() }} de {{ totalPaginas() }} } @else { 0 Pokémon } @if (cantidadFiltros() || busqueda()) { · {{ pokemons().length }} en el catálogo } @if (cantidadFiltros()) { · Filtros activos } } @else if (estado() === 'cargando') { Cargando catálogo… } @else { Catálogo no disponible }</span>
       <span class="credit-note">Precios en créditos virtuales</span>
       <span class="sr-only">{{ mensajeFiltros() }}</span>
     </div>
@@ -40,7 +40,7 @@
       <div class="state-panel"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="21" cy="21" r="13"/><path d="m31 31 12 12M16 21h10"/></svg><h2>No encontramos Pokémon</h2><p>Prueba otro nombre, cambia el rango de precio o elimina algún filtro.</p><button type="button" class="button" (click)="limpiarFiltros()">Ver todo el catálogo</button></div>
     } @else {
       <div class="product-grid">
-        @for (pokemon of resultados(); track pokemon.id) {
+        @for (pokemon of pokemonsPagina(); track pokemon.id) {
           <article class="product" [attr.aria-labelledby]="'pokemon-' + pokemon.id">
             <button class="art art-trigger" type="button" aria-haspopup="dialog" (click)="ficha().abrir(pokemon)" [attr.aria-label]="'Ver ficha de ' + pokemon.nombre">
               <span class="number">#{{ pokemon.id.toString().padStart(4, '0') }}</span>
@@ -68,6 +68,17 @@
           </article>
         }
       </div>
+      @if (totalPaginas() > 1) {
+        <nav class="pagination" aria-label="Páginas del catálogo">
+          <button type="button" class="button secondary" [disabled]="paginaActual() === 1" (click)="cambiarPagina(paginaActual() - 1)">Anterior</button>
+          <div class="page-numbers">
+            @for (pagina of paginas(); track pagina) {
+              <button type="button" class="button page-number" [class.secondary]="pagina !== paginaActual()" [attr.aria-current]="pagina === paginaActual() ? 'page' : null" [attr.aria-label]="'Ir a la página ' + pagina" (click)="cambiarPagina(pagina)">{{ pagina }}</button>
+            }
+          </div>
+          <button type="button" class="button secondary" [disabled]="paginaActual() === totalPaginas()" (click)="cambiarPagina(paginaActual() + 1)">Siguiente</button>
+        </nav>
+      }
       <p class="catalog-note">Ilustraciones oficiales obtenidas de <a href="https://pokeapi.co/" target="_blank" rel="noopener noreferrer">PokeAPI</a>. Pokémon pertenece a sus respectivos titulares.</p>
     }
   </section>

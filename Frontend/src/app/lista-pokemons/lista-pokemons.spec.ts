@@ -27,14 +27,15 @@ describe('ListaPokemons', () => {
     expect(component).toBeTruthy();
   });
 
-  it('muestra los dieciséis Pokémon de demostración', () => {
+  it('muestra los primeros nueve de los dieciséis Pokémon de demostración', () => {
     expect(component.estado()).toBe('listo');
-    expect(fixture.nativeElement.querySelectorAll('article.product')).toHaveLength(16);
+    expect(component.resultados()).toHaveLength(16);
+    expect(fixture.nativeElement.querySelectorAll('article.product')).toHaveLength(9);
   });
 
   it('muestra imágenes oficiales locales con texto alternativo', () => {
     const imagenes = fixture.nativeElement.querySelectorAll('img.pokemon-art') as NodeListOf<HTMLImageElement>;
-    expect(imagenes).toHaveLength(16);
+    expect(imagenes).toHaveLength(9);
     expect(imagenes[0].getAttribute('src')).toBe('/images/pokemon/25.png');
     expect(imagenes[0].alt).toBe('Ilustración oficial de Pikachu');
     expect(fixture.nativeElement.querySelector('a[href="https://pokeapi.co/"]')).toBeTruthy();
@@ -84,6 +85,57 @@ describe('ListaPokemons', () => {
     component.orden.set('precio-desc');
     expect(component.resultados()[0].nombre).toBe('Venusaur');
     expect(component.pokemons()[0].nombre).toBe('Pikachu');
+  });
+
+  it('pagina sin repetir ni omitir Pokémon y permite volver', () => {
+    const primera = component.pokemonsPagina();
+    const anterior = fixture.nativeElement.querySelector('.pagination > button') as HTMLButtonElement;
+    expect(anterior.disabled).toBe(true);
+    (fixture.nativeElement.querySelector('.pagination > button:last-child') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(component.paginaActual()).toBe(2);
+    expect(component.pokemonsPagina()).toHaveLength(7);
+    expect(fixture.nativeElement.querySelectorAll('article.product')).toHaveLength(7);
+    expect([...primera, ...component.pokemonsPagina()]).toEqual(component.resultados());
+    expect(fixture.nativeElement.querySelector('[aria-current="page"]').textContent).toBe('2');
+    expect(fixture.nativeElement.querySelector('.results-line').textContent).toContain('Mostrando 10–16 de 16');
+    expect((fixture.nativeElement.querySelector('.pagination > button:last-child') as HTMLButtonElement).disabled).toBe(true);
+    anterior.click();
+    fixture.detectChanges();
+    expect(component.paginaActual()).toBe(1);
+  });
+
+  it('ignora páginas inválidas', () => {
+    for (const pagina of [0, -1, 3, 1.5, NaN]) component.cambiarPagina(pagina);
+    expect(component.paginaActual()).toBe(1);
+  });
+
+  it('vuelve a la primera página al buscar, ordenar o aplicar filtros', () => {
+    component.cambiarPagina(2);
+    component.busqueda.set('Pikachu');
+    fixture.detectChanges();
+    expect(component.paginaActual()).toBe(1);
+    expect(component.pokemonsPagina()[0].nombre).toBe('Pikachu');
+    expect(fixture.nativeElement.querySelector('.pagination')).toBeNull();
+    component.busqueda.set('');
+    component.cambiarPagina(2);
+    component.orden.set('precio-desc');
+    expect(component.paginaActual()).toBe(1);
+    expect(component.pokemonsPagina()).toEqual(component.resultados().slice(0, 9));
+    component.cambiarPagina(2);
+    component.cambiarTipo('Agua', true);
+    component.aplicarFiltros();
+    expect(component.paginaActual()).toBe(1);
+    expect(component.pokemonsPagina()).toHaveLength(3);
+  });
+
+  it('no muestra paginación si no hay resultados', () => {
+    component.cambiarPagina(2);
+    component.busqueda.set('no-existe');
+    fixture.detectChanges();
+    expect(component.paginaActual()).toBe(1);
+    expect(component.pokemonsPagina()).toHaveLength(0);
+    expect(fixture.nativeElement.querySelector('.pagination')).toBeNull();
   });
 
   it('muestra ausencia de resultados y permite restablecer todos los filtros', () => {
