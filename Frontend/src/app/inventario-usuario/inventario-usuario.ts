@@ -1,12 +1,13 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { spriteAnimado, tieneMultimedia } from '../servicios/multimedia';
+import { InsigniasTipo } from '../insignias-tipo/insignias-tipo';
+import { fondoTipos } from '../servicios/multimedia';
 import { TraerCompras } from '../servicios/traer-compras';
 import { ValidarUsuario } from '../servicios/validar-usuario';
 
 @Component({
-  imports: [DecimalPipe, RouterLink],
+  imports: [DecimalPipe, RouterLink, InsigniasTipo],
   selector: 'app-inventario-usuario',
   styleUrl: './inventario-usuario.css',
   templateUrl: './inventario-usuario.html',
@@ -20,8 +21,7 @@ export class InventarioUsuario {
   readonly cambiando = signal<number | null>(null);
   readonly mensajeMascota = signal<{ texto: string; error: boolean } | null>(null);
   readonly lleno = computed(() => this.usuarioService.acompanantes().length >= this.usuarioService.maxAcompanantes);
-  readonly conSprite = tieneMultimedia;
-  readonly sprite = (id: number) => spriteAnimado(id);
+  protected readonly fondo = fondoTipos;
 
   readonly coleccion = computed(() => {
     const pedidos = this.comprasService.misPedidos();

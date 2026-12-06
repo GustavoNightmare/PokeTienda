@@ -1,4 +1,5 @@
 import { Component, computed, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
+import { Pokemon } from '../interfaces/pokemon';
 import { reproducirGrito, spriteOImagen } from '../servicios/multimedia';
 import { ValidarUsuario } from '../servicios/validar-usuario';
 
@@ -8,6 +9,7 @@ interface Mascota {
   id: number;
   nombre: string;
   sprite: string;
+  grito: string | null;
   /** Posición horizontal en px desde la izquierda y altura sobre el borde inferior. */
   x: number;
   y: number;
@@ -59,7 +61,7 @@ export class Mascotas {
     effect(() => {
       const acompanantes = this.usuarios.acompanantes();
       const actuales = new Map(untracked(this.mascotas).map((m) => [m.id, m]));
-      this.mascotas.set(acompanantes.map((item) => actuales.get(item.pokemonId) ?? this.crear(item.pokemonId, item.pokemon.nombre, item.pokemon.imagen)));
+      this.mascotas.set(acompanantes.map((item) => actuales.get(item.pokemonId) ?? this.crear(item.pokemon)));
     });
     effect(() => localStorage.setItem(CLAVE_VISIBLES, String(this.visibles())));
 
@@ -71,10 +73,11 @@ export class Mascotas {
     inject(DestroyRef).onDestroy(() => cancelAnimationFrame(this.cuadro));
   }
 
-  private crear(id: number, nombre: string, imagen: string): Mascota {
+  private crear(pokemon: Pokemon): Mascota {
     const ahora = performance.now();
+    const { id, nombre } = pokemon;
     return {
-      id, nombre, sprite: spriteOImagen(id, imagen),
+      id, nombre, sprite: spriteOImagen(pokemon), grito: pokemon.grito ?? null,
       x: azar(40, Math.max(60, innerWidth - 140)), y: 0, vx: 0, vy: 0, ancho: 64, alto: 64,
       derecha: Math.random() < 0.5, estado: 'quieto', cambiarEn: ahora + azar(600, 1500),
       burbuja: `¡${nombre}!`, burbujaHasta: ahora + 2200, apareciendo: true,
@@ -134,7 +137,7 @@ export class Mascotas {
   /** Clic o Enter: salta, dice algo y suena su grito. */
   interactuar(m: Mascota): void {
     const frase = FRASES[Math.floor(Math.random() * FRASES.length)].replaceAll('{n}', m.nombre);
-    reproducirGrito(m.id);
+    reproducirGrito(m.grito);
     this.actualizar(m.id, (actual) => ({
       vy: this.movimientoReducido ? 0 : 520, y: Math.max(actual.y, 0.1), estado: 'quieto',
       cambiarEn: performance.now() + azar(1500, 3000), burbuja: frase, burbujaHasta: performance.now() + 2200,

@@ -4,12 +4,13 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { mensajeDeError } from '../servicios/api';
-import { reproducirGrito, spriteAnimado, tieneMultimedia, VarianteSprite } from '../servicios/multimedia';
+import { InsigniasTipo } from '../insignias-tipo/insignias-tipo';
+import { fondoTipos, reproducirGrito, spriteDe, VarianteSprite } from '../servicios/multimedia';
 import { TraerCarrito } from '../servicios/traer-carrito';
 import { TraerPokemons } from '../servicios/traer-pokemons';
 
 @Component({
-  imports: [DecimalPipe, RouterLink],
+  imports: [DecimalPipe, RouterLink, InsigniasTipo],
   selector: 'app-informacion-pokemons',
   styleUrl: './informacion-pokemons.css',
   templateUrl: './informacion-pokemons.html',
@@ -27,24 +28,25 @@ export class InformacionPokemons {
   readonly mensaje = signal<{ texto: string; error: boolean } | null>(null);
 
   // Vista del arte: sprite animado (frente, espalda, shiny) o la ilustración oficial.
-  readonly vistas: { valor: VarianteSprite | 'arte'; texto: string }[] = [
-    { valor: 'frente', texto: 'Animado' },
-    { valor: 'espalda', texto: 'Espalda' },
-    { valor: 'shiny', texto: 'Shiny' },
-    { valor: 'arte', texto: 'Ilustración' },
-  ];
+  protected readonly fondo = fondoTipos;
+  /** Solo se ofrecen las variantes que el Pokémon tiene guardadas en la base de datos. */
+  readonly vistas = computed(() => {
+    const p = this.pokemon();
+    if (!p) return [];
+    const opciones: { valor: VarianteSprite | 'arte'; texto: string }[] = [
+      { valor: 'frente', texto: 'Animado' }, { valor: 'espalda', texto: 'Espalda' }, { valor: 'shiny', texto: 'Shiny' },
+    ];
+    return [...opciones.filter((o) => spriteDe(p, o.valor as VarianteSprite)), { valor: 'arte' as const, texto: 'Ilustración' }];
+  });
   readonly vista = signal<VarianteSprite | 'arte'>('frente');
   readonly anchoSprite = signal(0);
   readonly saltando = signal(false);
-  readonly multimedia = computed(() => {
-    const p = this.pokemon();
-    return !!p && tieneMultimedia(p.id, p.imagen);
-  });
+  readonly multimedia = computed(() => !!this.pokemon()?.spriteFrente);
   readonly mostrarSprite = computed(() => this.multimedia() && this.vista() !== 'arte');
   readonly spriteActual = computed(() => {
     const p = this.pokemon();
     const v = this.vista();
-    return p && v !== 'arte' ? spriteAnimado(p.id, v) : '';
+    return p && v !== 'arte' ? spriteDe(p, v) ?? '' : '';
   });
 
   constructor() {
@@ -73,7 +75,7 @@ export class InformacionPokemons {
   escucharGrito(): void {
     const p = this.pokemon();
     if (!p) return;
-    reproducirGrito(p.id, 0.5);
+    reproducirGrito(p.grito, 0.5);
     this.saltando.set(false);
     requestAnimationFrame(() => this.saltando.set(true));
     setTimeout(() => this.saltando.set(false), 500);

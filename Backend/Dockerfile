@@ -13,7 +13,8 @@ COPY app ./app
 COPY tests ./tests
 COPY pytest.ini ./
 
-RUN useradd --create-home --uid 1000 poketienda
+RUN useradd --create-home --uid 1000 poketienda \
+    && mkdir -p /app/media && chown poketienda /app/media
 USER poketienda
 
 EXPOSE 8000

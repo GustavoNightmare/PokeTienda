@@ -53,14 +53,28 @@ describe('InformacionPokemons', () => {
     expect(html.querySelector('.pokemon-art')).not.toBeNull();
   });
 
-  it('un Pokémon con imagen personalizada usa su imagen y no muestra controles de sprite', async () => {
+  it('un Pokémon sin sprites guardados usa su imagen y no muestra controles de sprite', async () => {
     await abrir(4);
-    servidor.pokemons.find((p) => p.id === 4)!.imagen = 'https://ejemplo.com/charmander.png';
+    Object.assign(servidor.pokemons.find((p) => p.id === 4)!, { imagen: 'https://ejemplo.com/charmander.png', spriteFrente: null, grito: null });
     fixture = TestBed.createComponent(InformacionPokemons);
     html = fixture.nativeElement;
     await esperarRespuestas();
     await fixture.whenStable();
     expect(html.querySelector('.view-switch')).toBeNull();
+    expect(html.querySelector('.cry-btn')).toBeNull();
     expect(html.querySelector('.pokemon-art')!.getAttribute('src')).toBe('https://ejemplo.com/charmander.png');
+  });
+
+  it('solo ofrece las variantes que existen y pinta el fondo con el color del tipo', async () => {
+    await abrir(25);
+    Object.assign(servidor.pokemons.find((p) => p.id === 25)!, { spriteShiny: null });
+    fixture = TestBed.createComponent(InformacionPokemons);
+    html = fixture.nativeElement;
+    await esperarRespuestas();
+    await fixture.whenStable();
+    const textos = [...html.querySelectorAll('.view-switch button')].map((b) => b.textContent?.trim());
+    expect(textos).toEqual(['Animado', 'Espalda', 'Ilustración']);
+    expect(html.querySelector<HTMLElement>('.detail-art')!.style.background).toContain('rgb(247, 208, 44)');
+    expect(html.querySelector('app-insignias-tipo .tipo')?.textContent).toBe('Eléctrico');
   });
 });

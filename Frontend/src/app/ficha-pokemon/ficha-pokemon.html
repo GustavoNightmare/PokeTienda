@@ -4,13 +4,17 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
     </button>
     @if (pokemon(); as p) {
-      <div class="art">
+      <div class="art" [style.background]="fondo(p.colores)">
         <span class="number">#{{ p.id.toString().padStart(4, '0') }}</span>
         <img [src]="p.imagen" [alt]="'Ilustración oficial de ' + p.nombre" width="260" height="260">
+        @if (p.spriteFrente) {
+          <img class="mini-sprite" [src]="p.spriteFrente" alt="" aria-hidden="true">
+        }
       </div>
       <div class="info">
         <h2 id="ficha-titulo">{{ p.nombre }}</h2>
-        <p class="types">{{ p.tipos.join(' / ') }}</p>
+        <app-insignias-tipo class="grande" [tipos]="p.tipos" [colores]="p.colores" />
+        <a class="detail-link" [routerLink]="['/catalogo', p.id]" (click)="cerrar()">Ver detalle animado →</a>
         <p id="ficha-descripcion" class="description">{{ p.descripcion }}</p>
         <dl>
           <div><dt>Precio</dt><dd class="price">{{ p.precio | number:'1.0-0' }} <small>créditos</small></dd></div>

@@ -13,6 +13,10 @@ import { Compras, EstadoPedido } from '../app/interfaces/compras';
 import { Pokemon } from '../app/interfaces/pokemon';
 import { Usuarios } from '../app/interfaces/usuarios';
 
+const COLORES: Record<string, string> = {
+  Normal: '#A8A77A', Fuego: '#EE8130', Agua: '#6390F0', Planta: '#7AC74C', 'Eléctrico': '#F7D02C', Veneno: '#A33EA1', Fantasma: '#735797',
+};
+
 const POKEMONS: Pokemon[] = [
   [25, 'Pikachu', ['Eléctrico'], 350, 12], [1, 'Bulbasaur', ['Planta', 'Veneno'], 300, 8],
   [4, 'Charmander', ['Fuego'], 320, 5], [7, 'Squirtle', ['Agua'], 300, 9],
@@ -26,6 +30,9 @@ const POKEMONS: Pokemon[] = [
   id: id as number, nombre: nombre as string, tipos: tipos as string[], precio: precio as number, stock: stock as number,
   ilustracion: (nombre as string).toLowerCase(), imagen: `/images/pokemon/${id}.png`,
   descripcion: `Descripción de ${nombre}.`, activo: true,
+  spriteFrente: `/images/pokemon/animados/${id}.gif`, spriteEspalda: `/images/pokemon/animados/espalda/${id}.gif`,
+  spriteShiny: `/images/pokemon/animados/shiny/${id}.gif`, grito: `/sonidos/gritos/${id}.ogg`,
+  colores: (tipos as string[]).map((t) => COLORES[t] ?? '#A8A77A'),
 }));
 
 interface UsuarioFalso extends Usuarios { contrasena: string }
@@ -49,7 +56,7 @@ function datosIniciales() {
   ];
   return {
     pokemons: POKEMONS.map((p) => ({ ...p, tipos: [...p.tipos] })),
-    categorias: ['Normal', 'Fuego', 'Agua', 'Planta', 'Eléctrico', 'Veneno', 'Fantasma'].map((nombre, i) => ({ id: i + 1, nombre })),
+    categorias: ['Normal', 'Fuego', 'Agua', 'Planta', 'Eléctrico', 'Veneno', 'Fantasma'].map((nombre, i) => ({ id: i + 1, nombre, color: COLORES[nombre] })),
     usuarios,
     pedidos: [
       pedidoInicial(1001, usuarios[0], '2026-11-20', 'Entregado', 25, 1),
@@ -153,7 +160,7 @@ function manejar(req: HttpRequest<unknown>): { status: number; body: unknown } {
       return { status: 200, body: s.categorias.map((c) => ({ ...c, cantidadPokemons: s.pokemons.filter((p) => p.activo && p.tipos.includes(c.nombre)).length })) };
     case 'POST categorias': {
       requiereAdmin();
-      const nueva = { id: s.categorias.length + 1, nombre: cuerpo['nombre'] };
+      const nueva = { id: s.categorias.length + 1, nombre: cuerpo['nombre'], color: cuerpo['color'] ?? '#A8A77A' };
       s.categorias.push(nueva);
       return { status: 201, body: { ...nueva, cantidadPokemons: 0 } };
     }
@@ -217,6 +224,12 @@ function manejar(req: HttpRequest<unknown>): { status: number; body: unknown } {
       if (cuerpo['activo'] && !item.acompanante && fuera >= 3) throw new ErrorApi(409, 'Ya tienes 3 Pokémon fuera de la Pokébola.');
       item.acompanante = cuerpo['activo'];
       return { status: 200, body: { ...item, pokemon: buscarPokemon(item.pokemonId) } };
+    }
+    case 'POST multimedia': {
+      requiereAdmin();
+      const archivo = (req.body as FormData).get('archivo') as File;
+      const audio = archivo.type.startsWith('audio');
+      return { status: 201, body: { url: `/api/media/falso.${audio ? 'ogg' : 'gif'}`, tipo: audio ? 'audio' : 'imagen', formato: audio ? 'ogg' : 'gif', bytes: archivo.size } };
     }
     case 'GET usuarios':
       requiereAdmin();

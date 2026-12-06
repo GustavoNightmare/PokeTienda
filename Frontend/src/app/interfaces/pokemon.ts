@@ -12,6 +12,13 @@ export interface Pokemon {
   imagen: string;
   descripcion: string;
   activo: boolean;
+  /** Sprites animados (GIF) y grito; null si el Pokémon no tiene. Se guardan en la base de datos. */
+  spriteFrente?: string | null;
+  spriteEspalda?: string | null;
+  spriteShiny?: string | null;
+  grito?: string | null;
+  /** Color de cada tipo (mismo orden que `tipos`), definido por el administrador en Categorías. */
+  colores?: string[];
 }
 
 /** Datos que el administrador envía al crear (con id) o editar (sin id) un Pokémon. */
@@ -24,4 +31,8 @@ export interface PokemonEntrada {
   imagen: string;
   descripcion: string;
   ilustracion?: string;
+  spriteFrente?: string | null;
+  spriteEspalda?: string | null;
+  spriteShiny?: string | null;
+  grito?: string | null;
 }

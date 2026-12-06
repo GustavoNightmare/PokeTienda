@@ -42,14 +42,14 @@
       <div class="product-grid">
         @for (pokemon of pokemonsPagina(); track pokemon.id) {
           <article class="product" [attr.aria-labelledby]="'pokemon-' + pokemon.id">
-            <button class="art art-trigger" type="button" aria-haspopup="dialog" (click)="ficha().abrir(pokemon)" [attr.aria-label]="'Ver ficha de ' + pokemon.nombre">
+            <button class="art art-trigger" type="button" aria-haspopup="dialog" (click)="ficha().abrir(pokemon)" [attr.aria-label]="'Ver ficha de ' + pokemon.nombre" [style.background]="fondo(pokemon.colores)">
               <span class="number">#{{ pokemon.id.toString().padStart(4, '0') }}</span>
               <svg class="contour" viewBox="0 0 200 140" aria-hidden="true" [class]="'contour contour-' + pokemon.ilustracion"><path d="M17 63C-2 30 29 3 66 12C95 19 112-6 149 9C181 22 175 50 190 72C211 108 164 130 130 119C99 109 82 142 48 121C25 107 27 84 17 63Z"/></svg>
               <img class="pokemon-art" [src]="pokemon.imagen" [alt]="'Ilustración oficial de ' + pokemon.nombre" width="156" height="139" decoding="async">
             </button>
             <div class="product-title">
               <h2 [id]="'pokemon-' + pokemon.id"><button class="name-trigger" type="button" aria-haspopup="dialog" (click)="ficha().abrir(pokemon)">{{ pokemon.nombre }}</button></h2>
-              <span [class]="'type type-' + pokemon.ilustracion">{{ pokemon.tipos.join(' / ') }}</span>
+              <app-insignias-tipo [tipos]="pokemon.tipos" [colores]="pokemon.colores" />
             </div>
             <div class="product-bottom">
               <div>

@@ -37,6 +37,10 @@ services:
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4200}
       ZONA_HORARIA: America/Bogota
       CREDITOS_INICIALES: ${CREDITOS_INICIALES:-1000}
+      CARPETA_MULTIMEDIA: /app/media
+    volumes:
+      # Sprites, gritos e imágenes que sube el administrador (persisten entre reinicios).
+      - multimedia:/app/media
     depends_on:
       db:
         condition: service_healthy
@@ -59,3 +63,4 @@ services:
 
 volumes:
   datos_postgres:
+  multimedia:

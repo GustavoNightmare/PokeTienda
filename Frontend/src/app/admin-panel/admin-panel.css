@@ -54,3 +54,19 @@ input, select { width: 100%; min-width: 0; min-height: 42px; padding: 8px 10px; 
 .image-preview { width: 96px; height: 96px; object-fit: contain; background: var(--canvas); border: 1px solid var(--divider); border-radius: 6px; }
 @media (max-width: 900px) { .admin-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 500px) { .form-row { grid-template-columns: 1fr; } }
+
+.media-fieldset { border: 1px dashed var(--control-border); border-radius: 6px; padding: 12px 14px 14px; margin: 0; display: grid; gap: 10px; }
+.media-fieldset legend { padding: 0 6px; }
+.media-fieldset legend small { font-weight: 600; color: var(--muted); }
+.media-fieldset > .mini-btn { justify-self: start; }
+.media-field { gap: 4px; }
+.upload-btn { position: relative; overflow: hidden; cursor: pointer; display: inline-flex; align-items: center; flex-shrink: 0; min-height: 42px; }
+.upload-btn input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.upload-btn:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.upload-btn.busy { opacity: .7; }
+.sprite-preview { width: 48px; height: 48px; object-fit: contain; image-rendering: pixelated; background: var(--canvas); border-radius: 4px; }
+.color-row { display: flex; align-items: center; gap: 10px; }
+.color-row input[type="color"] { width: 56px; min-height: 42px; padding: 2px; cursor: pointer; }
+.color-sample { padding: 6px 12px; border-radius: 3px; font-weight: 800; font-size: .875rem; }
+.cat-name { display: inline-flex; align-items: center; gap: 8px; }
+.swatch { width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgb(0 0 0 / .15); flex-shrink: 0; }

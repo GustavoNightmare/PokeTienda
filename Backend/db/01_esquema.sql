@@ -33,6 +33,8 @@ CREATE UNIQUE INDEX ux_users_email    ON users (lower(email));
 CREATE TABLE categories (
     id         INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     name       VARCHAR(40) NOT NULL CHECK (length(btrim(name)) >= 2),
+    -- Color del tipo (fondo de tarjetas e insignias), editable por el administrador.
+    color      VARCHAR(7)  NOT NULL DEFAULT '#A8A77A' CHECK (color ~ '^#[0-9A-Fa-f]{6}$'),
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE UNIQUE INDEX ux_categories_name ON categories (lower(name));
@@ -48,6 +50,11 @@ CREATE TABLE products (
     illustration VARCHAR(40)  NOT NULL DEFAULT 'generica',
     image        VARCHAR(500) NOT NULL,
     description  VARCHAR(240) NOT NULL,
+    -- Multimedia opcional: sprites animados (GIF) y grito. Rutas locales o subidas en /api/media/.
+    sprite_front VARCHAR(500),
+    sprite_back  VARCHAR(500),
+    sprite_shiny VARCHAR(500),
+    cry          VARCHAR(500),
     active       BOOLEAN      NOT NULL DEFAULT TRUE,
     created_at   TIMESTAMPTZ  NOT NULL DEFAULT now(),
     updated_at   TIMESTAMPTZ  NOT NULL DEFAULT now()
@@ -115,5 +122,16 @@ CREATE TABLE user_pokemon (
     PRIMARY KEY (user_id, product_id)
 );
 CREATE INDEX ix_user_pokemon_product ON user_pokemon (product_id);
+
+-- ---------------------------------------------------------------------
+-- Favoritos: Pokémon marcados con corazón por cada usuario.
+-- ---------------------------------------------------------------------
+CREATE TABLE favorites (
+    user_id    INTEGER     NOT NULL REFERENCES users (id)    ON DELETE CASCADE,
+    product_id INTEGER     NOT NULL REFERENCES products (id) ON DELETE CASCADE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (user_id, product_id)
+);
+CREATE INDEX ix_favorites_product ON favorites (product_id);
 
 COMMIT;

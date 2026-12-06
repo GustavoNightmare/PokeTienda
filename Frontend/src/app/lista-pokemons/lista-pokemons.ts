@@ -10,6 +10,8 @@ import { TraerCarrito } from '../servicios/traer-carrito';
 import { TraerPokemons } from '../servicios/traer-pokemons';
 import { TraerCategorias } from '../servicios/traer-categorias';
 import { FiltrosPokemon } from '../filtros-pokemon/filtros-pokemon';
+import { InsigniasTipo } from '../insignias-tipo/insignias-tipo';
+import { fondoTipos } from '../servicios/multimedia';
 
 function validarPrecios(control: AbstractControl): ValidationErrors | null {
   const { minimo, maximo } = control.value as { minimo: string; maximo: string };
@@ -22,7 +24,7 @@ function validarPrecios(control: AbstractControl): ValidationErrors | null {
 const FILTROS_INICIALES: FiltrosCatalogo = { tipos: [], minimo: 0, maximo: Infinity, soloDisponibles: false };
 
 @Component({
-  imports: [ReactiveFormsModule, DecimalPipe, FichaPokemon, FiltrosPokemon],
+  imports: [ReactiveFormsModule, DecimalPipe, FichaPokemon, FiltrosPokemon, InsigniasTipo],
   selector: 'app-lista-pokemons',
   styleUrl: './lista-pokemons.css',
   templateUrl: './lista-pokemons.html',
@@ -34,6 +36,7 @@ export class ListaPokemons {
   private readonly destroyRef = inject(DestroyRef);
   private consulta?: Subscription;
 
+  protected readonly fondo = fondoTipos;
   private readonly categorias = inject(TraerCategorias);
   /** Tipos con Pokémon disponibles, leídos de /api/categorias. */
   readonly tipos = this.categorias.conPokemons;

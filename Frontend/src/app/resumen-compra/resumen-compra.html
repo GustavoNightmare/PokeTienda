@@ -19,7 +19,7 @@
       <div class="new-pokemon" aria-label="Tus nuevos Pokémon">
         @for (d of pedido.detalles; track d.pokemonId) {
           <div class="new-card">
-            <img [src]="spriteDe(d.pokemonId, d.imagen)" [alt]="d.nombre" [class.pixel]="esSprite(d.pokemonId, d.imagen)">
+            <img [src]="spriteDe(d.pokemonId, d.imagen)" [alt]="d.nombre" [class.pixel]="esSprite(d.pokemonId)">
             <strong>{{ d.nombre }} <small>×{{ d.cantidad }}</small></strong>
             <button type="button" class="button secondary mini-pet" (click)="sacarAPasear(d.pokemonId)"
               [disabled]="estaPaseando(d.pokemonId) || paseandoLleno()">

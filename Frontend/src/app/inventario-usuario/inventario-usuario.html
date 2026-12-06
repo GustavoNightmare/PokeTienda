@@ -44,15 +44,15 @@
       <div class="inventory-grid">
         @for (item of coleccion(); track item.pokemonId) {
           <article class="inv-card">
-            <div class="inv-art" [class.con-sprite]="item.pokemon && conSprite(item.pokemonId, item.pokemon.imagen)">
+            <div class="inv-art" [class.con-sprite]="item.pokemon?.spriteFrente" [style.background]="fondo(item.pokemon?.colores)">
               <span class="number">#{{ item.pokemonId.toString().padStart(4, '0') }}</span>
               @if (item.acompanante) {
                 <span class="out-badge">Paseando</span>
               }
               @if (item.pokemon) {
                 <img class="art-static" [src]="item.pokemon.imagen" [alt]="item.pokemon.nombre" width="132" height="120">
-                @if (conSprite(item.pokemonId, item.pokemon.imagen)) {
-                  <img class="art-sprite" [src]="sprite(item.pokemonId)" alt="" loading="lazy">
+                @if (item.pokemon.spriteFrente) {
+                  <img class="art-sprite" [src]="item.pokemon.spriteFrente" alt="" loading="lazy">
                 }
               }
             </div>
@@ -61,7 +61,9 @@
                 <h2>{{ item.pokemon?.nombre ?? ('Pokémon #' + item.pokemonId) }}</h2>
                 <span class="qty-badge">×{{ item.cantidad }}</span>
               </div>
-              <p class="inv-types">{{ item.pokemon?.tipos?.join(' / ') || 'Pokémon adquirido' }}</p>
+              @if (item.pokemon) {
+                <app-insignias-tipo class="inv-types" [tipos]="item.pokemon.tipos" [colores]="item.pokemon.colores" />
+              }
               <p class="inv-date">Última compra: {{ item.ultimaCompra }}</p>
               <ul class="inv-deliveries" aria-label="Estado de tus compras">
                 @for (entrega of item.entregas; track entrega.pedidoId) {

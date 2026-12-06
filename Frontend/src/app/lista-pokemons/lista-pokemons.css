@@ -14,7 +14,7 @@ h1 { font-size: clamp(1.75rem, 2.5vw, 2.25rem); font-weight: 900; line-height: 1
 .results-line { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: .8125rem; margin-bottom: 14px; min-height: 20px; }
 .product-grid,.loading-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .product { background: var(--surface); border: 1px solid var(--divider); border-radius: 9px; padding: 12px 16px 16px; min-width: 0; }
-.art { position: relative; height: 148px; display: flex; align-items: center; justify-content: center; text-decoration: none; }
+.art { position: relative; height: 148px; border-radius: 6px; overflow: hidden; display: flex; align-items: center; justify-content: center; text-decoration: none; }
 .art-trigger,.name-trigger { border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; padding: 0; }
 .art-trigger { width: 100%; }
 .name-trigger { text-align: start; font-weight: inherit; }
@@ -22,13 +22,11 @@ h1 { font-size: clamp(1.75rem, 2.5vw, 2.25rem); font-weight: 900; line-height: 1
 .card-feedback { margin: 10px 0 0; font-size: .75rem; font-weight: 700; color: var(--focus); }
 .card-feedback.error { color: var(--error); }
 .number { position: absolute; left: 0; top: 0; color: var(--muted); font-size: .75rem; font-variant-numeric: tabular-nums; }
-.contour { position: absolute; width: min(195px, 95%); height: 130px; fill: var(--contour); }
-.contour-pikachu { fill: #f2ecc0; }.contour-charmander { fill: #f8e0cf; }.contour-squirtle { fill: #ddebf1; }.contour-gengar { fill: #e9e1ef; }.contour-eevee { fill: #ede4d1; }
-.pokemon-art { position: relative; width: 156px; height: 139px; object-fit: contain; }
+.contour { position: absolute; width: min(195px, 95%); height: 130px; fill: rgb(255 255 255 / .5); }
+.pokemon-art { position: relative; width: 156px; height: 139px; object-fit: contain; transition: transform .2s; filter: drop-shadow(0 4px 6px rgb(0 0 0 / .12)); }
+.art-trigger:hover .pokemon-art { transform: scale(1.06) translateY(-2px); }
 .product-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px 8px; margin: 6px 0 12px; }
 .product h2 { font-size: 1.25rem; font-weight: 900; margin: 0; }
-.type { font-size: .75rem; font-weight: 800; padding: 3px 7px; border-radius: 3px; background: #e3edcf; white-space: nowrap; }
-.type-pikachu { background: #f5edac; }.type-charmander { background: #ffdfd3; }.type-squirtle { background: #d9ecf7; }.type-gengar { background: #e9e1f2; }.type-eevee { background: #eee8da; }
 .product-bottom { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 10px; border-top: 1px solid var(--divider); padding-top: 12px; }
 .price { font-size: 1.125rem; font-weight: 900; margin: 0; font-variant-numeric: tabular-nums; }.price small { font-size: .75rem; font-weight: 700; }
 .stock { font-size: .75rem; color: var(--muted); margin: 3px 0 0; }.stock.unavailable { color: var(--error); }

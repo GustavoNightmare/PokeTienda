@@ -1,13 +1,15 @@
 import { DecimalPipe, DOCUMENT } from '@angular/common';
 import { ChangeDetectorRef, Component, computed, ElementRef, inject, OnDestroy, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { InsigniasTipo } from '../insignias-tipo/insignias-tipo';
 import { Pokemon } from '../interfaces/pokemon';
+import { fondoTipos } from '../servicios/multimedia';
 import { TraerCarrito } from '../servicios/traer-carrito';
 import { TraerPokemons } from '../servicios/traer-pokemons';
 
 @Component({
   selector: 'app-ficha-pokemon',
-  imports: [DecimalPipe, RouterLink],
+  imports: [DecimalPipe, RouterLink, InsigniasTipo],
   templateUrl: './ficha-pokemon.html',
   styleUrl: './ficha-pokemon.css',
 })
@@ -17,6 +19,7 @@ export class FichaPokemon implements OnDestroy {
   private readonly detector = inject(ChangeDetectorRef);
   private readonly catalogo = inject(TraerPokemons);
   protected readonly carrito = inject(TraerCarrito);
+  protected readonly fondo = fondoTipos;
   private readonly seleccionado = signal<number | null>(null);
   protected readonly pokemon = computed(() => this.catalogo.catalogo().find(p => p.id === this.seleccionado()));
   protected readonly cantidad = signal(1);

@@ -122,4 +122,23 @@ describe('AdminPanel', () => {
     await fixture.whenStable();
     expect(ash.textContent).toContain('2,000 créditos');
   });
+
+  it('sube un sprite al servidor y lo guarda en el Pokémon', async () => {
+    const input = html.querySelector<HTMLInputElement>('.media-field input[type="file"]')!;
+    const archivo = new File([new Uint8Array([71, 73, 70, 56])], 'mewtwo.gif', { type: 'image/gif' });
+    Object.defineProperty(input, 'files', { value: [archivo] });
+    input.dispatchEvent(new Event('change'));
+    await esperarRespuestas();
+    await fixture.whenStable();
+    expect(html.querySelector<HTMLInputElement>('#adm-spriteFrente')!.value).toBe('/api/media/falso.gif');
+    expect(html.querySelector('.admin-banner')?.textContent).toContain('Archivo subido');
+  });
+
+  it('rellena sprites y grito de PokeAPI según el número', async () => {
+    escribir('#adm-id', '150');
+    [...html.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.includes('Sprites y grito de PokeAPI'))!.click();
+    await fixture.whenStable();
+    expect(html.querySelector<HTMLInputElement>('#adm-spriteFrente')!.value).toMatch(/showdown\/150\.gif$/);
+    expect(html.querySelector<HTMLInputElement>('#adm-grito')!.value).toMatch(/latest\/150\.ogg$/);
+  });
 });

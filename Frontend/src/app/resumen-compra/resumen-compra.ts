@@ -4,7 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Compras } from '../interfaces/compras';
 import { ListaCarrito } from '../lista-carrito/lista-carrito';
-import { spriteOImagen, tieneMultimedia } from '../servicios/multimedia';
+import { TraerPokemons } from '../servicios/traer-pokemons';
 import { TraerCarrito } from '../servicios/traer-carrito';
 import { TraerCompras } from '../servicios/traer-compras';
 import { ValidarUsuario } from '../servicios/validar-usuario';
@@ -27,8 +27,13 @@ export class ResumenCompra {
   protected readonly errorCompra = signal('');
   protected readonly enviando = signal(false);
   protected readonly mensajePaseo = signal('');
-  protected readonly spriteDe = spriteOImagen;
-  protected readonly esSprite = tieneMultimedia;
+  private readonly catalogo = inject(TraerPokemons);
+  protected spriteDe(pokemonId: number, imagen: string): string {
+    return this.catalogo.obtenerPorId(pokemonId)?.spriteFrente || imagen;
+  }
+  protected esSprite(pokemonId: number): boolean {
+    return !!this.catalogo.obtenerPorId(pokemonId)?.spriteFrente;
+  }
   protected readonly paseandoLleno = computed(
     () => this.usuarioService.acompanantes().length >= this.usuarioService.maxAcompanantes
   );

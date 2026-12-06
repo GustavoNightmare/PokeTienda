@@ -1,15 +1,17 @@
 """Punto de entrada de la API REST de PokeTienda."""
 
 import logging
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 
 from app.base_datos import motor
 from app.configuracion import configuracion
 from app.errores import registrar_manejadores
-from app.rutas import autenticacion, categorias, inventario, pedidos, pokemons, usuarios
+from app.rutas import autenticacion, categorias, inventario, multimedia, pedidos, pokemons, usuarios
 
 logging.basicConfig(level=logging.INFO)
 
@@ -39,8 +41,12 @@ app.add_middleware(
 
 registrar_manejadores(app)
 
-for modulo in (autenticacion, pokemons, categorias, pedidos, inventario, usuarios):
+for modulo in (autenticacion, pokemons, categorias, pedidos, inventario, usuarios, multimedia):
     app.include_router(modulo.router)
+
+# Archivos subidos por el administrador (sprites, gritos, imágenes).
+Path(configuracion.carpeta_multimedia).mkdir(parents=True, exist_ok=True)
+app.mount("/api/media", StaticFiles(directory=configuracion.carpeta_multimedia), name="media")
 
 
 @app.get("/api/salud", tags=["Salud"], summary="Comprueba la API y la conexión a PostgreSQL")

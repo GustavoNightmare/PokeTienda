@@ -24,9 +24,14 @@ export class TraerCategorias {
     }
   }
 
-  async crear(nombre: string): Promise<Resultado> {
+  /** Color de un tipo por su nombre (para pintar insignias de Pokémon sin `colores`). */
+  colorDe(nombre: string): string | undefined {
+    return this.categoriasSignal().find((c) => c.nombre.toLowerCase() === nombre.toLowerCase())?.color;
+  }
+
+  async crear(nombre: string, color?: string): Promise<Resultado> {
     try {
-      const creada = await firstValueFrom(this.http.post<Categoria>(`${API_URL}/categorias`, { nombre: nombre.trim() }));
+      const creada = await firstValueFrom(this.http.post<Categoria>(`${API_URL}/categorias`, { nombre: nombre.trim(), color }));
       this.categoriasSignal.update((lista) => [...lista, creada]);
       return { ok: true };
     } catch (error) {
@@ -34,9 +39,9 @@ export class TraerCategorias {
     }
   }
 
-  async actualizar(id: number, nombre: string): Promise<Resultado> {
+  async actualizar(id: number, nombre: string, color?: string): Promise<Resultado> {
     try {
-      const editada = await firstValueFrom(this.http.put<Categoria>(`${API_URL}/categorias/${id}`, { nombre: nombre.trim() }));
+      const editada = await firstValueFrom(this.http.put<Categoria>(`${API_URL}/categorias/${id}`, { nombre: nombre.trim(), color }));
       this.categoriasSignal.update((lista) => lista.map((c) => (c.id === id ? editada : c)));
       return { ok: true };
     } catch (error) {

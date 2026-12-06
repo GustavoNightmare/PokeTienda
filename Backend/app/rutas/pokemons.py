@@ -41,6 +41,10 @@ def _aplicar(pokemon: Pokemon, datos: PokemonDatos, categorias: list[Categoria])
     pokemon.imagen = datos.imagen
     pokemon.descripcion = datos.descripcion
     pokemon.ilustracion = datos.ilustracion or pokemon.ilustracion or "generica"
+    pokemon.sprite_frente = datos.sprite_frente
+    pokemon.sprite_espalda = datos.sprite_espalda
+    pokemon.sprite_shiny = datos.sprite_shiny
+    pokemon.grito = datos.grito
     pokemon.asignar_categorias(categorias)
 
 

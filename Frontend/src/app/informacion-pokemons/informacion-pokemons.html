@@ -15,7 +15,7 @@
   } @else if (pokemon(); as p) {
     <article class="detail-card" [attr.aria-labelledby]="'detail-' + p.id">
       <div class="detail-media">
-        <div class="detail-art" [class.animado]="mostrarSprite()">
+        <div class="detail-art" [class.animado]="mostrarSprite()" [style.background]="fondo(p.colores)">
           <span class="number">#{{ p.id.toString().padStart(4, '0') }}</span>
           <svg class="contour" viewBox="0 0 200 140" aria-hidden="true" [class]="'contour contour-' + p.ilustracion">
             <path d="M17 63C-2 30 29 3 66 12C95 19 112-6 149 9C181 22 175 50 190 72C211 108 164 130 130 119C99 109 82 142 48 121C25 107 27 84 17 63Z"/>
@@ -44,14 +44,16 @@
         @if (multimedia()) {
           <div class="art-tools">
             <div class="view-switch" role="group" aria-label="Cómo ver al Pokémon">
-              @for (opcion of vistas; track opcion.valor) {
+              @for (opcion of vistas(); track opcion.valor) {
                 <button type="button" [attr.aria-pressed]="vista() === opcion.valor" (click)="cambiarVista(opcion.valor)">{{ opcion.texto }}</button>
               }
             </div>
-            <button type="button" class="button secondary cry-btn" (click)="escucharGrito()">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>
-              Escuchar grito
-            </button>
+            @if (p.grito) {
+              <button type="button" class="button secondary cry-btn" (click)="escucharGrito()">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>
+                Escuchar grito
+              </button>
+            }
           </div>
         }
       </div>
@@ -59,7 +61,7 @@
       <div class="detail-info">
         <div class="detail-head">
           <h1 [id]="'detail-' + p.id">{{ p.nombre }}</h1>
-          <span [class]="'type type-' + p.ilustracion">{{ p.tipos.join(' / ') }}</span>
+          <app-insignias-tipo class="grande" [tipos]="p.tipos" [colores]="p.colores" />
         </div>
 
         <p class="description">{{ p.descripcion }}</p>

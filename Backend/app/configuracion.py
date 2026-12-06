@@ -22,6 +22,10 @@ class Configuracion(BaseSettings):
     cors_origins: str = "http://localhost:4200"
     zona_horaria: str = "America/Bogota"
     creditos_iniciales: int = 1000
+    # Carpeta donde se guardan los archivos subidos por el administrador (volumen de Docker).
+    carpeta_multimedia: str = "media"
+    max_bytes_imagen: int = 3 * 1024 * 1024
+    max_bytes_audio: int = 1024 * 1024
 
     @model_validator(mode="after")
     def secreto_jwt_seguro(self) -> "Configuracion":

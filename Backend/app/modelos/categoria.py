@@ -11,4 +11,5 @@ class Categoria(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     nombre: Mapped[str] = mapped_column("name", String(40))
+    color: Mapped[str] = mapped_column(String(7), default="#A8A77A")
     creado_en: Mapped[datetime] = mapped_column("created_at", DateTime(timezone=True), server_default=func.now())

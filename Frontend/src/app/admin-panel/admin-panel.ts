@@ -8,6 +8,8 @@ import { Pokemon, TipoPokemon } from '../interfaces/pokemon';
 import { Usuarios } from '../interfaces/usuarios';
 import { Resultado } from '../servicios/api';
 import { TraerCategorias } from '../servicios/traer-categorias';
+import { TraerMultimedia } from '../servicios/traer-multimedia';
+import { COLOR_NEUTRO, colorTexto, reproducirGrito } from '../servicios/multimedia';
 import { TraerCompras } from '../servicios/traer-compras';
 import { TraerPokemons } from '../servicios/traer-pokemons';
 import { TraerUsuarios } from '../servicios/traer-usuarios';
@@ -19,6 +21,12 @@ const SOLO_ENTEROS = /^\d+$/;
 /** Ruta local (/images/...) o URL http(s). */
 const RUTA_IMAGEN = /^(\/|https?:\/\/)\S+$/;
 const URL_ARTE_OFICIAL = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork';
+const URL_SPRITES = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown';
+const URL_GRITOS = 'https://raw.githubusercontent.com/PokeAPI/cries/main/cries/pokemon/latest';
+/** Opcional: vacío o ruta local / URL http(s). */
+const RUTA_OPCIONAL = /^$|^(\/|https?:\/\/)\S+$/;
+
+export type CampoMultimedia = 'imagen' | 'spriteFrente' | 'spriteEspalda' | 'spriteShiny' | 'grito';
 const RECARGA_DEMO = 500;
 
 type Pestana = 'catalogo' | 'categorias' | 'pedidos' | 'usuarios';
@@ -36,6 +44,14 @@ export class AdminPanel {
   protected readonly comprasService = inject(TraerCompras);
   protected readonly categoriasService = inject(TraerCategorias);
   protected readonly usuariosService = inject(TraerUsuarios);
+  private readonly multimediaService = inject(TraerMultimedia);
+  protected readonly colorTexto = colorTexto;
+  protected readonly subiendo = signal<CampoMultimedia | null>(null);
+  readonly camposSprite: { campo: CampoMultimedia; etiqueta: string }[] = [
+    { campo: 'spriteFrente', etiqueta: 'Sprite animado (frente)' },
+    { campo: 'spriteEspalda', etiqueta: 'Sprite de espalda' },
+    { campo: 'spriteShiny', etiqueta: 'Sprite shiny' },
+  ];
 
   protected readonly pestana = signal<Pestana>('catalogo');
   protected readonly cargando = signal(true);
@@ -79,12 +95,17 @@ export class AdminPanel {
     stock: [5, [Validators.required, Validators.min(0), Validators.pattern(SOLO_ENTEROS)]],
     imagen: ['/images/pokemon/133.png', [Validators.required, Validators.pattern(RUTA_IMAGEN)]],
     descripcion: ['', [Validators.required, Validators.minLength(5), Validators.maxLength(240), Validators.pattern(/\S/)]],
+    spriteFrente: ['', [Validators.maxLength(500), Validators.pattern(RUTA_OPCIONAL)]],
+    spriteEspalda: ['', [Validators.maxLength(500), Validators.pattern(RUTA_OPCIONAL)]],
+    spriteShiny: ['', [Validators.maxLength(500), Validators.pattern(RUTA_OPCIONAL)]],
+    grito: ['', [Validators.maxLength(500), Validators.pattern(RUTA_OPCIONAL)]],
   });
 
   protected readonly categoriaEditando = signal<Categoria | null>(null);
   protected readonly nombreCategoria = this.fb.nonNullable.control('', [
     Validators.required, Validators.minLength(2), Validators.maxLength(40), Validators.pattern(NOMBRE_PERSONA),
   ]);
+  protected readonly colorCategoria = this.fb.nonNullable.control(COLOR_NEUTRO, [Validators.pattern(/^#[0-9A-Fa-f]{6}$/)]);
 
   constructor() {
     this.recargarTodo();
@@ -144,6 +165,47 @@ export class AdminPanel {
     this.formulario.controls.imagen.markAsTouched();
   }
 
+  /** Rellena sprites animados (estilo Showdown) y grito desde los repositorios de PokeAPI según el N.º. */
+  protected usarMultimediaPokeApi(): void {
+    const id = Number(this.formulario.getRawValue().id);
+    if (!Number.isInteger(id) || id < 1 || id > 1025) {
+      this.mensajeAdmin.set({ texto: 'PokeAPI tiene sprites para los números 1 a 1025. Escribe uno válido.', error: true });
+      return;
+    }
+    this.formulario.patchValue({
+      spriteFrente: `${URL_SPRITES}/${id}.gif`,
+      spriteEspalda: `${URL_SPRITES}/back/${id}.gif`,
+      spriteShiny: `${URL_SPRITES}/shiny/${id}.gif`,
+      grito: `${URL_GRITOS}/${id}.ogg`,
+    });
+  }
+
+  /** Sube el archivo al backend y guarda la URL devuelta en el campo (se persiste al guardar el Pokémon). */
+  protected async subirArchivo(campo: CampoMultimedia, evento: Event): Promise<void> {
+    const input = evento.target as HTMLInputElement;
+    const archivo = input.files?.[0];
+    input.value = '';
+    if (!archivo) return;
+    this.subiendo.set(campo);
+    const res = await this.multimediaService.subir(archivo);
+    this.subiendo.set(null);
+    if (!res.ok || !res.archivo) {
+      this.mensajeAdmin.set({ texto: res.error ?? 'No se pudo subir el archivo.', error: true });
+      return;
+    }
+    if ((campo === 'grito') !== (res.archivo.tipo === 'audio')) {
+      this.mensajeAdmin.set({ texto: campo === 'grito' ? 'El grito debe ser un audio (OGG, MP3 o WAV).' : 'Ese campo necesita una imagen (PNG, GIF, JPG o WEBP).', error: true });
+      return;
+    }
+    this.formulario.controls[campo].setValue(res.archivo.url);
+    this.formulario.controls[campo].markAsTouched();
+    this.mensajeAdmin.set({ texto: `Archivo subido (${Math.ceil(res.archivo.bytes / 1024)} KB). Guarda el Pokémon para conservarlo.`, error: false });
+  }
+
+  protected probarGrito(): void {
+    reproducirGrito(this.formulario.controls.grito.value, 0.5);
+  }
+
   /** La ilustración (colores de la tarjeta) depende de la imagen elegida; si es externa usa el estilo neutro. */
   private ilustracionPara(ruta: string): string | undefined {
     return this.imagenesLocales.find((i) => i.value === ruta)?.ilustracion;
@@ -160,6 +222,10 @@ export class AdminPanel {
       stock: pokemon.stock,
       imagen: pokemon.imagen,
       descripcion: pokemon.descripcion,
+      spriteFrente: pokemon.spriteFrente ?? '',
+      spriteEspalda: pokemon.spriteEspalda ?? '',
+      spriteShiny: pokemon.spriteShiny ?? '',
+      grito: pokemon.grito ?? '',
     });
     this.formulario.controls.id.disable();
   }
@@ -175,6 +241,10 @@ export class AdminPanel {
       stock: 5,
       imagen: '/images/pokemon/133.png',
       descripcion: '',
+      spriteFrente: '',
+      spriteEspalda: '',
+      spriteShiny: '',
+      grito: '',
     });
   }
 
@@ -197,6 +267,10 @@ export class AdminPanel {
       imagen: raw.imagen.trim(),
       ilustracion: this.ilustracionPara(raw.imagen),
       descripcion: raw.descripcion.trim(),
+      spriteFrente: raw.spriteFrente.trim() || null,
+      spriteEspalda: raw.spriteEspalda.trim() || null,
+      spriteShiny: raw.spriteShiny.trim() || null,
+      grito: raw.grito.trim() || null,
     };
 
     const res = await this.ejecutar(() => idEdit !== null
@@ -246,12 +320,14 @@ export class AdminPanel {
   protected editarCategoria(categoria: Categoria): void {
     this.categoriaEditando.set(categoria);
     this.nombreCategoria.setValue(categoria.nombre);
+    this.colorCategoria.setValue(categoria.color ?? COLOR_NEUTRO);
     this.mensajeAdmin.set(null);
   }
 
   protected cancelarCategoria(): void {
     this.categoriaEditando.set(null);
     this.nombreCategoria.reset('');
+    this.colorCategoria.reset(COLOR_NEUTRO);
   }
 
   protected async guardarCategoria(): Promise<void> {
@@ -262,12 +338,14 @@ export class AdminPanel {
     }
     const nombre = this.nombreCategoria.value.trim();
     const editando = this.categoriaEditando();
+    const color = this.colorCategoria.value.toUpperCase();
     const res = await this.ejecutar(() => editando
-      ? this.categoriasService.actualizar(editando.id, nombre)
-      : this.categoriasService.crear(nombre));
+      ? this.categoriasService.actualizar(editando.id, nombre, color)
+      : this.categoriasService.crear(nombre, color));
     if (!res.ok) return;
-    this.mensajeAdmin.set({ texto: editando ? `Categoría renombrada a ${nombre}.` : `Se creó la categoría ${nombre}.`, error: false });
+    this.mensajeAdmin.set({ texto: editando ? `Categoría ${nombre} actualizada.` : `Se creó la categoría ${nombre}.`, error: false });
     this.cancelarCategoria();
+    // Los colores de las tarjetas vienen con cada Pokémon: se recarga el catálogo para verlos al instante.
     if (editando) this.catalogoService.cargarTodos();
   }
 

@@ -36,6 +36,28 @@ TIPOS_ES = {
     "steel": "Acero", "fairy": "Hada",
 }
 
+# Colores oficiales aproximados de cada tipo (fondo de tarjetas e insignias).
+COLORES_TIPO = {
+    "Normal": "#A8A77A",
+    "Fuego": "#EE8130",
+    "Agua": "#6390F0",
+    "Planta": "#7AC74C",
+    "Eléctrico": "#F7D02C",
+    "Hielo": "#96D9D6",
+    "Lucha": "#C22E28",
+    "Veneno": "#A33EA1",
+    "Tierra": "#E2BF65",
+    "Volador": "#A98FF3",
+    "Psíquico": "#F95587",
+    "Bicho": "#A6B91A",
+    "Roca": "#B6A136",
+    "Fantasma": "#735797",
+    "Dragón": "#6F35FC",
+    "Siniestro": "#705746",
+    "Acero": "#B7B7CE",
+    "Hada": "#D685AD",
+}
+
 # Datos que ya usaba el frontend simulado: se conservan para que la demo sea coherente.
 ORIGINALES = {
     25: (350, 11, "Un compañero eléctrico lleno de energía."),  # 12 - 1 vendido a Ash (PED-1001)
@@ -138,14 +160,17 @@ def main() -> None:
         "BEGIN;",
         "",
         "-- Categorías: tipos Pokémon",
-        "INSERT INTO categories (name) VALUES",
-        ",\n".join(f"  ({sql_texto(c)})" for c in categorias) + ";",
+        "INSERT INTO categories (name, color) VALUES",
+        ",\n".join(f"  ({sql_texto(c)}, {sql_texto(COLORES_TIPO[c])})" for c in categorias) + ";",
         "",
         f"-- Catálogo: {len(pokemons)} Pokémon",
-        "INSERT INTO products (id, name, price, stock, illustration, image, description) VALUES",
+        "INSERT INTO products (id, name, price, stock, illustration, image, description,",
+        "                      sprite_front, sprite_back, sprite_shiny, cry) VALUES",
         ",\n".join(
             f"  ({p['id']}, {sql_texto(p['nombre'])}, {p['precio']}, {p['stock']}, "
-            f"{sql_texto(p['ilustracion'])}, {sql_texto(p['imagen'])}, {sql_texto(p['descripcion'])})"
+            f"{sql_texto(p['ilustracion'])}, {sql_texto(p['imagen'])}, {sql_texto(p['descripcion'])},\n"
+            f"   '/images/pokemon/animados/{p['id']}.gif', '/images/pokemon/animados/espalda/{p['id']}.gif', "
+            f"'/images/pokemon/animados/shiny/{p['id']}.gif', '/sonidos/gritos/{p['id']}.ogg')"
             for p in pokemons
         ) + ";",
         "",

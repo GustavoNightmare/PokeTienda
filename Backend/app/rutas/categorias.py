@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException, Response, status
 from sqlalchemy import func, select
 
 from app.dependencias import Administrador, SesionBD
-from app.esquemas.categoria import CategoriaEntrada, CategoriaSalida
+from app.esquemas.categoria import COLOR_POR_DEFECTO, CategoriaEntrada, CategoriaSalida
 from app.esquemas.comun import Error
 from app.modelos import Categoria, Pokemon, PokemonCategoria
 
@@ -17,7 +17,9 @@ def _contar(sesion: SesionBD, categoria_id: int, solo_activos: bool = True) -> i
 
 
 def _salida(sesion: SesionBD, categoria: Categoria) -> CategoriaSalida:
-    return CategoriaSalida(id=categoria.id, nombre=categoria.nombre, cantidad_pokemons=_contar(sesion, categoria.id))
+    return CategoriaSalida(
+        id=categoria.id, nombre=categoria.nombre, color=categoria.color, cantidad_pokemons=_contar(sesion, categoria.id)
+    )
 
 
 def _obtener(sesion: SesionBD, categoria_id: int) -> Categoria:
@@ -49,7 +51,7 @@ def listar(sesion: SesionBD) -> list[CategoriaSalida]:
         .outerjoin(conteo, conteo.c.categoria_id == Categoria.id)
         .order_by(Categoria.id)
     ).all()
-    return [CategoriaSalida(id=c.id, nombre=c.nombre, cantidad_pokemons=total) for c, total in filas]
+    return [CategoriaSalida(id=c.id, nombre=c.nombre, color=c.color, cantidad_pokemons=total) for c, total in filas]
 
 
 @router.get("/{categoria_id}", response_model=CategoriaSalida, responses={404: {"model": Error}})
@@ -66,7 +68,7 @@ def obtener(categoria_id: int, sesion: SesionBD) -> CategoriaSalida:
 )
 def crear(datos: CategoriaEntrada, sesion: SesionBD, _: Administrador, response: Response) -> CategoriaSalida:
     _validar_nombre_libre(sesion, datos.nombre)
-    categoria = Categoria(nombre=datos.nombre)
+    categoria = Categoria(nombre=datos.nombre, color=datos.color or COLOR_POR_DEFECTO)
     sesion.add(categoria)
     sesion.commit()
     response.headers["Location"] = f"/api/categorias/{categoria.id}"
@@ -77,12 +79,14 @@ def crear(datos: CategoriaEntrada, sesion: SesionBD, _: Administrador, response:
     "/{categoria_id}",
     response_model=CategoriaSalida,
     responses={404: {"model": Error}, 409: {"model": Error}},
-    summary="Renombrar categoría (administrador)",
+    summary="Renombrar o cambiar el color de una categoría (administrador)",
 )
 def actualizar(categoria_id: int, datos: CategoriaEntrada, sesion: SesionBD, _: Administrador) -> CategoriaSalida:
     categoria = _obtener(sesion, categoria_id)
     _validar_nombre_libre(sesion, datos.nombre, excepto_id=categoria_id)
     categoria.nombre = datos.nombre
+    if datos.color:
+        categoria.color = datos.color
     sesion.commit()
     return _salida(sesion, categoria)
 

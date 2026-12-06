@@ -74,6 +74,10 @@
             <div class="image-row">
               <input id="adm-imagen" formControlName="imagen" type="text" placeholder="https://…/150.png" [attr.aria-invalid]="invalido('imagen')" aria-describedby="ayuda-imagen">
               <button type="button" class="button secondary mini-btn" (click)="usarArteOficial()">Arte oficial por N.º</button>
+              <label class="button secondary mini-btn upload-btn" [class.busy]="subiendo() === 'imagen'">
+                {{ subiendo() === 'imagen' ? 'Subiendo…' : 'Subir imagen' }}
+                <input type="file" accept="image/png,image/gif,image/webp,image/jpeg" (change)="subirArchivo('imagen', $event)" [disabled]="subiendo() !== null">
+              </label>
             </div>
             <p id="ayuda-imagen" class="field-help">Elige una de la lista, pega una URL o usa el número de Pokédex para traer la ilustración de PokeAPI.</p>
             @if (invalido('imagen')) { <p class="field-error">Debe empezar por / o por http(s)://</p> }
@@ -81,6 +85,42 @@
               <img class="image-preview" [src]="formulario.controls.imagen.value" alt="Vista previa de la ilustración" width="96" height="96">
             }
           </div>
+
+          <fieldset class="media-fieldset">
+            <legend>Animaciones y grito <small>(opcional, se guardan en el servidor)</small></legend>
+            <p class="field-help">Sube un GIF animado (máx. 3 MB) y un audio OGG, MP3 o WAV (máx. 1 MB), pega una URL o usa los de PokeAPI.</p>
+            <button type="button" class="button secondary mini-btn" (click)="usarMultimediaPokeApi()">Sprites y grito de PokeAPI por N.º</button>
+            @for (s of camposSprite; track s.campo) {
+              <div class="field media-field">
+                <label [for]="'adm-' + s.campo">{{ s.etiqueta }}</label>
+                <div class="image-row">
+                  <input [id]="'adm-' + s.campo" [formControlName]="s.campo" type="text" placeholder="/api/media/… o https://…/sprite.gif" [attr.aria-invalid]="invalido(s.campo)">
+                  <label class="button secondary mini-btn upload-btn" [class.busy]="subiendo() === s.campo">
+                    {{ subiendo() === s.campo ? 'Subiendo…' : 'Subir GIF' }}
+                    <input type="file" accept="image/gif,image/png,image/webp,image/jpeg" (change)="subirArchivo(s.campo, $event)" [disabled]="subiendo() !== null">
+                  </label>
+                  @if (formulario.controls[s.campo].value && formulario.controls[s.campo].valid) {
+                    <img class="sprite-preview" [src]="formulario.controls[s.campo].value" [alt]="'Vista previa: ' + s.etiqueta">
+                  }
+                </div>
+                @if (invalido(s.campo)) { <p class="field-error">Debe empezar por / o por http(s)://</p> }
+              </div>
+            }
+            <div class="field media-field">
+              <label for="adm-grito">Grito</label>
+              <div class="image-row">
+                <input id="adm-grito" formControlName="grito" type="text" placeholder="/api/media/… o https://…/grito.ogg" [attr.aria-invalid]="invalido('grito')">
+                <label class="button secondary mini-btn upload-btn" [class.busy]="subiendo() === 'grito'">
+                  {{ subiendo() === 'grito' ? 'Subiendo…' : 'Subir audio' }}
+                  <input type="file" accept="audio/ogg,audio/mpeg,audio/wav,.ogg,.mp3,.wav" (change)="subirArchivo('grito', $event)" [disabled]="subiendo() !== null">
+                </label>
+                @if (formulario.controls.grito.value && formulario.controls.grito.valid) {
+                  <button type="button" class="button secondary mini-btn" (click)="probarGrito()">▶ Probar</button>
+                }
+              </div>
+              @if (invalido('grito')) { <p class="field-error">Debe empezar por / o por http(s)://</p> }
+            </div>
+          </fieldset>
 
           <fieldset class="types-fieldset">
             <legend>Tipos / Categorías</legend>
@@ -193,6 +233,14 @@
             <input id="cat-nombre" [formControl]="nombreCategoria" type="text" maxlength="40" placeholder="Ej. Siniestro" [attr.aria-invalid]="nombreCategoria.touched && nombreCategoria.invalid">
             <p class="field-help">Entre 2 y 40 letras, sin números. Se usa como filtro del catálogo.</p>
           </div>
+          <div class="field">
+            <label for="cat-color">Color del tipo</label>
+            <div class="color-row">
+              <input id="cat-color" type="color" [formControl]="colorCategoria">
+              <span class="color-sample" [style.background]="colorCategoria.value" [style.color]="colorTexto(colorCategoria.value)">{{ nombreCategoria.value || 'Vista previa' }}</span>
+            </div>
+            <p class="field-help">Pinta las insignias y el fondo de las tarjetas de los Pokémon de este tipo.</p>
+          </div>
           <div class="form-actions">
             <button type="submit" class="button" [disabled]="ocupado()">{{ categoriaEditando() ? 'Guardar nombre' : 'Crear categoría' }}</button>
             @if (categoriaEditando()) {
@@ -206,7 +254,7 @@
           @for (categoria of categoriasService.categorias(); track categoria.id) {
             <article class="admin-item">
               <div class="item-main">
-                <strong>{{ categoria.nombre }}</strong>
+                <strong class="cat-name"><span class="swatch" [style.background]="categoria.color" aria-hidden="true"></span>{{ categoria.nombre }}</strong>
                 <span>{{ categoria.cantidadPokemons }} Pokémon activos</span>
               </div>
               <div class="item-btns">

@@ -31,6 +31,10 @@ class Pokemon(Base):
     ilustracion: Mapped[str] = mapped_column("illustration", String(40), default="generica")
     imagen: Mapped[str] = mapped_column("image", String(500))
     descripcion: Mapped[str] = mapped_column("description", String(240))
+    sprite_frente: Mapped[str | None] = mapped_column("sprite_front", String(500))
+    sprite_espalda: Mapped[str | None] = mapped_column("sprite_back", String(500))
+    sprite_shiny: Mapped[str | None] = mapped_column("sprite_shiny", String(500))
+    grito: Mapped[str | None] = mapped_column("cry", String(500))
     activo: Mapped[bool] = mapped_column("active", Boolean, default=True)
     creado_en: Mapped[datetime] = mapped_column("created_at", DateTime(timezone=True), server_default=func.now())
     actualizado_en: Mapped[datetime] = mapped_column(
@@ -44,6 +48,11 @@ class Pokemon(Base):
     @property
     def tipos(self) -> list[str]:
         return [asociacion.categoria.nombre for asociacion in self.asociaciones]
+
+    @property
+    def colores(self) -> list[str]:
+        """Color de cada tipo, en el mismo orden que `tipos`."""
+        return [asociacion.categoria.color for asociacion in self.asociaciones]
 
     def asignar_categorias(self, categorias: list[Categoria]) -> None:
         self.asociaciones = [
