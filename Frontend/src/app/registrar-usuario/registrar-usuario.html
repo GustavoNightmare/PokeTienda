@@ -45,12 +45,12 @@
         <p class="help error" role="alert">{{ errorRegistro() }}</p>
       }
 
-      <button class="button" type="submit">Crear cuenta</button>
+      <button class="button" type="submit" [disabled]="enviando()">{{ enviando() ? 'Creando cuenta…' : 'Crear cuenta' }}</button>
     </form>
 
     <p class="result" role="status" aria-live="polite">
       @if (completado()) {
-        Registro simulado completado. Tu sesión ya está activa. <a routerLink="/catalogo">Ir al catálogo</a>
+        Cuenta creada con 1000 créditos de bienvenida. Tu sesión ya está activa. <a routerLink="/catalogo">Ir al catálogo</a>
       }
     </p>
 

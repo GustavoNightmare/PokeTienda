@@ -16,6 +16,7 @@ export class InicioSesion {
   private readonly route = inject(ActivatedRoute);
 
   protected readonly errorLogin = signal('');
+  protected readonly enviando = signal(false);
   protected readonly formulario = this.fb.nonNullable.group({
     usuario: ['', [Validators.required, Validators.pattern(/\S/)]],
     contrasena: ['', [Validators.required]],
@@ -31,13 +32,15 @@ export class InicioSesion {
     this.errorLogin.set('');
   }
 
-  protected iniciar(): void {
+  protected async iniciar(): Promise<void> {
     this.errorLogin.set('');
     this.formulario.markAllAsTouched();
-    if (this.formulario.invalid) return;
+    if (this.formulario.invalid || this.enviando()) return;
 
     const { usuario, contrasena } = this.formulario.getRawValue();
-    const res = this.usuarioService.iniciarSesion(usuario, contrasena);
+    this.enviando.set(true);
+    const res = await this.usuarioService.iniciarSesion(usuario, contrasena);
+    this.enviando.set(false);
     if (!res.ok) {
       this.errorLogin.set(res.error ?? 'No se pudo iniciar sesión.');
       return;

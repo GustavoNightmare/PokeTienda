@@ -24,6 +24,7 @@ export class ResumenCompra {
 
   protected readonly pedidoConfirmado = signal<Compras | null>(null);
   protected readonly errorCompra = signal('');
+  protected readonly enviando = signal(false);
 
   protected readonly formularioEntrega = this.fb.nonNullable.group({
     nombreDestinatario: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100), Validators.pattern(NOMBRE_PERSONA)]],
@@ -44,10 +45,10 @@ export class ResumenCompra {
     return control.touched && control.invalid;
   }
 
-  protected confirmarCompra(): void {
+  protected async confirmarCompra(): Promise<void> {
     this.errorCompra.set('');
     this.formularioEntrega.markAllAsTouched();
-    if (this.formularioEntrega.invalid) return;
+    if (this.formularioEntrega.invalid || this.enviando()) return;
 
     const usuario = this.usuarioService.usuarioActual();
     if (!usuario) {
@@ -55,11 +56,13 @@ export class ResumenCompra {
       return;
     }
 
-    const res = this.comprasService.confirmarPedido(
+    this.enviando.set(true);
+    const res = await this.comprasService.confirmarPedido(
       usuario,
       this.carrito.items(),
       this.formularioEntrega.getRawValue()
     );
+    this.enviando.set(false);
 
     if (!res.ok || !res.pedido) {
       this.errorCompra.set(res.error ?? 'No se pudo confirmar el pedido.');

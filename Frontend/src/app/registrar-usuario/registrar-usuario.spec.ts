@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../app.routes';
 import { RegistrarUsuario } from './registrar-usuario';
+import { esperarRespuestas, proveerServidorFalso } from '../../testing/servidor-falso';
 
 describe('RegistrarUsuario', () => {
   let component: RegistrarUsuario;
@@ -11,7 +12,7 @@ describe('RegistrarUsuario', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [RegistrarUsuario],
-      providers: [provideRouter(routes)],
+      providers: [provideRouter(routes), proveerServidorFalso()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(RegistrarUsuario);
@@ -37,15 +38,16 @@ describe('RegistrarUsuario', () => {
     fixture.detectChanges();
   }
 
-  function enviar() {
+  async function enviar() {
     fixture.nativeElement.querySelector('form').dispatchEvent(new Event('submit', { cancelable: true }));
+    await esperarRespuestas();
     fixture.detectChanges();
   }
 
-  it('rechaza los campos vacíos y muestra errores accesibles', () => {
-    enviar();
+  it('rechaza los campos vacíos y muestra errores accesibles', async () => {
+    await enviar();
     expect(fixture.nativeElement.querySelector('[aria-invalid="true"]')).toBeTruthy();
-    expect(fixture.nativeElement.querySelector('[role="status"]').textContent).not.toContain('Registro simulado completado');
+    expect(fixture.nativeElement.querySelector('[role="status"]').textContent).not.toContain('Cuenta creada');
   });
 
   it.each<Record<string, string>>([
@@ -66,25 +68,25 @@ describe('RegistrarUsuario', () => {
     { edad: '+18' },
     { edad: 'abc' },
     { edad: '121' },
-  ])('rechaza datos inválidos: %j', (cambios) => {
+  ])('rechaza datos inválidos: %j', async (cambios) => {
     completar(cambios);
-    enviar();
+    await enviar();
     expect(fixture.nativeElement.querySelector('[aria-invalid="true"]')).toBeTruthy();
-    expect(fixture.nativeElement.querySelector('[role="status"]').textContent).not.toContain('Registro simulado completado');
+    expect(fixture.nativeElement.querySelector('[role="status"]').textContent).not.toContain('Cuenta creada');
   });
 
-  it('confirma la simulación y limpia las contraseñas', () => {
+  it('crea la cuenta en el servidor y limpia las contraseñas', async () => {
     completar();
-    enviar();
-    expect(fixture.nativeElement.querySelector('[role="status"]').textContent).toContain('Registro simulado completado');
+    await enviar();
+    expect(fixture.nativeElement.querySelector('[role="status"]').textContent).toContain('Cuenta creada');
     expect(fixture.nativeElement.querySelector('#contrasena').value).toBe('');
     expect(fixture.nativeElement.querySelector('#confirmacion').value).toBe('');
   });
 
-  it.each(['María José', 'Ana-María', "O'Connor", 'José Muñoz', 'Jose\u0301 Pérez'])('acepta nombres válidos: %s', (nombre) => {
+  it.each(['María José', 'Ana-María', "O'Connor", 'José Muñoz', 'Jose\u0301 Pérez'])('acepta nombres válidos: %s', async (nombre) => {
     completar({ nombre });
-    enviar();
-    expect(fixture.nativeElement.querySelector('[role="status"]').textContent).toContain('Registro simulado completado');
+    await enviar();
+    expect(fixture.nativeElement.querySelector('[role="status"]').textContent).toContain('Cuenta creada');
   });
 
   it.each([

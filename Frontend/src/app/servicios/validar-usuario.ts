@@ -1,177 +1,91 @@
-import { computed, Service, signal } from '@angular/core';
-import { DetalleCompra } from '../interfaces/compras';
-import { PokemonAdquirido, Usuarios } from '../interfaces/usuarios';
-import { FormControl, Validators } from '@angular/forms';
-import { NOMBRE_PERSONA, NOMBRE_USUARIO } from '../validaciones-formulario';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { computed, inject, Service, signal } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+import { PokemonAdquirido, RespuestaSesion, Usuarios } from '../interfaces/usuarios';
+import { API_URL, CLAVE_TOKEN, mensajeDeError, Resultado } from './api';
 
-interface UsuarioInterno extends Usuarios {
+export interface DatosRegistro {
+  usuario: string;
   contrasena: string;
+  nombre: string;
+  correo: string;
+  edad: number;
 }
 
-const USUARIOS_DE_PRUEBA: UsuarioInterno[] = [
-  {
-    id: 1,
-    usuario: 'ash',
-    contrasena: 'pikachu123',
-    nombre: 'Ash Ketchum',
-    edad: 18,
-    correo: 'ash@poketienda.edu',
-    rol: 'cliente',
-    creditos: 1500,
-  },
-  {
-    id: 2,
-    usuario: 'admin',
-    contrasena: 'admin123',
-    nombre: 'Prof. Oak',
-    edad: 50,
-    correo: 'admin@poketienda.edu',
-    rol: 'admin',
-    creditos: 5000,
-  },
-];
-
+/** Sesión del usuario: login/registro contra la API, token JWT y perfil con saldo. */
 @Service()
 export class ValidarUsuario {
-  private readonly usuariosRegistrados = signal<UsuarioInterno[]>([...USUARIOS_DE_PRUEBA]);
+  private readonly http = inject(HttpClient);
   private readonly usuarioActualSignal = signal<Usuarios | null>(null);
-  private readonly inventariosPorUsuario = signal<Record<number, PokemonAdquirido[]>>({
-    1: [
-      {
-        pokemonId: 25,
-        cantidad: 1,
-        ultimaCompra: '2026-11-20',
-      },
-    ],
-  });
+  private readonly inventarioSignal = signal<PokemonAdquirido[]>([]);
 
   readonly usuarioActual = this.usuarioActualSignal.asReadonly();
   readonly estaAutenticado = computed(() => this.usuarioActualSignal() !== null);
   readonly esAdmin = computed(() => this.usuarioActualSignal()?.rol === 'admin');
-  readonly inventarioActual = computed<PokemonAdquirido[]>(() => {
-    const usuario = this.usuarioActualSignal();
-    if (!usuario) return [];
-    return this.inventariosPorUsuario()[usuario.id] ?? [];
-  });
+  readonly inventarioActual = this.inventarioSignal.asReadonly();
 
-  iniciarSesion(usuario: string, contrasena: string): { ok: boolean; error?: string; usuario?: Usuarios } {
-    const limpio = usuario.trim().toLowerCase();
-    const encontrado = this.usuariosRegistrados().find(
-      (u) => u.usuario.toLowerCase() === limpio && u.contrasena === contrasena
-    );
-
-    if (!encontrado) {
-      return { ok: false, error: 'Usuario o contraseña incorrectos.' };
+  /** Se ejecuta al arrancar la app: si hay un token guardado, recupera el perfil. */
+  async restaurarSesion(): Promise<void> {
+    if (!localStorage.getItem(CLAVE_TOKEN)) return;
+    try {
+      await this.refrescarPerfil();
+    } catch (error) {
+      if (error instanceof HttpErrorResponse && error.status === 401) this.cerrarSesion();
     }
-
-    const perfil = this.limpiarPerfil(encontrado);
-    this.usuarioActualSignal.set(perfil);
-    return { ok: true, usuario: perfil };
   }
 
-  registrar(datos: {
-    usuario: string;
-    contrasena: string;
-    nombre: string;
-    correo: string;
-    edad: number;
-  }): { ok: boolean; error?: string; usuario?: Usuarios } {
-    const limpio = datos.usuario.trim().toLowerCase();
-    const correoLimpio = datos.correo.trim().toLowerCase();
+  async iniciarSesion(usuario: string, contrasena: string): Promise<Resultado & { usuario?: Usuarios }> {
+    try {
+      const respuesta = await firstValueFrom(
+        this.http.post<RespuestaSesion>(`${API_URL}/auth/login`, { usuario: usuario.trim(), contrasena })
+      );
+      this.guardarSesion(respuesta);
+      return { ok: true, usuario: respuesta.usuario };
+    } catch (error) {
+      return { ok: false, error: mensajeDeError(error, 'No se pudo iniciar sesión.') };
+    }
+  }
 
-    if (!NOMBRE_USUARIO.test(datos.usuario)) {
-      return { ok: false, error: 'El usuario debe tener entre 3 y 30 caracteres: letras sin tildes, números, punto, guion o guion bajo.' };
+  async registrar(datos: DatosRegistro): Promise<Resultado & { usuario?: Usuarios }> {
+    try {
+      const respuesta = await firstValueFrom(
+        this.http.post<RespuestaSesion>(`${API_URL}/auth/registro`, {
+          ...datos,
+          usuario: datos.usuario.trim(),
+          nombre: datos.nombre.trim(),
+          correo: datos.correo.trim(),
+        })
+      );
+      this.guardarSesion(respuesta);
+      return { ok: true, usuario: respuesta.usuario };
+    } catch (error) {
+      return { ok: false, error: mensajeDeError(error, 'No se pudo completar el registro.') };
     }
-    if (datos.nombre.length < 2 || datos.nombre.length > 100 || !NOMBRE_PERSONA.test(datos.nombre)) {
-      return { ok: false, error: 'El nombre debe tener entre 2 y 100 caracteres y no puede contener números.' };
-    }
-    if (!Number.isInteger(datos.edad) || datos.edad < 0 || datos.edad > 120) {
-      return { ok: false, error: 'La edad debe ser un número entero entre 0 y 120.' };
-    }
-    if (new FormControl(datos.correo, [Validators.required, Validators.email, Validators.maxLength(254)]).invalid) {
-      return { ok: false, error: 'Ingresa un correo electrónico válido.' };
-    }
-    if (datos.contrasena.length < 8 || datos.contrasena.length > 128 || !/\S/.test(datos.contrasena)) {
-      return { ok: false, error: 'La contraseña debe tener entre 8 y 128 caracteres y no puede contener solo espacios.' };
-    }
-
-    if (this.usuariosRegistrados().some((u) => u.usuario.toLowerCase() === limpio)) {
-      return { ok: false, error: 'Ese nombre de usuario ya está registrado.' };
-    }
-    if (this.usuariosRegistrados().some((u) => u.correo.toLowerCase() === correoLimpio)) {
-      return { ok: false, error: 'Ese correo electrónico ya está en uso.' };
-    }
-
-    const nuevoId = Math.max(0, ...this.usuariosRegistrados().map((u) => u.id)) + 1;
-    const nuevo: UsuarioInterno = {
-      id: nuevoId,
-      usuario: datos.usuario.trim(),
-      contrasena: datos.contrasena,
-      nombre: datos.nombre.trim(),
-      correo: datos.correo.trim(),
-      edad: datos.edad,
-      rol: 'cliente',
-      creditos: 1000, // Saldo inicial de demostración
-    };
-
-    this.usuariosRegistrados.update((lista) => [...lista, nuevo]);
-    const perfil = this.limpiarPerfil(nuevo);
-    this.usuarioActualSignal.set(perfil);
-    return { ok: true, usuario: perfil };
   }
 
   cerrarSesion(): void {
+    localStorage.removeItem(CLAVE_TOKEN);
     this.usuarioActualSignal.set(null);
+    this.inventarioSignal.set([]);
   }
 
-  descontarCreditos(monto: number): boolean {
-    const actual = this.usuarioActualSignal();
-    if (!actual || actual.creditos < monto) return false;
-
-    const nuevoSaldo = actual.creditos - monto;
-    this.usuarioActualSignal.set({ ...actual, creditos: nuevoSaldo });
-    this.usuariosRegistrados.update((lista) =>
-      lista.map((u) => (u.id === actual.id ? { ...u, creditos: nuevoSaldo } : u))
-    );
-    return true;
+  /** Vuelve a leer el perfil (por ejemplo, el saldo después de comprar). */
+  async refrescarPerfil(): Promise<void> {
+    const perfil = await firstValueFrom(this.http.get<Usuarios>(`${API_URL}/auth/perfil`));
+    this.usuarioActualSignal.set(perfil);
   }
 
-  recargarCreditosDemo(monto: number): void {
-    const actual = this.usuarioActualSignal();
-    if (!actual || monto <= 0) return;
-
-    const nuevoSaldo = actual.creditos + monto;
-    this.usuarioActualSignal.set({ ...actual, creditos: nuevoSaldo });
-    this.usuariosRegistrados.update((lista) =>
-      lista.map((u) => (u.id === actual.id ? { ...u, creditos: nuevoSaldo } : u))
-    );
+  async cargarInventario(): Promise<Resultado> {
+    try {
+      this.inventarioSignal.set(await firstValueFrom(this.http.get<PokemonAdquirido[]>(`${API_URL}/inventario`)));
+      return { ok: true };
+    } catch (error) {
+      return { ok: false, error: mensajeDeError(error, 'No se pudo cargar tu inventario.') };
+    }
   }
 
-  agregarAlInventario(usuarioId: number, detalles: DetalleCompra[], fecha: string): void {
-    this.inventariosPorUsuario.update((mapa) => {
-      const actuales = [...(mapa[usuarioId] ?? [])];
-      for (const detalle of detalles) {
-        const idx = actuales.findIndex((p) => p.pokemonId === detalle.pokemonId);
-        if (idx >= 0) {
-          actuales[idx] = {
-            ...actuales[idx],
-            cantidad: actuales[idx].cantidad + detalle.cantidad,
-            ultimaCompra: fecha,
-          };
-        } else {
-          actuales.push({
-            pokemonId: detalle.pokemonId,
-            cantidad: detalle.cantidad,
-            ultimaCompra: fecha,
-          });
-        }
-      }
-      return { ...mapa, [usuarioId]: actuales };
-    });
-  }
-
-  private limpiarPerfil(u: UsuarioInterno): Usuarios {
-    const { contrasena: _, ...perfil } = u;
-    return { ...perfil };
+  private guardarSesion(respuesta: RespuestaSesion): void {
+    localStorage.setItem(CLAVE_TOKEN, respuesta.token);
+    this.usuarioActualSignal.set(respuesta.usuario);
   }
 }

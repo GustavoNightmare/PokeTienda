@@ -10,7 +10,7 @@
   @if (pedidoConfirmado(); as pedido) {
     <div class="success-panel" role="status">
       <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18"/><path d="m16 24 6 6 11-12"/></svg>
-      <h2>¡Pedido {{ pedido.id }} confirmado!</h2>
+      <h2>¡Pedido {{ pedido.codigo }} confirmado!</h2>
       <p>Se descontaron <strong>{{ pedido.total | number:'1.0-0' }} créditos</strong> y tus nuevos Pokémon ya están en tu inventario personal.</p>
       <div class="success-meta">
         <span><strong>Destinatario:</strong> {{ pedido.datosEntrega.nombreDestinatario }}</span>
@@ -56,7 +56,7 @@
 
           @if (saldoInsuficiente()) {
             <p class="alert-box" role="alert">
-              Saldo insuficiente. Quita algún Pokémon o recarga créditos de prueba en tu inventario.
+              Saldo insuficiente. Quita algún Pokémon o pide al administrador una recarga de créditos.
             </p>
           }
 
@@ -103,7 +103,7 @@
                 <p class="alert-box" role="alert">{{ errorCompra() }}</p>
               }
 
-              <button type="submit" class="button full-width" [disabled]="saldoInsuficiente()">Confirmar pedido</button>
+              <button type="submit" class="button full-width" [disabled]="saldoInsuficiente() || enviando()">{{ enviando() ? 'Confirmando…' : 'Confirmar pedido' }}</button>
             </form>
           }
         </div>

@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 import { AdminPanel } from './admin-panel';
 import { TraerPokemons } from '../servicios/traer-pokemons';
 import { ValidarUsuario } from '../servicios/validar-usuario';
+import { esperarRespuestas, proveerServidorFalso } from '../../testing/servidor-falso';
 
 describe('AdminPanel', () => {
   let fixture: ComponentFixture<AdminPanel>;
@@ -16,15 +17,17 @@ describe('AdminPanel', () => {
   };
   const enviar = async () => {
     html.querySelector<HTMLFormElement>('form.admin-form')!.dispatchEvent(new Event('submit'));
+    await esperarRespuestas();
     await fixture.whenStable();
   };
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [AdminPanel], providers: [provideRouter([])] }).compileComponents();
-    TestBed.inject(ValidarUsuario).iniciarSesion('admin', 'admin123');
+    await TestBed.configureTestingModule({ imports: [AdminPanel], providers: [provideRouter([]), proveerServidorFalso()] }).compileComponents();
+    await TestBed.inject(ValidarUsuario).iniciarSesion('admin', 'admin123');
     catalogo = TestBed.inject(TraerPokemons);
     fixture = TestBed.createComponent(AdminPanel);
     html = fixture.nativeElement;
+    await esperarRespuestas();
     await fixture.whenStable();
   });
 
@@ -53,7 +56,7 @@ describe('AdminPanel', () => {
   });
 
   it('encuentra por número incluso los Pokémon deshabilitados', async () => {
-    catalogo.cambiarEstado(25, false);
+    await catalogo.cambiarEstado(25, false);
     escribir('#adm-busqueda', '#0025');
     await fixture.whenStable();
     expect(html.querySelectorAll('.admin-item').length).toBe(1);
@@ -100,5 +103,23 @@ describe('AdminPanel', () => {
     [...html.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.includes('Arte oficial'))!.click();
     await fixture.whenStable();
     expect(html.querySelector<HTMLInputElement>('#adm-imagen')!.value).toMatch(/official-artwork\/150\.png$/);
+  });
+
+  it('muestra el error del servidor si el número de Pokédex ya existe', async () => {
+    escribir('#adm-id', '25');
+    escribir('#adm-nombre', 'Otro Pikachu');
+    escribir('#adm-desc', 'Número repetido.');
+    await enviar();
+    expect(html.querySelector('.admin-banner')?.textContent).toContain('Ya existe un Pokémon con el número #25.');
+  });
+
+  it('lista usuarios y abona créditos de prueba desde el servidor', async () => {
+    [...html.querySelectorAll<HTMLButtonElement>('[role="tab"]')].find((b) => b.textContent?.includes('Usuarios'))!.click();
+    await fixture.whenStable();
+    const ash = [...html.querySelectorAll('.admin-item')].find((i) => i.textContent?.includes('@ash'))!;
+    ash.querySelector<HTMLButtonElement>('button')!.click();
+    await esperarRespuestas();
+    await fixture.whenStable();
+    expect(ash.textContent).toContain('2,000 créditos');
   });
 });

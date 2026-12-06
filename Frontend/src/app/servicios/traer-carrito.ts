@@ -1,10 +1,30 @@
-import { computed, Service, signal } from '@angular/core';
+import { computed, effect, Service, signal } from '@angular/core';
 import { ItemCarrito } from '../interfaces/carrito';
 import { Pokemon } from '../interfaces/pokemon';
 
+const CLAVE_CARRITO = 'poketienda.carrito';
+
+function leerCarritoGuardado(): ItemCarrito[] {
+  try {
+    const guardado = JSON.parse(localStorage.getItem(CLAVE_CARRITO) ?? '[]');
+    return Array.isArray(guardado) ? guardado.filter((i) => i?.pokemon?.id && Number.isInteger(i.cantidad)) : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Carrito del navegador (la persistencia en el servidor es opcional en el enunciado).
+ * Se guarda en localStorage para no perderlo al recargar; precio y stock se
+ * actualizan con el catálogo del servidor y la compra se valida siempre en el backend.
+ */
 @Service()
 export class TraerCarrito {
-  private readonly itemsSignal = signal<ItemCarrito[]>([]);
+  private readonly itemsSignal = signal<ItemCarrito[]>(leerCarritoGuardado());
+
+  constructor() {
+    effect(() => localStorage.setItem(CLAVE_CARRITO, JSON.stringify(this.itemsSignal())));
+  }
 
   readonly items = this.itemsSignal.asReadonly();
   readonly totalUnidades = computed(() =>

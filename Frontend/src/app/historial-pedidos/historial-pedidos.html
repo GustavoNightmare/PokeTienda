@@ -8,7 +8,15 @@
       <a class="button secondary" routerLink="/catalogo">Ir al catálogo</a>
     </div>
 
-    @if (misPedidos().length === 0) {
+    @if (estado() === 'cargando' && misPedidos().length === 0) {
+      <div class="state-panel" role="status"><h2>Cargando tus pedidos…</h2></div>
+    } @else if (estado() === 'error') {
+      <div class="state-panel" role="alert">
+        <h2>No pudimos cargar tu historial</h2>
+        <p>{{ error() }}</p>
+        <button type="button" class="button" (click)="cargar()">Reintentar</button>
+      </div>
+    } @else if (misPedidos().length === 0) {
       <div class="state-panel">
         <h2>No tienes pedidos registrados</h2>
         <p>Cuando confirmes un pedido desde el carrito, aparecerá aquí con su detalle.</p>
@@ -20,7 +28,7 @@
           <article class="order-card">
             <div class="order-top">
               <div>
-                <h2>Pedido {{ pedido.id }}</h2>
+                <h2>Pedido {{ pedido.codigo }}</h2>
                 <p class="order-date">Fecha: {{ pedido.fecha }}</p>
               </div>
               <span class="status-badge" [attr.data-estado]="pedido.estado">{{ pedido.estado }}</span>

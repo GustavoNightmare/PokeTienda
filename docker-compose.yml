@@ -1,0 +1,60 @@
+# PokeTienda: PostgreSQL + API FastAPI + Frontend Angular (nginx)
+# Uso:  docker compose up --build
+#   Tienda:  http://localhost:4200
+#   API:     http://localhost:8000/api/docs  (Swagger)
+
+name: poketienda
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-poketienda}
+      POSTGRES_USER: ${POSTGRES_USER:-poketienda}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-poketienda}
+      TZ: America/Bogota
+    volumes:
+      - datos_postgres:/var/lib/postgresql/data
+      # Se ejecutan solo la primera vez (cuando el volumen está vacío), en orden alfabético.
+      - ./Backend/db:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "${POSTGRES_PUERTO:-5433}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build: ./Backend
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-poketienda}:${POSTGRES_PASSWORD:-poketienda}@db:5432/${POSTGRES_DB:-poketienda}
+      JWT_SECRET: ${JWT_SECRET:-solo-para-desarrollo-cambiar}
+      JWT_MINUTOS: ${JWT_MINUTOS:-480}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4200}
+      ZONA_HORARIA: America/Bogota
+      CREDITOS_INICIALES: ${CREDITOS_INICIALES:-1000}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${API_PUERTO:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/salud')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  frontend:
+    build: ./Frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_PUERTO:-4200}:80"
+
+volumes:
+  datos_postgres:

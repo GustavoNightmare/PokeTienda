@@ -1,3 +1,4 @@
+import { proveerServidorFalso } from '../../testing/servidor-falso';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { ListaCarrito } from './lista-carrito';
@@ -9,7 +10,7 @@ describe('ListaCarrito', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ListaCarrito],
-      providers: [provideRouter([])],
+      providers: [provideRouter([]), proveerServidorFalso()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ListaCarrito);

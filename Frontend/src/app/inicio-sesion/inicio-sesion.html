@@ -25,7 +25,7 @@
         <p class="form-error" role="alert">{{ errorLogin() }}</p>
       }
 
-      <button class="button login-button" type="submit">Iniciar sesión</button>
+      <button class="button login-button" type="submit" [disabled]="enviando()">{{ enviando() ? 'Ingresando…' : 'Iniciar sesión' }}</button>
       <a class="button secondary" routerLink="/registro">Crear una cuenta</a>
     </form>
 

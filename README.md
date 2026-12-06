@@ -1,37 +1,244 @@
 # PokeTienda
 
-Tienda virtual de Pokémon desarrollada como proyecto académico con **Angular 22, TypeScript y Tailwind CSS 4**. Permite explorar el catálogo y simular compras con créditos virtuales, sin dinero real.
+Tienda virtual de Pokémon (proyecto académico de **Desarrollo de Aplicaciones Web**). Permite explorar un catálogo tipo Pokédex, agregar Pokémon al carrito, comprarlos con **créditos virtuales** (sin dinero real) y consultar el historial de pedidos y el inventario personal. Incluye un panel de administración para el catálogo, las categorías, los pedidos y los usuarios.
 
-> **Estado actual:** la aplicación funciona con datos simulados en memoria. No necesitas backend, PostgreSQL, claves de API ni archivos `.env`. Al recargar la página se restablecen los datos iniciales, incluida la sesión.
+| Capa | Tecnología | Carpeta |
+| --- | --- | --- |
+| Frontend | Angular 22 + TypeScript + Tailwind CSS 4, servido con nginx | `Frontend/` |
+| Backend | API REST con **FastAPI** (Python 3.13), SQLAlchemy 2, JWT, bcrypt | `Backend/` |
+| Base de datos | **PostgreSQL 17** | `Backend/db/` (esquema + semilla) |
+| Orquestación | Docker Compose | `docker-compose.yml` |
 
-## 1. Requisitos
+## 1. Ejecutar con Docker (recomendado)
 
-- [Node.js](https://nodejs.org/): se recomienda **24.15.0 o superior de la rama 24**. Angular también admite **22.22.3 o superior de la rama 22**, o **26 o superior**.
-- **npm**, incluido con Node.js. El proyecto declara `npm@12.0.2` en `Frontend/package.json` como versión de referencia.
-- [Git](https://git-scm.com/downloads), si vas a clonar el repositorio.
-- Un navegador actualizado y conexión a internet para instalar las dependencias.
+### Requisitos
 
-Comprueba la instalación en una terminal:
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (en Windows necesita WSL 2) o Docker Engine + Docker Compose v2.
+- Puertos libres: **4200** (tienda), **8000** (API) y **5433** (PostgreSQL).
 
-```sh
-node --version
-npm --version
-```
+No necesitas instalar Node, Python ni PostgreSQL.
 
-No hace falta instalar Angular CLI globalmente: los comandos usan la versión incluida en el proyecto.
-
-## 2. Descargar e iniciar
-
-Abre una terminal y ejecuta:
+### Pasos
 
 ```sh
 git clone https://github.com/GustavoNightmare/PokeTienda.git
-cd PokeTienda/Frontend
-npm ci
-npm start
+cd PokeTienda
+docker compose up --build
 ```
 
-Si ya descargaste o clonaste el proyecto, abre una terminal en su carpeta raíz y ejecuta solamente:
+La primera vez tarda unos minutos (descarga imágenes y compila Angular). Cuando veas `frontend ... Started`, abre:
+
+| Qué | URL |
+| --- | --- |
+| **Tienda** | <http://localhost:4200> |
+| **Documentación de la API (Swagger)** | <http://localhost:8000/api/docs> (también <http://localhost:4200/api/docs>) |
+| ReDoc | <http://localhost:8000/api/redoc> |
+| Estado de la API y la BD | <http://localhost:8000/api/salud> |
+
+Al arrancar por primera vez, PostgreSQL ejecuta automáticamente `Backend/db/01_esquema.sql` (tablas) y `Backend/db/02_semilla.sql` (102 Pokémon, 16 categorías, cuentas y pedidos de ejemplo).
+
+### Comandos útiles
+
+| Comando | Para qué |
+| --- | --- |
+| `docker compose up -d --build` | Arranca todo en segundo plano. |
+| `docker compose ps` | Ver el estado de los contenedores. |
+| `docker compose logs -f backend` | Ver los logs de la API. |
+| `docker compose stop` | Detener sin borrar datos. |
+| `docker compose down` | Detener y quitar contenedores (los datos se conservan en el volumen). |
+| `docker compose down -v` | **Borra la base de datos.** El siguiente `up` vuelve a crear el esquema y la semilla desde cero. |
+| `docker compose exec backend pytest -q` | Ejecuta las pruebas de integración de la API contra la BD. |
+| `docker compose exec db psql -U poketienda` | Abre una consola SQL. |
+
+> Las pruebas de integración crean usuarios y Pokémon de prueba (`Pruebamon …`). Si quieres dejar la base limpia para la demostración, ejecuta `docker compose down -v` y luego `docker compose up -d`.
+
+### Variables de entorno
+
+Funciona sin configurar nada. Para cambiar puertos o credenciales, copia `.env.example` como `.env` en la raíz:
+
+| Variable | Valor por defecto | Descripción |
+| --- | --- | --- |
+| `POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD` | `poketienda` | Base de datos y credenciales de PostgreSQL. |
+| `POSTGRES_PUERTO` | `5433` | Puerto de PostgreSQL en tu equipo (dentro de Docker es 5432). |
+| `API_PUERTO` | `8000` | Puerto de la API. |
+| `FRONTEND_PUERTO` | `4200` | Puerto de la tienda. |
+| `JWT_SECRET` | valor de desarrollo | Clave para firmar los tokens. **Cámbiala fuera de clase.** |
+| `JWT_MINUTOS` | `480` | Duración de la sesión. |
+| `CORS_ORIGINS` | `http://localhost:4200` | Orígenes permitidos (separados por coma). |
+| `CREDITOS_INICIALES` | `1000` | Saldo de las cuentas nuevas. |
+
+El archivo `.env` está en `.gitignore`: no subas secretos al repositorio.
+
+## 2. Cuentas de prueba
+
+Contraseñas ficticias, solo para la demostración (se guardan con hash bcrypt en la base de datos):
+
+| Perfil | Usuario | Contraseña | Créditos | Notas |
+| --- | --- | --- | ---: | --- |
+| Administrador | `admin` | `admin123` | 5000 | Acceso a `/admin`. |
+| Cliente | `ash` | `pikachu123` | 1500 | Tiene el pedido PED-1001 y un Pikachu en su inventario. |
+| Cliente | `misty` | `misty1234` | 900 | Tiene el pedido PED-1002 (útil para probar que Ash no puede verlo). |
+
+Las cuentas registradas desde la tienda son siempre de **cliente** y empiezan con 1000 créditos.
+
+### Recorrido sugerido para la sustentación
+
+1. Explora `/catalogo`: búsqueda por nombre o número (`#25`), filtros por tipo, precio y disponibilidad, orden y paginación.
+2. Abre un Pokémon y agrégalo al carrito. Prueba uno **agotado** (Gengar #94, Weedle #13, Machop #66…).
+3. Inicia sesión como `ash`, completa los datos de entrega y confirma. El saldo baja, el stock baja y el Pokémon aparece en `/inventario` y `/pedidos`.
+4. Caso límite de **saldo insuficiente**: agrega dos Venusaur (800 c/u) con Ash.
+5. Inicia sesión como `admin`: crea/edita Pokémon, ajusta stock, deshabilita uno, intenta eliminar uno ya vendido (409), intenta eliminar la categoría *Normal* (409), cambia el estado de un pedido y abona créditos a un usuario.
+6. En Swagger prueba sin token (401), con token de cliente en rutas de admin (403), datos inválidos (422) y recursos inexistentes (404).
+
+## 3. API REST
+
+Todas las rutas empiezan por `/api`. Errores siempre como `{"detail": "mensaje en español"}` (los 422 agregan `errores` con la lista completa). Autenticación con `Authorization: Bearer <token>`.
+
+| Método | Ruta | Acceso | Descripción | Códigos |
+| --- | --- | --- | --- | --- |
+| POST | `/api/auth/registro` | Público | Crea una cuenta de cliente y devuelve token. | 201, 409, 422 |
+| POST | `/api/auth/login` | Público | Inicia sesión. | 200, 401, 422 |
+| GET | `/api/auth/perfil` | Sesión | Perfil y saldo actual. | 200, 401 |
+| GET | `/api/pokemons` | Público | Catálogo. Filtros: `busqueda`, `tipo` (repetible), `precioMin`, `precioMax`, `soloDisponibles`, `orden` (`numero`, `nombre`, `precio-asc`, `precio-desc`), `incluirInactivos` (solo admin). | 200, 403, 422 |
+| GET | `/api/pokemons/{id}` | Público | Detalle de un Pokémon. | 200, 404 |
+| POST | `/api/pokemons` | Admin | Crea un Pokémon. | 201, 409, 422 |
+| PUT | `/api/pokemons/{id}` | Admin | Edita un Pokémon. | 200, 404, 422 |
+| PATCH | `/api/pokemons/{id}/stock` | Admin | Suma o resta existencias (`{"delta": 5}`). | 200, 404, 409 |
+| PATCH | `/api/pokemons/{id}/estado` | Admin | Habilita o deshabilita (`{"activo": false}`). | 200, 404 |
+| DELETE | `/api/pokemons/{id}` | Admin | Elimina si nunca se vendió; si no, 409 (se debe deshabilitar). | 204, 404, 409 |
+| GET | `/api/categorias` | Público | Categorías (tipos) con cantidad de Pokémon activos. | 200 |
+| GET | `/api/categorias/{id}` | Público | Detalle de una categoría. | 200, 404 |
+| POST | `/api/categorias` | Admin | Crea una categoría. | 201, 409, 422 |
+| PUT | `/api/categorias/{id}` | Admin | Renombra una categoría. | 200, 404, 409 |
+| DELETE | `/api/categorias/{id}` | Admin | Elimina si ningún Pokémon la usa. | 204, 404, 409 |
+| POST | `/api/pedidos` | Sesión | Confirma una compra. | 201, 200 (reintento), 404, 409, 422 |
+| GET | `/api/pedidos/mios` | Sesión | Historial del usuario. | 200, 401 |
+| GET | `/api/pedidos/{id}` | Dueño o admin | Detalle de un pedido. | 200, 403, 404 |
+| GET | `/api/pedidos` | Admin | Todos los pedidos (filtro opcional `estado`). | 200, 403 |
+| PATCH | `/api/pedidos/{id}/estado` | Admin | `Confirmado`, `En preparación` o `Entregado`. | 200, 404, 422 |
+| GET | `/api/inventario` | Sesión | Pokémon adquiridos por el usuario. | 200, 401 |
+| GET | `/api/usuarios` | Admin | Lista de usuarios. | 200, 403 |
+| POST | `/api/usuarios/{id}/creditos` | Admin | Abona créditos (`{"cantidad": 500}`). | 200, 404, 422 |
+| GET | `/api/salud` | Público | Comprueba la API y PostgreSQL. | 200 |
+
+Ejemplo de compra (el navegador **no** envía precios ni totales):
+
+```json
+POST /api/pedidos
+{
+  "items": [{ "pokemonId": 25, "cantidad": 2 }],
+  "datosEntrega": {
+    "nombreDestinatario": "Ash Ketchum", "telefono": "3001234567",
+    "ciudad": "Pueblo Paleta", "direccion": "Calle Principal #10", "notas": null
+  },
+  "claveIdempotencia": "2f1c7d4e-8a0b-4c1e-9f3a-6b2d5e8c1a90"
+}
+```
+
+### Reglas de negocio implementadas en el servidor
+
+- El total se calcula con los precios de la base de datos; los precios enviados por el navegador se ignoran (ni siquiera se aceptan en el cuerpo).
+- Solo cantidades enteras positivas (1–99 por Pokémon, sin repetir Pokémon en un pedido).
+- Se valida que el Pokémon exista, esté activo y tenga stock, y que el usuario tenga saldo suficiente.
+- La compra es **una transacción**: se descuentan créditos y stock, se registra el pedido con el **precio unitario vigente** y se acreditan los Pokémon al inventario. Si algo falla, no queda nada a medias.
+- **Concurrencia:** se bloquean las filas del usuario y de los Pokémon (`SELECT … FOR UPDATE`, en orden de id). Además, la base de datos tiene `CHECK (stock >= 0)` y `CHECK (credits >= 0)`.
+- **Doble confirmación:** cada intento lleva una `claveIdempotencia` (UUID) con restricción única por usuario; un reintento devuelve el pedido existente (200) sin volver a cobrar.
+- Un cliente no puede ver pedidos ni inventarios ajenos, modificar su saldo ni asignarse un rol (el registro rechaza campos extra y el rol se lee siempre de la base de datos).
+- Pokémon y categorías con historial no se borran: se responde 409 y se ofrece deshabilitar.
+
+## 4. Modelo de datos
+
+```mermaid
+erDiagram
+    users ||--o{ orders : "realiza"
+    users ||--o{ user_pokemon : "posee"
+    orders ||--|{ order_items : "contiene"
+    products ||--o{ order_items : "vendido en"
+    products ||--o{ user_pokemon : "en inventario"
+    products ||--|{ product_categories : "tiene"
+    categories ||--o{ product_categories : "clasifica"
+
+    users {
+        int id PK
+        varchar username UK
+        varchar password_hash
+        varchar full_name
+        smallint age
+        varchar email UK
+        varchar role
+        int credits
+    }
+    categories {
+        int id PK
+        varchar name UK
+    }
+    products {
+        int id PK "N.º Pokédex"
+        varchar name
+        int price
+        int stock
+        varchar image
+        varchar description
+        bool active
+    }
+    product_categories {
+        int product_id PK,FK
+        int category_id PK,FK
+        smallint position
+    }
+    orders {
+        int id PK "PED-1001…"
+        int user_id FK
+        varchar status
+        int total
+        varchar recipient_name
+        varchar phone
+        varchar city
+        varchar address
+        uuid idempotency_key
+        timestamptz created_at
+    }
+    order_items {
+        int id PK
+        int order_id FK
+        int product_id FK
+        varchar product_name
+        int unit_price
+        int quantity
+        int subtotal "generada"
+    }
+    user_pokemon {
+        int user_id PK,FK
+        int product_id PK,FK
+        int quantity
+        timestamptz last_purchase_at
+    }
+```
+
+Restricciones e índices: claves primarias y foráneas (`RESTRICT` para no perder historial), `CHECK` en precios, stock, créditos, cantidades, teléfono y estados; índices únicos sin distinguir mayúsculas en usuario, correo y nombre de categoría; índices para catálogo (`active, price`), historial (`user_id, created_at`) y búsquedas por producto. El script completo está en [`Backend/db/01_esquema.sql`](Backend/db/01_esquema.sql).
+
+## 5. Desarrollo sin Docker (opcional)
+
+Útil si quieres recarga automática mientras programas. Puedes dejar solo la base de datos en Docker:
+
+```sh
+docker compose up -d db
+```
+
+**Backend** (Python 3.12 o superior):
+
+```sh
+cd Backend
+python -m venv .venv
+.venv\Scripts\activate          # Windows  (Linux/macOS: source .venv/bin/activate)
+pip install -r requirements-dev.txt
+copy .env.example .env          # Linux/macOS: cp .env.example .env
+# en .env usa el puerto 5433 si la BD está en Docker:
+# DATABASE_URL=postgresql+psycopg://poketienda:poketienda@localhost:5433/poketienda
+uvicorn app.main:app --reload
+```
+
+**Frontend** (Node 24.15+ o 22.22.3+):
 
 ```sh
 cd Frontend
@@ -39,137 +246,92 @@ npm ci
 npm start
 ```
 
-`npm ci` instala las versiones registradas en `package-lock.json`. Espera a que termine antes de iniciar la aplicación.
+Abre <http://localhost:4200>. `ng serve` reenvía `/api` a `http://localhost:8000` con `proxy.conf.json`, igual que nginx en Docker, así que el frontend siempre usa la URL relativa `/api`.
 
-Cuando el servidor esté listo, abre **[http://localhost:4200/catalogo](http://localhost:4200/catalogo)**.
+Pruebas:
 
-- Mantén la terminal abierta mientras utilizas la aplicación.
-- Los cambios en el código se reflejan automáticamente en el navegador.
-- Para detener el servidor, pulsa **Ctrl + C**.
-- En siguientes ocasiones basta con ejecutar `npm start` desde `Frontend/`; repite `npm ci` si cambian las dependencias.
-
-## 3. Cuentas de demostración
-
-En **Iniciar sesión**, utiliza el nombre de usuario, no el correo:
-
-| Perfil | Usuario | Contraseña de prueba | Créditos iniciales |
-| --- | --- | --- | ---: |
-| Cliente | `ash` | `pikachu123` | 1500 |
-| Administrador | `admin` | `admin123` | 5000 |
-
-También puedes registrar una cuenta de prueba, que comienza con **1000 créditos**.
-
-Estas credenciales son ficticias y están incluidas en el código para la demostración. **No uses contraseñas ni datos personales reales.** La autenticación y los permisos son simulaciones del frontend, no medidas de seguridad para producción.
-
-### Recorrido sugerido
-
-1. Explora `/catalogo`, busca un Pokémon y prueba los filtros.
-2. Abre su detalle y agrega un Pokémon con stock al carrito.
-3. Inicia sesión como `ash`.
-4. Entra al carrito, revisa las cantidades y completa los datos de entrega ficticios para confirmar la compra.
-5. Consulta `/pedidos` y `/inventario` para ver el resultado.
-6. Cierra sesión e ingresa como `admin` para explorar `/admin`.
-
-Los cambios de saldo, stock, pedidos, cuentas y carrito solo se conservan mientras la aplicación sigue abierta sin recargar.
-
-## 4. Funcionalidades y rutas
-
-| Ruta | Funcionalidad |
+| Comando | Qué prueba |
 | --- | --- |
-| `/catalogo` | Catálogo con búsqueda, filtros y ordenación. |
-| `/catalogo/:id` | Detalle de un Pokémon. |
-| `/carrito` | Carrito y confirmación de compra simulada. |
-| `/iniciar-sesion` | Acceso con cuentas de demostración. |
-| `/registro` | Registro simulado de usuarios. |
-| `/inventario` | Pokémon del usuario; requiere iniciar sesión. |
-| `/pedidos` | Historial del usuario; requiere iniciar sesión. |
-| `/admin` | Panel administrativo; requiere el perfil administrador. |
-
-La raíz `/` redirige al catálogo. Las imágenes y la tipografía se sirven desde archivos locales; el catálogo no necesita consultar PokéAPI al abrirse.
-
-## 5. Comandos de desarrollo
-
-Ejecuta estos comandos **dentro de `Frontend/`**:
-
-| Comando | Descripción |
-| --- | --- |
-| `npm start` | Inicia el servidor de desarrollo en el puerto 4200. |
-| `npm run build` | Genera la compilación de producción. |
-| `npm run watch` | Compila en modo desarrollo y observa cambios. |
-| `npm test` | Ejecuta las pruebas con la configuración de Angular/Vitest. |
-| `npm test -- --watch=false` | Ejecuta las pruebas una vez, sin modo de observación. |
-
-La compilación se genera en `Frontend/dist/Frontend/`; los archivos web están en la subcarpeta `browser/`. Para desplegarla, configura el alojamiento para que las rutas de la aplicación se redirijan a `index.html`.
+| `cd Frontend && npm test -- --watch=false` | 100 pruebas unitarias de Angular (usan un backend falso en memoria: `src/testing/servidor-falso.ts`). |
+| `cd Backend && pytest -q` (con la API corriendo) | 12 pruebas de integración: compra completa, idempotencia, stock y saldo insuficientes, permisos, validaciones, compras concurrentes y CRUD de categorías. |
 
 ## 6. Estructura del proyecto
 
 ```text
 PokeTienda/
-├── README.md               # Instalación y ejecución
-├── CONTEXTO.md             # Enunciado y alcance académico
-├── PRODUCT.md              # Contexto de producto
-├── DESIGN.md               # Identidad y reglas visuales
-├── Backend/                # Reservado para el backend; actualmente vacío
+├── docker-compose.yml        # db + backend + frontend
+├── .env.example              # Variables opcionales del compose
+├── README.md
+├── CONTEXTO.md · PRODUCT.md · DESIGN.md
+├── Backend/
+│   ├── Dockerfile
+│   ├── requirements.txt / requirements-dev.txt
+│   ├── db/
+│   │   ├── 01_esquema.sql    # Tablas, restricciones e índices
+│   │   └── 02_semilla.sql    # 102 Pokémon, categorías, cuentas, pedidos
+│   ├── scripts/
+│   │   └── generar_semilla.py  # Regenera la semilla desde PokéAPI
+│   ├── tests/test_api.py     # Pruebas de integración
+│   └── app/
+│       ├── main.py           # FastAPI, CORS, Swagger, routers
+│       ├── configuracion.py  # Variables de entorno
+│       ├── base_datos.py     # Motor y sesión de SQLAlchemy
+│       ├── seguridad.py      # bcrypt y JWT
+│       ├── dependencias.py   # Usuario actual, solo admin
+│       ├── errores.py        # Formato de errores en español
+│       ├── modelos/          # Tablas (ORM)
+│       ├── esquemas/         # Validación y JSON (Pydantic)
+│       ├── rutas/            # Un router por recurso
+│       └── servicios/        # Lógica de compra transaccional
 └── Frontend/
-    ├── angular.json        # Configuración de Angular
-    ├── package.json        # Dependencias y comandos
-    ├── package-lock.json   # Versiones de dependencias
-    ├── public/             # Imágenes, fuentes y otros recursos locales
+    ├── Dockerfile · nginx.conf · proxy.conf.json
+    ├── public/images/pokemon # Arte oficial local de los 102 Pokémon
     └── src/
-        ├── styles.css      # Estilos compartidos
+        ├── testing/          # Backend falso para las pruebas unitarias
         └── app/
-            ├── app.routes.ts
-            ├── interfaces/ # Contratos de datos
-            ├── servicios/  # Datos y operaciones simuladas
-            ├── guards/     # Restricciones de navegación de demostración
-            └── ...         # Componentes de las pantallas
+            ├── interfaces/   # Contratos de datos (iguales al JSON de la API)
+            ├── servicios/    # Llamadas HTTP a la API
+            ├── interceptores/# Token de sesión en cada petición
+            ├── guards/       # Protección de rutas
+            └── …             # Componentes de cada pantalla
 ```
 
-## 7. Problemas frecuentes
+### Rutas del frontend
 
-### No se reconoce `node` o `npm`
+| Ruta | Pantalla |
+| --- | --- |
+| `/catalogo` | Catálogo con búsqueda, filtros, orden y paginación. |
+| `/catalogo/:id` | Detalle de un Pokémon. |
+| `/carrito` | Carrito, datos de entrega y confirmación. |
+| `/iniciar-sesion` · `/registro` | Acceso y registro. |
+| `/inventario` | Inventario personal (requiere sesión). |
+| `/pedidos` | Historial de pedidos (requiere sesión). |
+| `/admin` | Catálogo, categorías, pedidos y usuarios (solo administrador). |
 
-Instala una versión compatible de Node.js y vuelve a abrir la terminal. Si usas la terminal integrada de un editor, puede ser necesario reiniciar también el editor.
+La sesión (token) y el carrito se guardan en `localStorage`, así que no se pierden al recargar. El carrito es solo del navegador; la compra siempre se valida en el servidor.
 
-### PowerShell bloquea `npm.ps1`
+## 7. Semilla de datos
 
-Usa la terminal **Símbolo del sistema (CMD)** o ejecuta `npm.cmd` en lugar de `npm`:
+`Backend/db/02_semilla.sql` se generó con `Backend/scripts/generar_semilla.py` a partir de [PokéAPI](https://pokeapi.co/): Pokémon #1–#100 más Eevee (#133) y Snorlax (#143), con nombre, tipos en español y descripción oficial en español. Precios (según sus estadísticas base) y stock son ficticios; algunos Pokémon están agotados a propósito. Los 16 Pokémon del catálogo simulado original conservan sus precios y descripciones.
+
+Para regenerarla (requiere internet):
 
 ```sh
-npm.cmd ci
-npm.cmd start
+python Backend/scripts/generar_semilla.py --imagenes
+docker compose down -v && docker compose up -d --build
 ```
 
-No es necesario cambiar la política de seguridad de PowerShell.
+## 8. Problemas frecuentes
 
-### Error de versión de Node.js o `EBADENGINE`
+| Problema | Solución |
+| --- | --- |
+| `failed to connect to the docker API` / `dockerDesktopLinuxEngine` | Docker Desktop no está abierto. Ábrelo y espera a que diga *Engine running*. En Windows necesita WSL 2 y la virtualización activada. |
+| `port is already allocated` | Otro programa usa 4200, 8000 o 5433. Cambia el puerto en `.env` (por ejemplo `FRONTEND_PUERTO=4300`). |
+| Cambié el SQL y no se aplica | Los scripts de `Backend/db` solo corren con la base vacía: `docker compose down -v` y `docker compose up -d`. |
+| La tienda dice "No se pudo conectar con el servidor" | Revisa `docker compose ps` y `docker compose logs backend`. Sin Docker: comprueba que `uvicorn` esté corriendo en el puerto 8000. |
+| PowerShell bloquea `npm.ps1` | Usa CMD o `npm.cmd ci` / `npm.cmd start`. |
+| Advertencia de presupuesto de CSS al compilar | Es solo una advertencia (límite preventivo de 4 kB por componente). |
 
-Comprueba `node --version` y actualiza a una de las versiones indicadas en los requisitos. Después vuelve a ejecutar `npm ci` desde `Frontend/`.
+## Créditos
 
-### No se encuentra `package.json` o estás fuera de un workspace de Angular
-
-Comprueba que la terminal esté dentro de **`PokeTienda/Frontend`**, no en la raíz del repositorio ni en `Backend/`.
-
-### El puerto 4200 está ocupado
-
-Inicia el servidor en otro puerto:
-
-```sh
-npm start -- --port 4300
-```
-
-Abre entonces `http://localhost:4300/catalogo`.
-
-### No aparecen mis compras o se cerró la sesión
-
-Es el comportamiento esperado después de recargar: los datos son temporales y no hay base de datos. Inicia sesión otra vez con una cuenta de prueba.
-
-### Advertencia de presupuesto de CSS al compilar
-
-Angular puede advertir que los estilos de un componente superan el presupuesto preventivo de **4 kB**. Una advertencia no equivale a un error; el límite configurado como error es **8 kB** por componente.
-
-## Créditos y alcance
-
-Pokémon y sus imágenes pertenecen a sus respectivos titulares. La procedencia de las ilustraciones está en [FUENTES.md](Frontend/public/images/pokemon/FUENTES.md) y la licencia de Nunito en [OFL-Nunito.txt](Frontend/public/fonts/OFL-Nunito.txt).
-
-La integración con una API REST propia, PostgreSQL y autenticación real corresponde a una etapa posterior. Consulta [CONTEXTO.md](CONTEXTO.md) para conocer el alcance académico; algunas descripciones de estado en la documentación anterior pueden corresponder a etapas previas.
+Pokémon y sus imágenes pertenecen a sus respectivos titulares. Procedencia de las ilustraciones en [FUENTES.md](Frontend/public/images/pokemon/FUENTES.md); licencia de Nunito en [OFL-Nunito.txt](Frontend/public/fonts/OFL-Nunito.txt). Proyecto académico sin afiliación oficial.

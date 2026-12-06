@@ -9,11 +9,24 @@
         <button type="button" role="tab" class="button" [class.secondary]="pestana() !== 'catalogo'" [attr.aria-selected]="pestana() === 'catalogo'" (click)="pestana.set('catalogo')">
           Catálogo ({{ catalogoService.catalogo().length }})
         </button>
+        <button type="button" role="tab" class="button" [class.secondary]="pestana() !== 'categorias'" [attr.aria-selected]="pestana() === 'categorias'" (click)="pestana.set('categorias')">
+          Categorías ({{ categoriasService.categorias().length }})
+        </button>
         <button type="button" role="tab" class="button" [class.secondary]="pestana() !== 'pedidos'" [attr.aria-selected]="pestana() === 'pedidos'" (click)="pestana.set('pedidos')">
           Pedidos ({{ comprasService.pedidos().length }})
         </button>
+        <button type="button" role="tab" class="button" [class.secondary]="pestana() !== 'usuarios'" [attr.aria-selected]="pestana() === 'usuarios'" (click)="pestana.set('usuarios')">
+          Usuarios ({{ usuariosService.usuarios().length }})
+        </button>
       </div>
     </div>
+
+    @if (cargando()) {
+      <p class="admin-msg" role="status">Cargando datos del servidor…</p>
+    }
+    @if (mensajeAdmin(); as msg) {
+      <p class="admin-msg admin-banner" [class.error]="msg.error" role="status">{{ msg.texto }}</p>
+    }
 
     @if (pestana() === 'catalogo') {
       <div class="admin-grid">
@@ -72,7 +85,7 @@
           <fieldset class="types-fieldset">
             <legend>Tipos / Categorías</legend>
             <div class="types-grid">
-              @for (tipo of tiposDisponibles; track tipo) {
+              @for (tipo of tiposDisponibles(); track tipo) {
                 <label class="check">
                   <input type="checkbox" [checked]="formulario.controls.tipos.value.includes(tipo)" (change)="toggleTipo(tipo, $any($event.target).checked)">
                   {{ tipo }}
@@ -87,12 +100,8 @@
             @if (invalido('descripcion')) { <p class="field-error">Mínimo 5 caracteres.</p> }
           </div>
 
-          @if (mensajeAdmin(); as msg) {
-            <p class="admin-msg" [class.error]="msg.error" role="status">{{ msg.texto }}</p>
-          }
-
           <div class="form-actions">
-            <button type="submit" class="button">{{ editandoId() !== null ? 'Guardar cambios' : 'Añadir Pokémon' }}</button>
+            <button type="submit" class="button" [disabled]="ocupado()">{{ editandoId() !== null ? 'Guardar cambios' : 'Añadir Pokémon' }}</button>
             @if (editandoId() !== null) {
               <button type="button" class="button secondary" (click)="cancelarEdicion()">Cancelar</button>
             }
@@ -128,6 +137,7 @@
                 <button type="button" class="button secondary mini-btn" [class.danger]="pokemon.activo" (click)="alternarEstado(pokemon)">
                   {{ pokemon.activo ? 'Deshabilitar' : 'Habilitar' }}
                 </button>
+                <button type="button" class="button secondary mini-btn danger" (click)="eliminarPokemon(pokemon)" [disabled]="ocupado()">Eliminar</button>
               </div>
             </article>
           } @empty {
@@ -145,13 +155,13 @@
           }
         </div>
       </div>
-    } @else {
+    } @else if (pestana() === 'pedidos') {
       <div class="orders-admin">
         @for (pedido of comprasService.pedidos(); track pedido.id) {
           <article class="order-card">
             <div class="order-top">
               <div>
-                <h2>{{ pedido.id }} — {{ pedido.nombreCliente }} (@{{ pedido.usuarioCliente }})</h2>
+                <h2>{{ pedido.codigo }} — {{ pedido.nombreCliente }} (@{{ pedido.usuarioCliente }})</h2>
                 <p class="order-meta">Fecha: {{ pedido.fecha }} · Entrega: {{ pedido.datosEntrega.ciudad }}, {{ pedido.datosEntrega.direccion }} (Tel. {{ pedido.datosEntrega.telefono }})</p>
               </div>
               <label class="status-select">
@@ -169,6 +179,56 @@
               }
             </ul>
             <p class="order-total">Total: <strong>{{ pedido.total | number:'1.0-0' }} créditos</strong></p>
+          </article>
+        } @empty {
+          <div class="state-panel"><p>Aún no hay pedidos registrados.</p></div>
+        }
+      </div>
+    } @else if (pestana() === 'categorias') {
+      <div class="admin-grid">
+        <form class="admin-form" (ngSubmit)="guardarCategoria()" novalidate>
+          <h2>{{ categoriaEditando() ? 'Renombrar ' + categoriaEditando()!.nombre : 'Nueva categoría' }}</h2>
+          <div class="field">
+            <label for="cat-nombre">Nombre del tipo</label>
+            <input id="cat-nombre" [formControl]="nombreCategoria" type="text" maxlength="40" placeholder="Ej. Siniestro" [attr.aria-invalid]="nombreCategoria.touched && nombreCategoria.invalid">
+            <p class="field-help">Entre 2 y 40 letras, sin números. Se usa como filtro del catálogo.</p>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="button" [disabled]="ocupado()">{{ categoriaEditando() ? 'Guardar nombre' : 'Crear categoría' }}</button>
+            @if (categoriaEditando()) {
+              <button type="button" class="button secondary" (click)="cancelarCategoria()">Cancelar</button>
+            }
+          </div>
+        </form>
+        <div class="admin-list">
+          <h2>Categorías del catálogo</h2>
+          <p class="catalog-results">Solo se pueden eliminar las categorías que ningún Pokémon usa.</p>
+          @for (categoria of categoriasService.categorias(); track categoria.id) {
+            <article class="admin-item">
+              <div class="item-main">
+                <strong>{{ categoria.nombre }}</strong>
+                <span>{{ categoria.cantidadPokemons }} Pokémon activos</span>
+              </div>
+              <div class="item-btns">
+                <button type="button" class="button secondary mini-btn" (click)="editarCategoria(categoria)">Renombrar</button>
+                <button type="button" class="button secondary mini-btn danger" (click)="eliminarCategoria(categoria)" [disabled]="ocupado()">Eliminar</button>
+              </div>
+            </article>
+          }
+        </div>
+      </div>
+    } @else {
+      <div class="admin-list">
+        <h2>Usuarios registrados</h2>
+        <p class="catalog-results">Los clientes no pueden modificar su saldo; solo el administrador abona créditos de prueba.</p>
+        @for (usuario of usuariosService.usuarios(); track usuario.id) {
+          <article class="admin-item">
+            <div class="item-main">
+              <strong>{{ usuario.nombre }} (@{{ usuario.usuario }})</strong>
+              <span>{{ usuario.rol === 'admin' ? 'Administrador' : 'Cliente' }} · {{ usuario.correo }}</span>
+            </div>
+            <span class="stock-val">{{ usuario.creditos | number:'1.0-0' }} créditos</span>
+            <button type="button" class="button secondary mini-btn" (click)="abonar(usuario)" [disabled]="ocupado()">+{{ recargaDemo }} créditos</button>
           </article>
         }
       </div>

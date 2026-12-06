@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 import { ListaPokemons } from './lista-pokemons';
 import { afterEach, vi } from 'vitest';
 import { TraerCarrito } from '../servicios/traer-carrito';
+import { proveerServidorFalso } from '../../testing/servidor-falso';
 
 describe('ListaPokemons', () => {
   let component: ListaPokemons;
@@ -12,7 +13,7 @@ describe('ListaPokemons', () => {
     vi.useFakeTimers();
     await TestBed.configureTestingModule({
       imports: [ListaPokemons],
-      providers: [provideRouter([])],
+      providers: [provideRouter([]), proveerServidorFalso()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ListaPokemons);
@@ -25,6 +26,10 @@ describe('ListaPokemons', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('ofrece como filtro solo los tipos con Pokémon, leídos de /api/categorias', () => {
+    expect(component.tipos()).toEqual(['Normal', 'Fuego', 'Agua', 'Planta', 'Eléctrico', 'Veneno', 'Fantasma']);
   });
 
   it('muestra los primeros nueve de los dieciséis Pokémon de demostración', () => {

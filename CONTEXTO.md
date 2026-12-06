@@ -31,14 +31,13 @@ Es una aplicación académica de alcance acotado: debe ser coherente, funcional 
 | Capa | Opciones permitidas | Elección |
 | --- | --- | --- |
 | Frontend | Angular, React, Next.js o VueJS | Angular 22 con TypeScript |
-| Backend | NestJS, Spring Boot o Laravel | Pendiente |
+| Backend | NestJS, Spring Boot o Laravel | **FastAPI (Python 3.13)**, elegido por el estudiante. No está en la lista del enunciado: confirmar con el docente. |
 | Persistencia | PostgreSQL | Obligatoria |
 
 El frontend y el backend deben estar en proyectos o módulos claramente identificables. La solución final debe consumir una API REST propia; una API externa no reemplaza el backend ni la persistencia en PostgreSQL.
 
 Queda por definir con el estudiante:
 
-- Tecnología del backend.
 - Detalles del diseño visual y rutas de navegación; la composición general ya está definida.
 - Nombre y saldo inicial de los créditos virtuales.
 - Cómo se obtienen créditos adicionales, o si se usará únicamente un saldo inicial de prueba.
@@ -285,7 +284,8 @@ Las rutas exactas de los endpoints y la configuración de la URL de la API sigue
 - Diseño Ruta verde / Oliva adaptado a escritorio y móvil, con filtros plegables en pantallas pequeñas.
 - Imágenes oficiales de PokéAPI y fuente Nunito alojadas localmente. Las imágenes reemplazan los dibujos SVG iniciales; no se necesita consultar una API externa al mostrar el catálogo. Procedencia en `Frontend/public/images/pokemon/FUENTES.md`.
 - Sesión, carrito, detalle y compras aún no implementados. Sus accesos futuros están deshabilitados y etiquetados como próximos; no simulan compras reales.
-- Carpeta `Backend` vacía; tecnología del servidor pendiente.
+- Backend FastAPI + PostgreSQL implementado en `Backend/` (ver README): API REST con Swagger en `/api/docs`, JWT, compras transaccionales con bloqueo de filas e idempotencia, esquema y semilla SQL (102 Pokémon) en `Backend/db/`.
+- Los servicios del frontend ya consumen la API por HTTP (`/api`); el `docker-compose.yml` levanta db, backend y frontend.
 
 ## 11. Siguiente etapa prevista
 

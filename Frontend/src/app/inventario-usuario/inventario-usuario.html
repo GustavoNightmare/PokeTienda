@@ -10,11 +10,18 @@
           <span class="credits-label">Saldo disponible</span>
           <strong class="credits-value">{{ usuario.creditos | number:'1.0-0' }} créditos</strong>
         </div>
-        <button type="button" class="button secondary" (click)="recargarDemo()">+500 créditos (demo)</button>
       </div>
     </div>
 
-    @if (coleccion().length === 0) {
+    @if (estado() === 'cargando' && coleccion().length === 0) {
+      <div class="state-panel" role="status"><h2>Cargando tu colección…</h2></div>
+    } @else if (estado() === 'error') {
+      <div class="state-panel" role="alert">
+        <h2>No pudimos cargar tu inventario</h2>
+        <p>{{ error() }}</p>
+        <button type="button" class="button" (click)="cargar()">Reintentar</button>
+      </div>
+    } @else if (coleccion().length === 0) {
       <div class="state-panel">
         <h2>Aún no tienes Pokémon en tu inventario</h2>
         <p>Explora el catálogo, agrega tus favoritos al carrito y confirma un pedido para empezar tu colección.</p>

@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+scripts/.cache_pokeapi/
+.pytest_cache/

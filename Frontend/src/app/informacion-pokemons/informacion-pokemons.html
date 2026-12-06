@@ -4,7 +4,15 @@
     Volver al catálogo
   </a>
 
-  @if (pokemon(); as p) {
+  @if (estado() === 'cargando' && !pokemon()) {
+    <div class="state-panel" role="status"><h1>Cargando Pokémon…</h1></div>
+  } @else if (estado() === 'error') {
+    <div class="state-panel" role="alert">
+      <h1>No pudimos cargar este Pokémon</h1>
+      <p>{{ error() }}</p>
+      <a class="button" routerLink="/catalogo">Volver al catálogo</a>
+    </div>
+  } @else if (pokemon(); as p) {
     <article class="detail-card" [attr.aria-labelledby]="'detail-' + p.id">
       <div class="detail-art">
         <span class="number">#{{ p.id.toString().padStart(4, '0') }}</span>

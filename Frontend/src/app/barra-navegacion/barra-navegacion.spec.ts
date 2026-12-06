@@ -1,3 +1,4 @@
+import { proveerServidorFalso } from '../../testing/servidor-falso';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BarraNavegacion } from './barra-navegacion';
 import { provideRouter } from '@angular/router';
@@ -9,7 +10,7 @@ describe('BarraNavegacion', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [BarraNavegacion],
-      providers: [provideRouter([])],
+      providers: [provideRouter([]), proveerServidorFalso()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(BarraNavegacion);

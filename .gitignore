@@ -139,6 +139,16 @@ $RECYCLE.BIN/
 .windsurf/
 
 # ==========================================
+# Backend Python (FastAPI)
+# ==========================================
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+Backend/scripts/.cache_pokeapi/
+
+# ==========================================
 # Backend futuro (Spring Boot / Laravel / NestJS)
 # ==========================================
 # Java / Spring Boot (Maven / Gradle)

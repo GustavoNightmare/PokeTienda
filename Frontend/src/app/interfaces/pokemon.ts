@@ -1,6 +1,7 @@
-export type TipoPokemon = 'Planta' | 'Veneno' | 'Fuego' | 'Agua' | 'Eléctrico' | 'Fantasma' | 'Normal';
+/** Nombre de una categoría del catálogo (tipo Pokémon). Las categorías viven en la base de datos. */
+export type TipoPokemon = string;
 
-/** Contrato del catálogo. Precio en créditos virtuales enteros, no en dinero real. */
+/** Contrato del catálogo (GET /api/pokemons). Precio en créditos virtuales enteros, no en dinero real. */
 export interface Pokemon {
   id: number;
   nombre: string;
@@ -11,4 +12,16 @@ export interface Pokemon {
   imagen: string;
   descripcion: string;
   activo: boolean;
+}
+
+/** Datos que el administrador envía al crear (con id) o editar (sin id) un Pokémon. */
+export interface PokemonEntrada {
+  id?: number;
+  nombre: string;
+  tipos: TipoPokemon[];
+  precio: number;
+  stock: number;
+  imagen: string;
+  descripcion: string;
+  ilustracion?: string;
 }

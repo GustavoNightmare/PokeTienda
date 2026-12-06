@@ -16,6 +16,7 @@ export class RegistrarUsuario {
 
   protected readonly completado = signal(false);
   protected readonly errorRegistro = signal('');
+  protected readonly enviando = signal(false);
   protected readonly formulario = inject(FormBuilder).nonNullable.group({
     usuario: ['', [Validators.required, Validators.pattern(NOMBRE_USUARIO)]],
     contrasena: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(128), Validators.pattern(/\S/)]],
@@ -35,20 +36,22 @@ export class RegistrarUsuario {
       (campo === 'confirmacion' && this.formulario.hasError('contrasenasDistintas')));
   }
 
-  protected registrar(): void {
+  protected async registrar(): Promise<void> {
     this.completado.set(false);
     this.errorRegistro.set('');
     this.formulario.markAllAsTouched();
-    if (this.formulario.invalid) return;
+    if (this.formulario.invalid || this.enviando()) return;
 
     const datos = this.formulario.getRawValue();
-    const res = this.usuarioService.registrar({
+    this.enviando.set(true);
+    const res = await this.usuarioService.registrar({
       usuario: datos.usuario,
       contrasena: datos.contrasena,
       nombre: datos.nombre,
       correo: datos.correo,
       edad: Number(datos.edad),
     });
+    this.enviando.set(false);
 
     if (!res.ok) {
       this.errorRegistro.set(res.error ?? 'No se pudo completar el registro.');

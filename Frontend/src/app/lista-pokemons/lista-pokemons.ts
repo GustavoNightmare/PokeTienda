@@ -8,6 +8,7 @@ import { FiltrosCatalogo } from '../interfaces/filtros-catalogo';
 import { Pokemon, TipoPokemon } from '../interfaces/pokemon';
 import { TraerCarrito } from '../servicios/traer-carrito';
 import { TraerPokemons } from '../servicios/traer-pokemons';
+import { TraerCategorias } from '../servicios/traer-categorias';
 import { FiltrosPokemon } from '../filtros-pokemon/filtros-pokemon';
 
 function validarPrecios(control: AbstractControl): ValidationErrors | null {
@@ -33,7 +34,9 @@ export class ListaPokemons {
   private readonly destroyRef = inject(DestroyRef);
   private consulta?: Subscription;
 
-  readonly tipos: TipoPokemon[] = ['Planta', 'Veneno', 'Fuego', 'Agua', 'Eléctrico', 'Fantasma', 'Normal'];
+  private readonly categorias = inject(TraerCategorias);
+  /** Tipos con Pokémon disponibles, leídos de /api/categorias. */
+  readonly tipos = this.categorias.conPokemons;
   readonly pokemons = computed(() => (this.estado() === 'listo' ? this.servicio.catalogoActivo() : this.pokemonsCarga()));
   private readonly pokemonsCarga = signal<Pokemon[]>([]);
   readonly estado = signal<'cargando' | 'listo' | 'error'>('cargando');
@@ -90,7 +93,10 @@ export class ListaPokemons {
     this.paginaActual.set(pagina);
   }
 
-  constructor() { this.cargar(); }
+  constructor() {
+    this.cargar();
+    this.categorias.cargar();
+  }
 
   cargar(simularError = false): void {
     this.consulta?.unsubscribe();
