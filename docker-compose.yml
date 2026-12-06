@@ -31,7 +31,8 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-poketienda}:${POSTGRES_PASSWORD:-poketienda}@db:5432/${POSTGRES_DB:-poketienda}
-      JWT_SECRET: ${JWT_SECRET:-solo-para-desarrollo-cambiar}
+      # Si no se define, la API genera uno aleatorio al arrancar (ver README).
+      JWT_SECRET: ${JWT_SECRET:-}
       JWT_MINUTOS: ${JWT_MINUTOS:-480}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4200}
       ZONA_HORARIA: America/Bogota

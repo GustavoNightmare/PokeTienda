@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { esperarRespuestas, proveerServidorFalso } from '../../testing/servidor-falso';
+import { esperarRespuestas, proveerServidorFalso, servidor } from '../../testing/servidor-falso';
 import { TraerCompras } from '../servicios/traer-compras';
 import { TraerPokemons } from '../servicios/traer-pokemons';
 import { ValidarUsuario } from '../servicios/validar-usuario';
@@ -57,5 +57,31 @@ describe('InventarioUsuario', () => {
   it('el cliente no tiene un botón para recargarse créditos', () => {
     expect(fixture.nativeElement.querySelector('.credits-box button')).toBeNull();
     expect(fixture.nativeElement.querySelector('.credits-value')?.textContent).toContain('1,500');
+  });
+
+  it('saca y guarda un Pokémon de la Pokébola desde su tarjeta', async () => {
+    const boton = () => fixture.nativeElement.querySelector('.pet-btn') as HTMLButtonElement;
+    expect(boton().textContent).toContain('Sacar de la Pokébola');
+    boton().click();
+    await listo();
+    expect(boton().getAttribute('aria-pressed')).toBe('true');
+    expect(fixture.nativeElement.querySelector('.out-badge')?.textContent).toContain('Paseando');
+    expect(fixture.nativeElement.querySelector('.pets-bar')?.textContent).toContain('1/3');
+    expect(fixture.nativeElement.querySelector('.pets-msg')?.textContent).toContain('¡Pikachu, yo te elijo!');
+    boton().click();
+    await listo();
+    expect(boton().getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('con 3 acompañantes los demás botones quedan deshabilitados', async () => {
+    for (const pokemonId of [1, 4, 7]) {
+      servidor.inventario.push({ usuarioId: 1, pokemonId, cantidad: 1, ultimaCompra: '2026-12-01', acompanante: true });
+    }
+    await fixture.componentInstance.cargar();
+    await listo();
+    const pikachu = [...fixture.nativeElement.querySelectorAll('.inv-card')].find((c: Element) => c.textContent?.includes('Pikachu')) as HTMLElement;
+    const boton = pikachu.querySelector('.pet-btn') as HTMLButtonElement;
+    expect(boton.disabled).toBe(true);
+    expect(boton.textContent).toContain('Pokébolas llenas');
   });
 });

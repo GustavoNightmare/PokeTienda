@@ -1,0 +1,45 @@
+@if (hayMascotas()) {
+  @if (visibles()) {
+    <div class="corral" aria-label="Tus Pokémon acompañantes">
+      @for (m of mascotas(); track m.id) {
+        <button
+          type="button"
+          class="mascota"
+          [class.apareciendo]="m.apareciendo"
+          [class.caminando]="m.estado === 'caminando'"
+          [class.arrastrando]="m.estado === 'arrastrando'"
+          [style.transform]="'translate(' + m.x + 'px, ' + (-m.y) + 'px)'"
+          [attr.aria-label]="m.nombre + ': haz clic para escuchar su grito o arrástralo'"
+          [title]="m.nombre"
+          (pointerdown)="presionar($event, m)"
+          (pointermove)="mover($event)"
+          (pointerup)="soltar(m)"
+          (pointercancel)="soltar(m)"
+          (keydown.enter)="interactuar(m)"
+          (keydown.space)="$event.preventDefault(); interactuar(m)"
+        >
+          @if (m.burbuja) {
+            <span class="burbuja" aria-live="polite">{{ m.burbuja }}</span>
+          } @else if (m.estado === 'durmiendo') {
+            <span class="zzz" aria-hidden="true">z<small>z</small><small>z</small></span>
+          }
+          <img
+            [src]="m.sprite"
+            alt=""
+            draggable="false"
+            [class.derecha]="m.derecha"
+            [style.width.px]="m.ancho"
+            [style.height.px]="m.alto"
+            (load)="medir(m.id, $any($event.target))"
+          >
+          <span class="sombra" [style.width.px]="m.ancho * .6" [style.opacity]="m.y > 0 ? .12 : .25"></span>
+        </button>
+      }
+    </div>
+  }
+  <button type="button" class="pokebola-toggle" (click)="alternarVisibles()" [attr.aria-pressed]="visibles()"
+    [title]="visibles() ? 'Guardar a tus acompañantes un momento' : 'Sacar a tus acompañantes'">
+    <span class="pokebola" aria-hidden="true"></span>
+    <span class="sr-only">{{ visibles() ? 'Ocultar mascotas' : 'Mostrar mascotas' }}</span>
+  </button>
+}

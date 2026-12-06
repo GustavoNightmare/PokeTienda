@@ -59,7 +59,7 @@ Al arrancar por primera vez, PostgreSQL ejecuta automáticamente `Backend/db/01_
 | `docker compose stop` | Detener sin borrar datos. |
 | `docker compose down` | Detener y quitar contenedores (los datos se conservan en el volumen). |
 | `docker compose down -v` | **Borra la base de datos.** El siguiente `up` vuelve a crear el esquema y la semilla desde cero. |
-| `docker compose exec backend pytest -q` | Ejecuta las pruebas de integración de la API contra la BD. |
+| `docker compose exec backend pytest -q` | Ejecuta las 115 pruebas de integración de la API contra la BD. |
 | `docker compose exec db psql -U poketienda` | Abre una consola SQL. |
 
 > Las pruebas de integración crean usuarios y Pokémon de prueba (`Pruebamon …`). Si quieres dejar la base limpia para la demostración, ejecuta `docker compose down -v` y luego `docker compose up -d`.
@@ -74,7 +74,7 @@ Funciona sin configurar nada. Para cambiar puertos o credenciales, copia `.env.e
 | `POSTGRES_PUERTO` | `5433` | Puerto de PostgreSQL en tu equipo (dentro de Docker es 5432). |
 | `API_PUERTO` | `8000` | Puerto de la API. |
 | `FRONTEND_PUERTO` | `4200` | Puerto de la tienda. |
-| `JWT_SECRET` | valor de desarrollo | Clave para firmar los tokens. **Cámbiala fuera de clase.** |
+| `JWT_SECRET` | *(vacío)* | Clave para firmar los tokens (mínimo 32 caracteres). Si no la defines, la API genera una aleatoria en cada arranque y las sesiones se cierran al reiniciar el backend. |
 | `JWT_MINUTOS` | `480` | Duración de la sesión. |
 | `CORS_ORIGINS` | `http://localhost:4200` | Orígenes permitidos (separados por coma). |
 | `CREDITOS_INICIALES` | `1000` | Saldo de las cuentas nuevas. |
@@ -129,6 +129,7 @@ Todas las rutas empiezan por `/api`. Errores siempre como `{"detail": "mensaje e
 | GET | `/api/pedidos` | Admin | Todos los pedidos (filtro opcional `estado`). | 200, 403 |
 | PATCH | `/api/pedidos/{id}/estado` | Admin | `Confirmado`, `En preparación` o `Entregado`. | 200, 404, 422 |
 | GET | `/api/inventario` | Sesión | Pokémon adquiridos por el usuario. | 200, 401 |
+| PUT | `/api/inventario/{pokemonId}/acompanante` | Sesión | Saca (`{"activo": true}`) o guarda un Pokémon como mascota. Solo los propios, máximo 3. | 200, 401, 404, 409, 422 |
 | GET | `/api/usuarios` | Admin | Lista de usuarios. | 200, 403 |
 | POST | `/api/usuarios/{id}/creditos` | Admin | Abona créditos (`{"cantidad": 500}`). | 200, 404, 422 |
 | GET | `/api/salud` | Público | Comprueba la API y PostgreSQL. | 200 |
@@ -229,6 +230,18 @@ erDiagram
 
 Restricciones e índices: claves primarias y foráneas (`RESTRICT` para no perder historial), `CHECK` en precios, stock, créditos, cantidades, teléfono y estados; índices únicos sin distinguir mayúsculas en usuario, correo y nombre de categoría; índices para catálogo (`active, price`), historial (`user_id, created_at`) y búsquedas por producto. El script completo está en [`Backend/db/01_esquema.sql`](Backend/db/01_esquema.sql).
 
+## Extras: sprites animados y mascotas
+
+- **Detalle animado:** en `/catalogo/:id` el Pokémon aparece con su sprite animado (estilo Pokémon Showdown). Se puede cambiar a **Espalda**, **Shiny** o **Ilustración** oficial, y el botón **Escuchar grito** reproduce su sonido. En el inventario, el sprite se anima al pasar el mouse por la tarjeta.
+- **Mascotas (acompañantes):** en `/inventario`, o en la pantalla de compra confirmada, el botón **Sacar de la Pokébola** hace que el Pokémon salga con un destello y pasee por la parte inferior de la tienda. Camina, se detiene o se duerme al azar. Con un clic (o Enter) salta, dice algo y suena su grito; también se puede arrastrar y soltar, y cae con gravedad. La Pokébola de la esquina inferior izquierda los oculta o los muestra.
+- **Reglas en el servidor:** la elección se guarda en PostgreSQL (`user_pokemon.companion`), así que se conserva al recargar o al cambiar de equipo. Solo se pueden sacar Pokémon comprados (404) y máximo 3 a la vez (409).
+- **Accesibilidad:** las mascotas son botones con nombre accesible y se manejan con teclado. Con *reducir movimiento* activado en el sistema no caminan, y en pantallas pequeñas se dibujan más pequeñas.
+- Los archivos (306 GIF y 102 gritos, unos 17 MB) están en `Frontend/public`, así que funciona sin internet. Para volver a descargarlos: `python Backend/scripts/descargar_multimedia.py`.
+
+> Si tu base de datos se creó antes de agregar las mascotas, aplica la migración sin perder datos:
+> `docker compose exec -T db psql -U poketienda -d poketienda < Backend/db/migraciones/001_mascotas.sql`
+> (o empieza de cero con `docker compose down -v`).
+
 ## 5. Desarrollo sin Docker (opcional)
 
 Útil si quieres recarga automática mientras programas. Puedes dejar solo la base de datos en Docker:
@@ -264,8 +277,8 @@ Pruebas:
 
 | Comando | Qué prueba |
 | --- | --- |
-| `cd Frontend && npm test -- --watch=false` | 100 pruebas unitarias de Angular (usan un backend falso en memoria: `src/testing/servidor-falso.ts`). |
-| `cd Backend && pytest -q` (con la API corriendo) | 12 pruebas de integración: compra completa, idempotencia, stock y saldo insuficientes, permisos, validaciones, compras concurrentes y CRUD de categorías. |
+| `cd Frontend && npm test -- --watch=false` | 113 pruebas unitarias de Angular (usan un backend falso en memoria: `src/testing/servidor-falso.ts`). |
+| `cd Backend && pytest -q` (con la API corriendo) | 115 pruebas de integración en `test_api.py` (flujos completos, compras concurrentes, idempotencia) y `test_seguridad_validaciones.py` (JWT alterado, vencido o firmado con otra clave; 401/403 en cada ruta de admin; validaciones 422 de cada campo; inyección SQL en la búsqueda; compra atómica; CORS; mascotas). |
 
 ## 6. Estructura del proyecto
 
@@ -280,9 +293,11 @@ PokeTienda/
 │   ├── requirements.txt / requirements-dev.txt
 │   ├── db/
 │   │   ├── 01_esquema.sql    # Tablas, restricciones e índices
-│   │   └── 02_semilla.sql    # 102 Pokémon, categorías, cuentas, pedidos
+│   │   ├── 02_semilla.sql    # 102 Pokémon, categorías, cuentas, pedidos
+│   │   └── migraciones/      # Cambios para bases creadas antes (p. ej. 001_mascotas.sql)
 │   ├── scripts/
-│   │   └── generar_semilla.py  # Regenera la semilla desde PokéAPI
+│   │   ├── generar_semilla.py      # Regenera la semilla desde PokéAPI
+│   │   └── descargar_multimedia.py # Sprites animados y gritos
 │   ├── tests/test_api.py     # Pruebas de integración
 │   └── app/
 │       ├── main.py           # FastAPI, CORS, Swagger, routers
@@ -297,7 +312,8 @@ PokeTienda/
 │       └── servicios/        # Lógica de compra transaccional
 └── Frontend/
     ├── Dockerfile · nginx.conf · proxy.conf.json
-    ├── public/images/pokemon # Arte oficial local de los 102 Pokémon
+    ├── public/images/pokemon # Arte oficial + animados/ (frente, espalda, shiny)
+    ├── public/sonidos/gritos # Grito de cada Pokémon (.ogg)
     └── src/
         ├── testing/          # Backend falso para las pruebas unitarias
         └── app/
@@ -305,6 +321,7 @@ PokeTienda/
             ├── servicios/    # Llamadas HTTP a la API
             ├── interceptores/# Token de sesión en cada petición
             ├── guards/       # Protección de rutas
+            ├── mascotas/     # Pokémon acompañantes que pasean por la pantalla
             └── …             # Componentes de cada pantalla
 ```
 
@@ -316,7 +333,7 @@ PokeTienda/
 | `/catalogo/:id` | Detalle de un Pokémon. |
 | `/carrito` | Carrito, datos de entrega y confirmación. |
 | `/iniciar-sesion` · `/registro` | Acceso y registro. |
-| `/inventario` | Inventario personal (requiere sesión). |
+| `/inventario` | Inventario personal y mascotas (requiere sesión). |
 | `/pedidos` | Historial de pedidos (requiere sesión). |
 | `/admin` | Catálogo, categorías, pedidos y usuarios (solo administrador). |
 
@@ -340,6 +357,7 @@ docker compose down -v && docker compose up -d --build
 | `failed to connect to the docker API` / `dockerDesktopLinuxEngine` | Docker Desktop no está abierto. Ábrelo y espera a que diga *Engine running*. En Windows necesita WSL 2 y la virtualización activada. |
 | `port is already allocated` | Otro programa usa 4200, 8000 o 5433. Cambia el puerto en `.env` (por ejemplo `FRONTEND_PUERTO=4300`). |
 | Cambié el SQL y no se aplica | Los scripts de `Backend/db` solo corren con la base vacía: `docker compose down -v` y `docker compose up -d`. |
+| Me cierra la sesión cada vez que reinicio el backend | Es normal si no definiste `JWT_SECRET`: se genera uno nuevo en cada arranque. Crea un `.env` (ver `.env.example`) con un secreto de 32 caracteres o más. |
 | La tienda dice "No se pudo conectar con el servidor" | Revisa `docker compose ps` y `docker compose logs backend`. Sin Docker: comprueba que `uvicorn` esté corriendo en el puerto 8000. |
 | PowerShell bloquea `npm.ps1` | Usa CMD o `npm.cmd ci` / `npm.cmd start`. |
 | Advertencia de presupuesto de CSS al compilar | Es solo una advertencia (límite preventivo de 4 kB por componente). |

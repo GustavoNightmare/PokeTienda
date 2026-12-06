@@ -25,5 +25,7 @@ export interface PokemonAdquirido {
   pokemonId: number;
   cantidad: number;
   ultimaCompra: string;
+  /** Si está fuera de la Pokébola paseando por la tienda (máximo 3). */
+  acompanante: boolean;
   pokemon: Pokemon;
 }

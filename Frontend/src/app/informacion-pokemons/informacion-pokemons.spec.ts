@@ -1,24 +1,66 @@
-import { proveerServidorFalso } from '../../testing/servidor-falso';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { esperarRespuestas, proveerServidorFalso, servidor } from '../../testing/servidor-falso';
 import { InformacionPokemons } from './informacion-pokemons';
 
 describe('InformacionPokemons', () => {
-  let component: InformacionPokemons;
   let fixture: ComponentFixture<InformacionPokemons>;
+  let html: HTMLElement;
 
-  beforeEach(async () => {
+  async function abrir(id: number) {
     await TestBed.configureTestingModule({
       imports: [InformacionPokemons],
-      providers: [provideRouter([]), proveerServidorFalso()],
+      providers: [
+        provideRouter([]), proveerServidorFalso(),
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ id: String(id) }) } } },
+      ],
     }).compileComponents();
-
     fixture = TestBed.createComponent(InformacionPokemons);
-    component = fixture.componentInstance;
+    html = fixture.nativeElement;
+    await esperarRespuestas();
     await fixture.whenStable();
+  }
+
+  const boton = (texto: string) =>
+    [...html.querySelectorAll<HTMLButtonElement>('.view-switch button')].find((b) => b.textContent?.trim() === texto)!;
+
+  it('muestra por defecto el sprite animado del Pokémon', async () => {
+    await abrir(25);
+    const img = html.querySelector<HTMLImageElement>('.sprite-animado')!;
+    expect(img.getAttribute('src')).toBe('/images/pokemon/animados/25.gif');
+    expect(boton('Animado').getAttribute('aria-pressed')).toBe('true');
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('cambia entre espalda, shiny e ilustración oficial', async () => {
+    await abrir(25);
+    boton('Espalda').click();
+    await fixture.whenStable();
+    expect(html.querySelector('.sprite-animado')!.getAttribute('src')).toBe('/images/pokemon/animados/espalda/25.gif');
+    boton('Shiny').click();
+    await fixture.whenStable();
+    expect(html.querySelector('.sprite-animado')!.getAttribute('src')).toBe('/images/pokemon/animados/shiny/25.gif');
+    expect(html.querySelector('.shiny-badge')).not.toBeNull();
+    boton('Ilustración').click();
+    await fixture.whenStable();
+    expect(html.querySelector('.sprite-animado')).toBeNull();
+    expect(html.querySelector('.pokemon-art')!.getAttribute('src')).toBe('/images/pokemon/25.png');
+  });
+
+  it('si el GIF no carga vuelve a la ilustración', async () => {
+    await abrir(25);
+    html.querySelector('.sprite-animado')!.dispatchEvent(new Event('error'));
+    await fixture.whenStable();
+    expect(html.querySelector('.pokemon-art')).not.toBeNull();
+  });
+
+  it('un Pokémon con imagen personalizada usa su imagen y no muestra controles de sprite', async () => {
+    await abrir(4);
+    servidor.pokemons.find((p) => p.id === 4)!.imagen = 'https://ejemplo.com/charmander.png';
+    fixture = TestBed.createComponent(InformacionPokemons);
+    html = fixture.nativeElement;
+    await esperarRespuestas();
+    await fixture.whenStable();
+    expect(html.querySelector('.view-switch')).toBeNull();
+    expect(html.querySelector('.pokemon-art')!.getAttribute('src')).toBe('https://ejemplo.com/charmander.png');
   });
 });

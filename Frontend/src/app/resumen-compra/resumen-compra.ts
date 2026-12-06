@@ -4,6 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Compras } from '../interfaces/compras';
 import { ListaCarrito } from '../lista-carrito/lista-carrito';
+import { spriteOImagen, tieneMultimedia } from '../servicios/multimedia';
 import { TraerCarrito } from '../servicios/traer-carrito';
 import { TraerCompras } from '../servicios/traer-compras';
 import { ValidarUsuario } from '../servicios/validar-usuario';
@@ -25,6 +26,22 @@ export class ResumenCompra {
   protected readonly pedidoConfirmado = signal<Compras | null>(null);
   protected readonly errorCompra = signal('');
   protected readonly enviando = signal(false);
+  protected readonly mensajePaseo = signal('');
+  protected readonly spriteDe = spriteOImagen;
+  protected readonly esSprite = tieneMultimedia;
+  protected readonly paseandoLleno = computed(
+    () => this.usuarioService.acompanantes().length >= this.usuarioService.maxAcompanantes
+  );
+
+  protected estaPaseando(pokemonId: number): boolean {
+    return this.usuarioService.acompanantes().some((i) => i.pokemonId === pokemonId);
+  }
+
+  /** Recién comprado: lo saca de la Pokébola para que pasee por la tienda. */
+  protected async sacarAPasear(pokemonId: number): Promise<void> {
+    const res = await this.usuarioService.cambiarAcompanante(pokemonId, true);
+    this.mensajePaseo.set(res.ok ? '¡Yo te elijo! Tu nuevo Pokémon ya está paseando por la tienda.' : (res.error ?? ''));
+  }
 
   protected readonly formularioEntrega = this.fb.nonNullable.group({
     nombreDestinatario: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100), Validators.pattern(NOMBRE_PERSONA)]],

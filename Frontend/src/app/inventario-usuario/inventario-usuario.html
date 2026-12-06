@@ -13,6 +13,19 @@
       </div>
     </div>
 
+    @if (coleccion().length > 0) {
+      <div class="pets-bar" role="status">
+        <span class="pets-ball" aria-hidden="true"></span>
+        <p>
+          <strong>Acompañantes: {{ usuarioService.acompanantes().length }}/{{ usuarioService.maxAcompanantes }}</strong>
+          Saca hasta {{ usuarioService.maxAcompanantes }} Pokémon de la Pokébola y pasearán por la tienda. Haz clic en ellos o arrástralos.
+        </p>
+      </div>
+    }
+    @if (mensajeMascota(); as msg) {
+      <p class="pets-msg" [class.error]="msg.error" role="alert">{{ msg.texto }}</p>
+    }
+
     @if (estado() === 'cargando' && coleccion().length === 0) {
       <div class="state-panel" role="status"><h2>Cargando tu colección…</h2></div>
     } @else if (estado() === 'error') {
@@ -31,10 +44,16 @@
       <div class="inventory-grid">
         @for (item of coleccion(); track item.pokemonId) {
           <article class="inv-card">
-            <div class="inv-art">
+            <div class="inv-art" [class.con-sprite]="item.pokemon && conSprite(item.pokemonId, item.pokemon.imagen)">
               <span class="number">#{{ item.pokemonId.toString().padStart(4, '0') }}</span>
+              @if (item.acompanante) {
+                <span class="out-badge">Paseando</span>
+              }
               @if (item.pokemon) {
-                <img [src]="item.pokemon.imagen" [alt]="item.pokemon.nombre" width="132" height="120">
+                <img class="art-static" [src]="item.pokemon.imagen" [alt]="item.pokemon.nombre" width="132" height="120">
+                @if (conSprite(item.pokemonId, item.pokemon.imagen)) {
+                  <img class="art-sprite" [src]="sprite(item.pokemonId)" alt="" loading="lazy">
+                }
               }
             </div>
             <div class="inv-body">
@@ -52,6 +71,19 @@
                   </li>
                 }
               </ul>
+              @if (item.pokemon) {
+                <button
+                  type="button"
+                  class="button pet-btn"
+                  [class.secondary]="item.acompanante"
+                  [disabled]="cambiando() === item.pokemonId || (!item.acompanante && lleno())"
+                  [attr.aria-pressed]="item.acompanante"
+                  (click)="alternarMascota(item.pokemonId, !item.acompanante)"
+                >
+                  <span class="mini-ball" aria-hidden="true"></span>
+                  {{ item.acompanante ? 'Guardar en la Pokébola' : (lleno() ? 'Pokébolas llenas (3/3)' : 'Sacar de la Pokébola') }}
+                </button>
+              }
             </div>
           </article>
         }

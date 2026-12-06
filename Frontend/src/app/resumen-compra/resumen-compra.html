@@ -16,6 +16,21 @@
         <span><strong>Destinatario:</strong> {{ pedido.datosEntrega.nombreDestinatario }}</span>
         <span><strong>Entrega en:</strong> {{ pedido.datosEntrega.direccion }}, {{ pedido.datosEntrega.ciudad }}</span>
       </div>
+      <div class="new-pokemon" aria-label="Tus nuevos Pokémon">
+        @for (d of pedido.detalles; track d.pokemonId) {
+          <div class="new-card">
+            <img [src]="spriteDe(d.pokemonId, d.imagen)" [alt]="d.nombre" [class.pixel]="esSprite(d.pokemonId, d.imagen)">
+            <strong>{{ d.nombre }} <small>×{{ d.cantidad }}</small></strong>
+            <button type="button" class="button secondary mini-pet" (click)="sacarAPasear(d.pokemonId)"
+              [disabled]="estaPaseando(d.pokemonId) || paseandoLleno()">
+              {{ estaPaseando(d.pokemonId) ? '¡Está paseando!' : (paseandoLleno() ? 'Pokébolas llenas' : 'Sacar de la Pokébola') }}
+            </button>
+          </div>
+        }
+      </div>
+      @if (mensajePaseo(); as msg) {
+        <p class="pet-msg" role="status">{{ msg }}</p>
+      }
       <div class="success-actions">
         <a class="button" routerLink="/inventario">Ver mi inventario</a>
         <a class="button secondary" routerLink="/pedidos">Ver historial de pedidos</a>

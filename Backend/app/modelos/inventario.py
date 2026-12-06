@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, Integer, func
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, false, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.base_datos import Base
@@ -16,5 +16,6 @@ class PokemonAdquirido(Base):
     pokemon_id: Mapped[int] = mapped_column("product_id", ForeignKey("products.id"), primary_key=True)
     cantidad: Mapped[int] = mapped_column("quantity", Integer)
     ultima_compra: Mapped[datetime] = mapped_column("last_purchase_at", DateTime(timezone=True), server_default=func.now())
+    acompanante: Mapped[bool] = mapped_column("companion", Boolean, server_default=false(), default=False)
 
     pokemon: Mapped[Pokemon] = relationship(lazy="joined")

@@ -110,6 +110,8 @@ CREATE TABLE user_pokemon (
     product_id       INTEGER     NOT NULL REFERENCES products (id) ON DELETE RESTRICT,
     quantity         INTEGER     NOT NULL CHECK (quantity > 0),
     last_purchase_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    -- Mascota: el Pokémon sale de la Pokébola y pasea por la tienda (máx. 3 por usuario, lo valida la API).
+    companion        BOOLEAN     NOT NULL DEFAULT false,
     PRIMARY KEY (user_id, product_id)
 );
 CREATE INDEX ix_user_pokemon_product ON user_pokemon (product_id);

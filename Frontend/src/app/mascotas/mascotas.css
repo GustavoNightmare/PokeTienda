@@ -1,0 +1,63 @@
+.corral { position: fixed; inset: 0; z-index: 40; pointer-events: none; overflow: hidden; }
+
+.mascota {
+  position: absolute; left: 0; bottom: 4px; padding: 0; border: 0; background: none;
+  pointer-events: auto; cursor: grab; touch-action: none; user-select: none;
+  display: flex; flex-direction: column; align-items: center; will-change: transform;
+}
+.mascota:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: 8px; }
+.mascota.arrastrando { cursor: grabbing; }
+.mascota img { image-rendering: pixelated; filter: drop-shadow(0 2px 2px rgb(0 0 0 / .18)); transition: transform .15s; }
+.mascota img.derecha { transform: scaleX(-1); }
+.mascota.caminando img { animation: paso .45s ease-in-out infinite; }
+.mascota.caminando img.derecha { animation-name: paso-derecha; }
+.mascota.arrastrando img { transform: rotate(-8deg) scale(1.05); }
+.mascota.arrastrando img.derecha { transform: scaleX(-1) rotate(-8deg) scale(1.05); }
+
+.sombra { height: 7px; margin-top: -4px; border-radius: 50%; background: #000; filter: blur(2px); }
+
+/* Sale de la Pokébola: destello y crece desde cero */
+.mascota.apareciendo img { animation: aparecer .6s cubic-bezier(.3, 1.6, .5, 1) both; }
+.mascota.apareciendo::before {
+  content: ""; position: absolute; left: 50%; bottom: 10px; width: 90px; height: 90px; margin-left: -45px;
+  border-radius: 50%; background: radial-gradient(circle, #fff 0 30%, rgb(255 255 255 / 0) 70%);
+  animation: destello .6s ease-out both; pointer-events: none;
+}
+
+.burbuja {
+  position: absolute; bottom: calc(100% + 6px); white-space: nowrap; padding: 5px 10px; border-radius: 12px;
+  background: var(--surface); color: var(--text); border: 2px solid var(--text); font-size: .8125rem; font-weight: 900;
+  box-shadow: 0 2px 0 rgb(0 0 0 / .15); animation: burbuja .2s ease-out;
+}
+.burbuja::after {
+  content: ""; position: absolute; left: 50%; top: 100%; margin-left: -6px; border: 6px solid transparent;
+  border-top-color: var(--text);
+}
+.zzz { position: absolute; bottom: calc(100% - 4px); right: 4px; font-weight: 900; color: var(--muted); font-size: 1rem; animation: flotar 2s ease-in-out infinite; }
+.zzz small { font-size: .7em; margin-left: 1px; }
+
+.pokebola-toggle {
+  position: fixed; left: 14px; bottom: 14px; z-index: 41; width: 40px; height: 40px; padding: 0;
+  border-radius: 50%; border: 2px solid var(--text); background: var(--surface); cursor: pointer;
+  display: grid; place-items: center; box-shadow: 0 2px 6px rgb(0 0 0 / .2);
+}
+.pokebola-toggle:hover { transform: rotate(-15deg); }
+.pokebola-toggle[aria-pressed="false"] { opacity: .7; }
+.pokebola {
+  width: 26px; height: 26px; border-radius: 50%; border: 2px solid #222; position: relative;
+  background: linear-gradient(#e3350d 0 46%, #222 46% 54%, #fff 54%);
+}
+.pokebola::after {
+  content: ""; position: absolute; inset: 50% auto auto 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px;
+  border-radius: 50%; background: #fff; border: 2px solid #222;
+}
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@keyframes paso { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes paso-derecha { 0%, 100% { transform: scaleX(-1) translateY(0); } 50% { transform: scaleX(-1) translateY(-3px); } }
+@keyframes aparecer { from { transform: scale(0); filter: brightness(4); } to { transform: scale(1); filter: none; } }
+@keyframes destello { from { transform: scale(.2); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+@keyframes burbuja { from { transform: translateY(4px) scale(.8); opacity: 0; } }
+@keyframes flotar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+@media (max-width: 560px) { .pokebola-toggle { width: 34px; height: 34px; } }

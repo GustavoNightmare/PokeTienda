@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { mensajeDeError } from '../servicios/api';
+import { reproducirGrito, spriteAnimado, tieneMultimedia, VarianteSprite } from '../servicios/multimedia';
 import { TraerCarrito } from '../servicios/traer-carrito';
 import { TraerPokemons } from '../servicios/traer-pokemons';
 
@@ -25,6 +26,27 @@ export class InformacionPokemons {
   readonly cantidad = signal(1);
   readonly mensaje = signal<{ texto: string; error: boolean } | null>(null);
 
+  // Vista del arte: sprite animado (frente, espalda, shiny) o la ilustración oficial.
+  readonly vistas: { valor: VarianteSprite | 'arte'; texto: string }[] = [
+    { valor: 'frente', texto: 'Animado' },
+    { valor: 'espalda', texto: 'Espalda' },
+    { valor: 'shiny', texto: 'Shiny' },
+    { valor: 'arte', texto: 'Ilustración' },
+  ];
+  readonly vista = signal<VarianteSprite | 'arte'>('frente');
+  readonly anchoSprite = signal(0);
+  readonly saltando = signal(false);
+  readonly multimedia = computed(() => {
+    const p = this.pokemon();
+    return !!p && tieneMultimedia(p.id, p.imagen);
+  });
+  readonly mostrarSprite = computed(() => this.multimedia() && this.vista() !== 'arte');
+  readonly spriteActual = computed(() => {
+    const p = this.pokemon();
+    const v = this.vista();
+    return p && v !== 'arte' ? spriteAnimado(p.id, v) : '';
+  });
+
   constructor() {
     // Siempre se consulta el servidor para mostrar el stock y precio vigentes.
     this.catalogo.cargarPorId(this.pokemonId()).pipe(takeUntilDestroyed(inject(DestroyRef))).subscribe({
@@ -35,6 +57,26 @@ export class InformacionPokemons {
         this.estado.set(noExiste ? 'no-encontrado' : 'error');
       },
     });
+  }
+
+  cambiarVista(vista: VarianteSprite | 'arte'): void {
+    if (vista === this.vista()) return;
+    this.anchoSprite.set(0);
+    this.vista.set(vista);
+  }
+
+  /** Los sprites son pixel art pequeño (40–100 px): se amplían manteniendo el tamaño relativo entre Pokémon. */
+  ajustarSprite(img: HTMLImageElement): void {
+    this.anchoSprite.set(Math.min(Math.round(img.naturalWidth * 2.6), 300));
+  }
+
+  escucharGrito(): void {
+    const p = this.pokemon();
+    if (!p) return;
+    reproducirGrito(p.id, 0.5);
+    this.saltando.set(false);
+    requestAnimationFrame(() => this.saltando.set(true));
+    setTimeout(() => this.saltando.set(false), 500);
   }
 
   cambiarCantidad(delta: number): void {

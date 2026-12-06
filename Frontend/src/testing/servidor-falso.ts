@@ -56,7 +56,7 @@ function datosIniciales() {
       pedidoInicial(1002, usuarios[2], '2026-11-24', 'En preparación', 7, 2),
     ],
     claves: new Map<string, number>(),
-    inventario: [{ usuarioId: 1, pokemonId: 25, cantidad: 1, ultimaCompra: '2026-11-20' }],
+    inventario: [{ usuarioId: 1, pokemonId: 25, cantidad: 1, ultimaCompra: '2026-11-20', acompanante: false }],
     /** Si es true, la próxima compra se registra pero la respuesta "se pierde" (error de red). */
     perderSiguienteRespuesta: false,
   };
@@ -180,7 +180,7 @@ function manejar(req: HttpRequest<unknown>): { status: number; body: unknown } {
         p.stock -= cantidad;
         const item = s.inventario.find((i) => i.usuarioId === u.id && i.pokemonId === p.id);
         if (item) item.cantidad += cantidad;
-        else s.inventario.push({ usuarioId: u.id, pokemonId: p.id, cantidad, ultimaCompra: pedido.fecha });
+        else s.inventario.push({ usuarioId: u.id, pokemonId: p.id, cantidad, ultimaCompra: pedido.fecha, acompanante: false });
       }
       s.pedidos.unshift(pedido);
       s.claves.set(clave, pedido.id);
@@ -208,6 +208,15 @@ function manejar(req: HttpRequest<unknown>): { status: number; body: unknown } {
     case 'GET inventario': {
       const u = requiereSesion();
       return { status: 200, body: s.inventario.filter((i) => i.usuarioId === u.id).map((i) => ({ ...i, pokemon: buscarPokemon(i.pokemonId) })) };
+    }
+    case 'PUT inventario/:/acompanante': {
+      const u = requiereSesion();
+      const item = s.inventario.find((i) => i.usuarioId === u.id && i.pokemonId === Number(id));
+      if (!item) throw new ErrorApi(404, 'Ese Pokémon no está en tu inventario.');
+      const fuera = s.inventario.filter((i) => i.usuarioId === u.id && i.acompanante).length;
+      if (cuerpo['activo'] && !item.acompanante && fuera >= 3) throw new ErrorApi(409, 'Ya tienes 3 Pokémon fuera de la Pokébola.');
+      item.acompanante = cuerpo['activo'];
+      return { status: 200, body: { ...item, pokemon: buscarPokemon(item.pokemonId) } };
     }
     case 'GET usuarios':
       requiereAdmin();

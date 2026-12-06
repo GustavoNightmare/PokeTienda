@@ -29,3 +29,12 @@ input[aria-invalid='true'] { border-color: var(--error); }
 .success-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 24px; margin-bottom: 24px; font-size: .875rem; }
 .success-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 @media (max-width: 900px) { .checkout-layout { grid-template-columns: 1fr; } }
+
+.new-pokemon { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin: 18px 0 6px; }
+.new-card { display: grid; justify-items: center; gap: 6px; width: 170px; padding: 12px; background: var(--canvas); border: 1px solid var(--divider); border-radius: 9px; }
+.new-card img { width: 96px; height: 96px; object-fit: contain; }
+.new-card img.pixel { image-rendering: pixelated; object-fit: scale-down; transform: scale(1.4); }
+.new-card strong { font-size: .9375rem; }
+.new-card small { color: var(--muted); }
+.mini-pet { min-height: 34px; padding: 5px 10px; font-size: .75rem; width: 100%; }
+.pet-msg { margin: 6px 0 0; font-weight: 800; font-size: .875rem; color: var(--focus); }

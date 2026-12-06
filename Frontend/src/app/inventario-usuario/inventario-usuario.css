@@ -10,6 +10,18 @@ h1 { margin: 0 0 6px; font-size: clamp(1.5rem, 2.5vw, 2rem); font-weight: 900; }
 .inv-art { position: relative; height: 140px; display: flex; align-items: center; justify-content: center; background: var(--canvas); border-radius: 5px; margin-bottom: 12px; }
 .number { position: absolute; left: 10px; top: 8px; font-size: .75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .inv-art img { width: 120px; height: 110px; object-fit: contain; }
+.inv-art .art-sprite { position: absolute; inset: 0; margin: auto; width: auto; height: auto; max-width: 120px; max-height: 110px; transform: scale(1.6); image-rendering: pixelated; opacity: 0; transition: opacity .15s; }
+.inv-card:hover .con-sprite .art-sprite, .inv-card:focus-within .con-sprite .art-sprite { opacity: 1; }
+.inv-card:hover .con-sprite .art-static, .inv-card:focus-within .con-sprite .art-static { opacity: 0; }
+.out-badge { position: absolute; right: 10px; top: 8px; padding: 2px 7px; border-radius: 3px; background: var(--header); color: var(--on-header); font-size: .6875rem; font-weight: 900; }
+.pet-btn { width: 100%; margin-top: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.mini-ball, .pets-ball { flex-shrink: 0; width: 16px; height: 16px; border-radius: 50%; border: 2px solid #222; background: linear-gradient(#e3350d 0 44%, #222 44% 56%, #fff 56%); }
+.pets-ball { width: 28px; height: 28px; }
+.pets-bar { display: flex; align-items: center; gap: 12px; margin: -12px 0 18px; padding: 12px 16px; background: var(--surface); border: 1px dashed var(--control-border); border-radius: 9px; }
+.pets-bar p { margin: 0; color: var(--muted); font-size: .875rem; }
+.pets-bar strong { color: var(--text); margin-right: 6px; }
+.pets-msg { margin: -6px 0 16px; padding: 10px 14px; border-radius: 5px; background: var(--canvas); border: 1px solid var(--divider); font-weight: 800; font-size: .875rem; }
+.pets-msg.error { color: var(--error); border-color: var(--error); }
 .inv-title { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .inv-title h2 { margin: 0; font-size: 1.1875rem; font-weight: 900; }
 .qty-badge { padding: 3px 8px; border-radius: 3px; background: var(--action); color: var(--on-action); font-size: .8125rem; font-weight: 900; font-variant-numeric: tabular-nums; }

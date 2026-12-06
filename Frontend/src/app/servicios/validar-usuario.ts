@@ -23,12 +23,16 @@ export class ValidarUsuario {
   readonly estaAutenticado = computed(() => this.usuarioActualSignal() !== null);
   readonly esAdmin = computed(() => this.usuarioActualSignal()?.rol === 'admin');
   readonly inventarioActual = this.inventarioSignal.asReadonly();
+  /** Pokémon que el usuario sacó de la Pokébola: los dibuja el componente Mascotas. */
+  readonly acompanantes = computed(() => this.inventarioSignal().filter((item) => item.acompanante));
+  readonly maxAcompanantes = 3;
 
   /** Se ejecuta al arrancar la app: si hay un token guardado, recupera el perfil. */
   async restaurarSesion(): Promise<void> {
     if (!localStorage.getItem(CLAVE_TOKEN)) return;
     try {
       await this.refrescarPerfil();
+      void this.cargarInventario();
     } catch (error) {
       if (error instanceof HttpErrorResponse && error.status === 401) this.cerrarSesion();
     }
@@ -76,16 +80,33 @@ export class ValidarUsuario {
   }
 
   async cargarInventario(): Promise<Resultado> {
+    const token = localStorage.getItem(CLAVE_TOKEN);
     try {
-      this.inventarioSignal.set(await firstValueFrom(this.http.get<PokemonAdquirido[]>(`${API_URL}/inventario`)));
+      const inventario = await firstValueFrom(this.http.get<PokemonAdquirido[]>(`${API_URL}/inventario`));
+      // Si la sesión cambió mientras llegaba la respuesta, no se mezcla el inventario de otra cuenta.
+      if (localStorage.getItem(CLAVE_TOKEN) === token) this.inventarioSignal.set(inventario);
       return { ok: true };
     } catch (error) {
       return { ok: false, error: mensajeDeError(error, 'No se pudo cargar tu inventario.') };
     }
   }
 
+  /** Saca un Pokémon de la Pokébola (mascota) o lo guarda. El servidor valida propiedad y máximo. */
+  async cambiarAcompanante(pokemonId: number, activo: boolean): Promise<Resultado> {
+    try {
+      const item = await firstValueFrom(
+        this.http.put<PokemonAdquirido>(`${API_URL}/inventario/${pokemonId}/acompanante`, { activo })
+      );
+      this.inventarioSignal.update((lista) => lista.map((i) => (i.pokemonId === pokemonId ? item : i)));
+      return { ok: true };
+    } catch (error) {
+      return { ok: false, error: mensajeDeError(error, 'No se pudo cambiar tu acompañante.') };
+    }
+  }
+
   private guardarSesion(respuesta: RespuestaSesion): void {
     localStorage.setItem(CLAVE_TOKEN, respuesta.token);
     this.usuarioActualSignal.set(respuesta.usuario);
+    void this.cargarInventario();
   }
 }
