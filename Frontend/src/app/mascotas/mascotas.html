@@ -1,6 +1,11 @@
 @if (hayMascotas()) {
   @if (visibles()) {
-    <div class="corral" aria-label="Tus Pokémon acompañantes">
+    <div class="corral" aria-label="Tus Pokémon acompañantes" [attr.data-animo]="animo()">
+      @if (marca(); as mk) {
+        @for (n of [mk.n]; track n) {
+          <span class="marca" aria-hidden="true" [style.left.px]="mk.x" [style.top.px]="mk.y"></span>
+        }
+      }
       @for (m of mascotas(); track m.id) {
         <button
           type="button"
@@ -8,8 +13,9 @@
           [class.apareciendo]="m.apareciendo"
           [class.caminando]="m.estado === 'caminando'"
           [class.arrastrando]="m.estado === 'arrastrando'"
+          [class.siguiendo]="m.estado === 'siguiendo'"
           [style.transform]="'translate(' + m.x + 'px, ' + (-m.y) + 'px)'"
-          [attr.aria-label]="m.nombre + ': haz clic para escuchar su grito o arrástralo'"
+          [attr.aria-label]="m.nombre + descripcionAnimo() + ': haz clic para escuchar su grito o arrástralo'"
           [title]="m.nombre"
           (pointerdown)="presionar($event, m)"
           (pointermove)="mover($event)"
@@ -22,6 +28,17 @@
             <span class="burbuja" aria-live="polite">{{ m.burbuja }}</span>
           } @else if (m.estado === 'durmiendo') {
             <span class="zzz" aria-hidden="true">z<small>z</small><small>z</small></span>
+          }
+          @switch (animo()) {
+            @case ('triste') {
+              <span class="nube" aria-hidden="true">☁<i></i><i></i><i></i></span>
+            }
+            @case ('feliz') {
+              <span class="corazones" aria-hidden="true"><i>♥</i><i>♥</i><i>♥</i></span>
+            }
+            @case ('preocupado') {
+              <span class="gota" aria-hidden="true"></span>
+            }
           }
           <img
             [src]="m.sprite"

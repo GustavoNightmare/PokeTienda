@@ -60,4 +60,30 @@
 @keyframes burbuja { from { transform: translateY(4px) scale(.8); opacity: 0; } }
 @keyframes flotar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
 
+/* ---------- Seguir el clic ---------- */
+.marca {
+  position: fixed; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%;
+  border: 3px solid #e3350d; animation: marca .7s ease-out forwards; pointer-events: none;
+}
+.mascota.siguiendo img { animation: paso .28s ease-in-out infinite; }
+.mascota.siguiendo img.derecha { animation-name: paso-derecha; }
+
+/* ---------- Ánimo según el saldo ---------- */
+[data-animo="triste"] .mascota img { filter: saturate(.35) brightness(.92) drop-shadow(0 2px 2px rgb(0 0 0 / .18)); }
+[data-animo="triste"] .mascota:not(.arrastrando) img:not(.derecha) { transform: translateY(3px) scaleY(.93); }
+[data-animo="triste"] .mascota:not(.arrastrando) img.derecha { transform: scaleX(-1) translateY(3px) scaleY(.93); }
+[data-animo="feliz"] .mascota.caminando img { animation-duration: .3s; }
+.nube { position: absolute; bottom: calc(100% + 2px); font-size: 1.5rem; line-height: 1; color: #8a96a3; animation: flotar 3s ease-in-out infinite; }
+.nube i { position: absolute; top: 80%; width: 2px; height: 7px; border-radius: 2px; background: #6390F0; animation: lluvia .8s linear infinite; }
+.nube i:nth-child(1) { left: 6px; } .nube i:nth-child(2) { left: 12px; animation-delay: .3s; } .nube i:nth-child(3) { left: 18px; animation-delay: .55s; }
+.corazones { position: absolute; bottom: 70%; left: 50%; width: 0; }
+.corazones i { position: absolute; font-style: normal; color: #e0414b; font-size: .9rem; animation: corazon 1.6s ease-out infinite; }
+.corazones i:nth-child(2) { animation-delay: .5s; left: -14px; } .corazones i:nth-child(3) { animation-delay: 1s; left: 10px; }
+.gota { position: absolute; top: 10%; right: 8%; width: 8px; height: 11px; background: #6390F0; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; opacity: .85; animation: gota 2.4s ease-in infinite; }
+
+@keyframes marca { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+@keyframes lluvia { from { transform: translateY(0); opacity: 1; } to { transform: translateY(16px); opacity: 0; } }
+@keyframes corazon { from { transform: translateY(0) scale(.6); opacity: 1; } to { transform: translateY(-34px) scale(1.1); opacity: 0; } }
+@keyframes gota { 0%, 60% { transform: translateY(0); opacity: 0; } 70% { opacity: .9; } 100% { transform: translateY(10px); opacity: 0; } }
+
 @media (max-width: 560px) { .pokebola-toggle { width: 34px; height: 34px; } }
