@@ -47,7 +47,7 @@ La primera vez tarda unos minutos (descarga imágenes y compila Angular). Cuando
 | ReDoc | <http://localhost:8000/api/redoc> |
 | Estado de la API y la BD | <http://localhost:8000/api/salud> |
 
-Al arrancar por primera vez, PostgreSQL ejecuta automáticamente `Backend/db/01_esquema.sql` (tablas) y `Backend/db/02_semilla.sql` (102 Pokémon, 16 categorías, cuentas y pedidos de ejemplo).
+Al arrancar por primera vez, PostgreSQL ejecuta automáticamente `Backend/db/01_esquema.sql` (tablas), `Backend/db/02_semilla.sql` (102 Pokémon con sprites y gritos, 16 tipos con color, cuentas y pedidos de ejemplo) y `Backend/db/03_ventas_demo.sql` (ventas de los últimos 30 días para el reporte).
 
 ### Comandos útiles
 
@@ -58,8 +58,8 @@ Al arrancar por primera vez, PostgreSQL ejecuta automáticamente `Backend/db/01_
 | `docker compose logs -f backend` | Ver los logs de la API. |
 | `docker compose stop` | Detener sin borrar datos. |
 | `docker compose down` | Detener y quitar contenedores (los datos se conservan en el volumen). |
-| `docker compose down -v` | **Borra la base de datos.** El siguiente `up` vuelve a crear el esquema y la semilla desde cero. |
-| `docker compose exec backend pytest -q` | Ejecuta las 115 pruebas de integración de la API contra la BD. |
+| `docker compose down -v` | **Borra la base de datos y los archivos subidos.** El siguiente `up` vuelve a crear el esquema, la semilla y las ventas de demo desde cero. |
+| `docker compose exec backend pytest -q` | Ejecuta las 140 pruebas de integración de la API contra la BD. |
 | `docker compose exec db psql -U poketienda` | Abre una consola SQL. |
 
 > Las pruebas de integración crean usuarios y Pokémon de prueba (`Pruebamon …`). Si quieres dejar la base limpia para la demostración, ejecuta `docker compose down -v` y luego `docker compose up -d`.
@@ -90,6 +90,7 @@ Contraseñas ficticias, solo para la demostración (se guardan con hash bcrypt e
 | Administrador | `admin` | `admin123` | 5000 | Acceso a `/admin`. |
 | Cliente | `ash` | `pikachu123` | 1500 | Tiene el pedido PED-1001 y un Pikachu en su inventario. |
 | Cliente | `misty` | `misty1234` | 900 | Tiene el pedido PED-1002 (útil para probar que Ash no puede verlo). |
+| Cliente | `brock` / `may` | `brock1234` / `may12345` | ~65 000 | Hicieron las ventas de demostración de los últimos 30 días (para el reporte). |
 
 Las cuentas registradas desde la tienda son siempre de **cliente** y empiezan con 1000 créditos.
 
@@ -101,6 +102,7 @@ Las cuentas registradas desde la tienda son siempre de **cliente** y empiezan co
 4. Caso límite de **saldo insuficiente**: agrega dos Venusaur (800 c/u) con Ash.
 5. Inicia sesión como `admin`: crea/edita Pokémon, ajusta stock, deshabilita uno, intenta eliminar uno ya vendido (409), intenta eliminar la categoría *Normal* (409), cambia el estado de un pedido y abona créditos a un usuario.
 6. En Swagger prueba sin token (401), con token de cliente en rutas de admin (403), datos inválidos (422) y recursos inexistentes (404).
+7. Extras: marca favoritos, compra para ver la Pokébola, saca mascotas y haz clic en la página para que te sigan; como admin crea un Pokémon subiendo un GIF y un grito, cambia el color de un tipo y revisa **📊 Reportes**.
 
 ## 3. API REST
 
@@ -113,15 +115,15 @@ Todas las rutas empiezan por `/api`. Errores siempre como `{"detail": "mensaje e
 | GET | `/api/auth/perfil` | Sesión | Perfil y saldo actual. | 200, 401 |
 | GET | `/api/pokemons` | Público | Catálogo. Filtros: `busqueda`, `tipo` (repetible), `precioMin`, `precioMax`, `soloDisponibles`, `orden` (`numero`, `nombre`, `precio-asc`, `precio-desc`), `incluirInactivos` (solo admin). | 200, 403, 422 |
 | GET | `/api/pokemons/{id}` | Público | Detalle de un Pokémon. | 200, 404 |
-| POST | `/api/pokemons` | Admin | Crea un Pokémon. | 201, 409, 422 |
+| POST | `/api/pokemons` | Admin | Crea un Pokémon (opcional: `spriteFrente`, `spriteEspalda`, `spriteShiny`, `grito`). | 201, 409, 422 |
 | PUT | `/api/pokemons/{id}` | Admin | Edita un Pokémon. | 200, 404, 422 |
 | PATCH | `/api/pokemons/{id}/stock` | Admin | Suma o resta existencias (`{"delta": 5}`). | 200, 404, 409 |
 | PATCH | `/api/pokemons/{id}/estado` | Admin | Habilita o deshabilita (`{"activo": false}`). | 200, 404 |
 | DELETE | `/api/pokemons/{id}` | Admin | Elimina si nunca se vendió; si no, 409 (se debe deshabilitar). | 204, 404, 409 |
-| GET | `/api/categorias` | Público | Categorías (tipos) con cantidad de Pokémon activos. | 200 |
+| GET | `/api/categorias` | Público | Categorías (tipos) con su color y cantidad de Pokémon activos. | 200 |
 | GET | `/api/categorias/{id}` | Público | Detalle de una categoría. | 200, 404 |
-| POST | `/api/categorias` | Admin | Crea una categoría. | 201, 409, 422 |
-| PUT | `/api/categorias/{id}` | Admin | Renombra una categoría. | 200, 404, 409 |
+| POST | `/api/categorias` | Admin | Crea una categoría (`{"nombre": "Siniestro", "color": "#705746"}`). | 201, 409, 422 |
+| PUT | `/api/categorias/{id}` | Admin | Renombra o cambia el color de una categoría. | 200, 404, 409, 422 |
 | DELETE | `/api/categorias/{id}` | Admin | Elimina si ningún Pokémon la usa. | 204, 404, 409 |
 | POST | `/api/pedidos` | Sesión | Confirma una compra. | 201, 200 (reintento), 404, 409, 422 |
 | GET | `/api/pedidos/mios` | Sesión | Historial del usuario. | 200, 401 |
@@ -130,6 +132,12 @@ Todas las rutas empiezan por `/api`. Errores siempre como `{"detail": "mensaje e
 | PATCH | `/api/pedidos/{id}/estado` | Admin | `Confirmado`, `En preparación` o `Entregado`. | 200, 404, 422 |
 | GET | `/api/inventario` | Sesión | Pokémon adquiridos por el usuario. | 200, 401 |
 | PUT | `/api/inventario/{pokemonId}/acompanante` | Sesión | Saca (`{"activo": true}`) o guarda un Pokémon como mascota. Solo los propios, máximo 3. | 200, 401, 404, 409, 422 |
+| GET | `/api/favoritos` | Sesión | Mis Pokémon favoritos. | 200, 401 |
+| PUT | `/api/favoritos/{id}` | Sesión | Marca un favorito (repetirlo no duplica). | 204, 401, 404 |
+| DELETE | `/api/favoritos/{id}` | Sesión | Quita un favorito. | 204, 401 |
+| POST | `/api/multimedia` | Admin | Sube una imagen o sprite (PNG, GIF, JPG, WEBP ≤ 3 MB) o un grito (OGG, MP3, WAV ≤ 1 MB). El tipo se detecta por el contenido del archivo. Devuelve la URL `/api/media/...`. | 201, 401, 403, 413, 415, 422 |
+| GET | `/api/media/{archivo}` | Público | Sirve los archivos subidos (volumen `multimedia`). | 200, 404 |
+| GET | `/api/reportes/ventas?dias=30` | Admin | Reporte de ventas (1–365 días): ingresos, pedidos, unidades, clientes, ticket promedio, variación frente al periodo anterior, ventas por día, top 5, por tipo, por estado y stock crítico. | 200, 401, 403, 422 |
 | GET | `/api/usuarios` | Admin | Lista de usuarios. | 200, 403 |
 | POST | `/api/usuarios/{id}/creditos` | Admin | Abona créditos (`{"cantidad": 500}`). | 200, 404, 422 |
 | GET | `/api/salud` | Público | Comprueba la API y PostgreSQL. | 200 |
@@ -170,6 +178,8 @@ erDiagram
     products ||--o{ user_pokemon : "en inventario"
     products ||--|{ product_categories : "tiene"
     categories ||--o{ product_categories : "clasifica"
+    users ||--o{ favorites : "marca"
+    products ||--o{ favorites : "favorito de"
 
     users {
         int id PK
@@ -184,6 +194,7 @@ erDiagram
     categories {
         int id PK
         varchar name UK
+        varchar color "#RRGGBB"
     }
     products {
         int id PK "N.º Pokédex"
@@ -192,6 +203,10 @@ erDiagram
         int stock
         varchar image
         varchar description
+        varchar sprite_front
+        varchar sprite_back
+        varchar sprite_shiny
+        varchar cry
         bool active
     }
     product_categories {
@@ -225,22 +240,59 @@ erDiagram
         int product_id PK,FK
         int quantity
         timestamptz last_purchase_at
+        bool companion
+    }
+    favorites {
+        int user_id PK,FK
+        int product_id PK,FK
+        timestamptz created_at
     }
 ```
 
 Restricciones e índices: claves primarias y foráneas (`RESTRICT` para no perder historial), `CHECK` en precios, stock, créditos, cantidades, teléfono y estados; índices únicos sin distinguir mayúsculas en usuario, correo y nombre de categoría; índices para catálogo (`active, price`), historial (`user_id, created_at`) y búsquedas por producto. El script completo está en [`Backend/db/01_esquema.sql`](Backend/db/01_esquema.sql).
 
-## Extras: sprites animados y mascotas
+## Extras
 
-- **Detalle animado:** en `/catalogo/:id` el Pokémon aparece con su sprite animado (estilo Pokémon Showdown). Se puede cambiar a **Espalda**, **Shiny** o **Ilustración** oficial, y el botón **Escuchar grito** reproduce su sonido. En el inventario, el sprite se anima al pasar el mouse por la tarjeta.
-- **Mascotas (acompañantes):** en `/inventario`, o en la pantalla de compra confirmada, el botón **Sacar de la Pokébola** hace que el Pokémon salga con un destello y pasee por la parte inferior de la tienda. Camina, se detiene o se duerme al azar. Con un clic (o Enter) salta, dice algo y suena su grito; también se puede arrastrar y soltar, y cae con gravedad. La Pokébola de la esquina inferior izquierda los oculta o los muestra.
-- **Reglas en el servidor:** la elección se guarda en PostgreSQL (`user_pokemon.companion`), así que se conserva al recargar o al cambiar de equipo. Solo se pueden sacar Pokémon comprados (404) y máximo 3 a la vez (409).
-- **Accesibilidad:** las mascotas son botones con nombre accesible y se manejan con teclado. Con *reducir movimiento* activado en el sistema no caminan, y en pantallas pequeñas se dibujan más pequeñas.
-- Los archivos (306 GIF y 102 gritos, unos 17 MB) están en `Frontend/public`, así que funciona sin internet. Para volver a descargarlos: `python Backend/scripts/descargar_multimedia.py`.
+### Animaciones y colores guardados en la base de datos
+- Cada Pokémon tiene en PostgreSQL su **sprite animado** de frente, de espalda y shiny, y su **grito** (`products.sprite_front/back/shiny`, `cry`). Los 102 de la semilla usan archivos locales de `Frontend/public`.
+- Al **crear o editar un Pokémon**, el administrador puede subir un GIF, una imagen o un audio desde el panel (botones *Subir GIF* / *Subir audio*). El backend valida el tipo por la firma del archivo, no por la extensión: un `.exe` renombrado a `.gif` se rechaza con 415, y un archivo demasiado grande con 413. Los archivos se guardan en el volumen `multimedia` y se sirven en `/api/media/...`. También se pueden pegar URLs o usar el botón *Sprites y grito de PokeAPI por N.º* (números 1 a 1025).
+- Cada **tipo** tiene un color (`categories.color`) que el admin elige en la pestaña Categorías. Ese color pinta el fondo degradado de las tarjetas, la ficha, el detalle y el inventario, y también las insignias, con texto oscuro o claro según el contraste.
 
-> Si tu base de datos se creó antes de agregar las mascotas, aplica la migración sin perder datos:
-> `docker compose exec -T db psql -U poketienda -d poketienda < Backend/db/migraciones/001_mascotas.sql`
-> (o empieza de cero con `docker compose down -v`).
+### Detalle animado
+En `/catalogo/:id` el Pokémon aparece con su sprite animado y se puede cambiar a **Espalda**, **Shiny** o **Ilustración**; solo se muestran las variantes que tiene guardadas. **Escuchar grito** reproduce su sonido.
+
+### Favoritos
+El corazón de cada tarjeta, de la ficha y del detalle guarda el favorito en el servidor (tabla `favorites`), así que se conserva al recargar o al cambiar de equipo. En el catálogo, el filtro **Solo mis favoritos** muestra únicamente los marcados. Sin sesión, el corazón lleva al login.
+
+### Animación al comprar
+Al confirmar un pedido, una Pokébola cae, tiembla tres veces, se abre con un destello y salen los Pokémon comprados mientras suena su grito: *"¡Raichu y Psyduck se unieron a tu equipo!"*. Se puede saltar con el botón o con Escape.
+
+### Mascotas (acompañantes)
+- En `/inventario` o tras una compra, **Sacar de la Pokébola** hace que el Pokémon pasee por la parte inferior de la tienda (máximo 3, guardado en `user_pokemon.companion`).
+- **Interacción:** al hacer clic o pulsar Enter sobre una mascota, salta y suena su grito. También se puede arrastrar y soltar.
+- **Siguen el clic:** al hacer clic en una zona libre de la página, caminan hasta ese punto. Los clics en botones, enlaces o formularios no las llaman.
+- **Reaccionan al saldo:**
+  - con **0 créditos** se ponen tristes (colores apagados, nube con lluvia, caminan lento);
+  - con **poco saldo** se preocupan;
+  - al **comprar o recibir créditos** se alegran (corazones).
+- La Pokébola de la esquina inferior izquierda las oculta o las muestra. Con *reducir movimiento* activado en el sistema no caminan.
+
+### Reporte de ventas
+La pestaña **📊 Reportes** del admin tiene:
+- **Periodo:** 7, 30 o 90 días.
+- **Indicadores:** ingresos con su variación frente al periodo anterior, pedidos, Pokémon vendidos, ticket promedio y clientes.
+- **Gráficas:** barras de ingresos por día (con detalle al pasar el mouse o usar las flechas, y una tabla accesible), top 5 con sprites, dona de ingresos por tipo con sus colores y pedidos por estado.
+- **Stock crítico:** lista de Pokémon con poco inventario.
+
+Todo se calcula en PostgreSQL. `03_ventas_demo.sql` crea unas 60 compras de los últimos 30 días, coherentes con stock, saldos e inventarios, para que el reporte tenga datos desde el primer arranque.
+
+> **¿Tu base se creó antes de estos cambios?** Aplica las migraciones sin perder datos:
+> ```sh
+> docker compose exec -T db psql -U poketienda -d poketienda < Backend/db/migraciones/001_mascotas.sql
+> docker compose exec -T db psql -U poketienda -d poketienda < Backend/db/migraciones/002_colores_multimedia_favoritos.sql
+> docker compose exec -T db psql -U poketienda -d poketienda < Backend/db/03_ventas_demo.sql   # opcional: ventas de demo
+> ```
+> O empieza de cero con `docker compose down -v` y `docker compose up -d` (se borran los datos y los archivos subidos).
 
 ## 5. Desarrollo sin Docker (opcional)
 
@@ -277,8 +329,8 @@ Pruebas:
 
 | Comando | Qué prueba |
 | --- | --- |
-| `cd Frontend && npm test -- --watch=false` | 113 pruebas unitarias de Angular (usan un backend falso en memoria: `src/testing/servidor-falso.ts`). |
-| `cd Backend && pytest -q` (con la API corriendo) | 115 pruebas de integración en `test_api.py` (flujos completos, compras concurrentes, idempotencia) y `test_seguridad_validaciones.py` (JWT alterado, vencido o firmado con otra clave; 401/403 en cada ruta de admin; validaciones 422 de cada campo; inyección SQL en la búsqueda; compra atómica; CORS; mascotas). |
+| `cd Frontend && npm test -- --watch=false` | 132 pruebas unitarias de Angular (usan un backend falso en memoria: `src/testing/servidor-falso.ts`). |
+| `cd Backend && pytest -q` (con la API corriendo) | 140 pruebas de integración: `test_api.py` (flujos completos, compras concurrentes, idempotencia), `test_seguridad_validaciones.py` (JWT alterado, vencido o firmado con otra clave; 401/403 en cada ruta de admin; 422 de cada campo; inyección SQL; compra atómica; CORS; mascotas) y `test_extras.py` (colores, subida de archivos con firma inválida o demasiado grandes, favoritos y coherencia del reporte de ventas). |
 
 ## 6. Estructura del proyecto
 
@@ -293,8 +345,9 @@ PokeTienda/
 │   ├── requirements.txt / requirements-dev.txt
 │   ├── db/
 │   │   ├── 01_esquema.sql    # Tablas, restricciones e índices
-│   │   ├── 02_semilla.sql    # 102 Pokémon, categorías, cuentas, pedidos
-│   │   └── migraciones/      # Cambios para bases creadas antes (p. ej. 001_mascotas.sql)
+│   │   ├── 02_semilla.sql    # 102 Pokémon (con sprites y gritos), tipos con color, cuentas, pedidos
+│   │   ├── 03_ventas_demo.sql # Ventas de los últimos 30 días para el reporte
+│   │   └── migraciones/      # Para bases creadas antes (001_mascotas, 002_colores_multimedia_favoritos)
 │   ├── scripts/
 │   │   ├── generar_semilla.py      # Regenera la semilla desde PokéAPI
 │   │   └── descargar_multimedia.py # Sprites animados y gritos
@@ -321,7 +374,10 @@ PokeTienda/
             ├── servicios/    # Llamadas HTTP a la API
             ├── interceptores/# Token de sesión en cada petición
             ├── guards/       # Protección de rutas
-            ├── mascotas/     # Pokémon acompañantes que pasean por la pantalla
+            ├── mascotas/     # Pokémon acompañantes que pasean, siguen el clic y reaccionan al saldo
+            ├── apertura-pokebola/ # Animación al confirmar la compra
+            ├── reporte-ventas/    # Gráficas del reporte (SVG, sin librerías)
+            ├── boton-favorito/ · insignias-tipo/  # Corazón y etiquetas de color por tipo
             └── …             # Componentes de cada pantalla
 ```
 
@@ -335,7 +391,7 @@ PokeTienda/
 | `/iniciar-sesion` · `/registro` | Acceso y registro. |
 | `/inventario` | Inventario personal y mascotas (requiere sesión). |
 | `/pedidos` | Historial de pedidos (requiere sesión). |
-| `/admin` | Catálogo, categorías, pedidos y usuarios (solo administrador). |
+| `/admin` | Catálogo (con subida de sprites y gritos), categorías con color, pedidos, usuarios y reportes (solo administrador). |
 
 La sesión (token) y el carrito se guardan en `localStorage`, así que no se pierden al recargar. El carrito es solo del navegador; la compra siempre se valida en el servidor.
 
