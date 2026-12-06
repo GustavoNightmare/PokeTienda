@@ -18,6 +18,9 @@
         <button type="button" role="tab" class="button" [class.secondary]="pestana() !== 'usuarios'" [attr.aria-selected]="pestana() === 'usuarios'" (click)="pestana.set('usuarios')">
           Usuarios ({{ usuariosService.usuarios().length }})
         </button>
+        <button type="button" role="tab" class="button" [class.secondary]="pestana() !== 'reportes'" [attr.aria-selected]="pestana() === 'reportes'" (click)="pestana.set('reportes')">
+          📊 Reportes
+        </button>
       </div>
     </div>
 
@@ -265,6 +268,8 @@
           }
         </div>
       </div>
+    } @else if (pestana() === 'reportes') {
+      <app-reporte-ventas />
     } @else {
       <div class="admin-list">
         <h2>Usuarios registrados</h2>

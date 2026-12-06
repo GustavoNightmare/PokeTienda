@@ -67,6 +67,7 @@ function datosIniciales() {
     inventario: [{ usuarioId: 1, pokemonId: 25, cantidad: 1, ultimaCompra: '2026-11-20', acompanante: false }],
     /** Si es true, la próxima compra se registra pero la respuesta "se pierde" (error de red). */
     perderSiguienteRespuesta: false,
+    ultimoRangoReporte: 0,
   };
 }
 
@@ -240,6 +241,25 @@ function manejar(req: HttpRequest<unknown>): { status: number; body: unknown } {
       const u = requiereSesion();
       s.favoritos = s.favoritos.filter((f) => !(f.usuarioId === u.id && f.pokemonId === Number(id)));
       return { status: 204, body: null };
+    }
+    case 'GET reportes/:': {
+      requiereAdmin();
+      const dias = Number(req.params.get('dias') ?? 30);
+      s.ultimoRangoReporte = dias;
+      const porDia = Array.from({ length: dias }, (_, i) => {
+        const fecha = new Date(Date.UTC(2026, 11, 6 - (dias - 1 - i))).toISOString().slice(0, 10);
+        const ingresos = i === dias - 1 ? 650 : i === dias - 2 ? 600 : 0;
+        return { fecha, ingresos, pedidos: ingresos ? 1 : 0, unidades: ingresos ? 2 : 0 };
+      });
+      return { status: 200, body: {
+        desde: porDia[0].fecha, hasta: porDia[dias - 1].fecha, dias,
+        resumen: { ingresos: 1250, pedidos: 3, unidades: 4, clientes: 2, ticketPromedio: 416, ingresosPeriodoAnterior: 1000, variacionIngresos: 25 },
+        porDia,
+        topPokemons: [{ pokemonId: 25, nombre: 'Pikachu', imagen: '/images/pokemon/25.png', spriteFrente: '/images/pokemon/animados/25.gif', unidades: 3, ingresos: 1050 }],
+        porTipo: [{ tipo: 'Eléctrico', color: '#F7D02C', unidades: 3, ingresos: 1050 }, { tipo: 'Agua', color: '#6390F0', unidades: 1, ingresos: 200 }],
+        porEstado: [{ estado: 'Confirmado', pedidos: 2 }, { estado: 'Entregado', pedidos: 1 }],
+        stockBajo: [{ pokemonId: 94, nombre: 'Gengar', stock: 0 }],
+      } };
     }
     case 'POST multimedia': {
       requiereAdmin();

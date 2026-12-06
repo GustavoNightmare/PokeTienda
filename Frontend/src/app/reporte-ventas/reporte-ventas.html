@@ -1,0 +1,155 @@
+<section class="reporte" aria-labelledby="reporte-titulo">
+  <div class="reporte-head">
+    <div>
+      <h2 id="reporte-titulo">Reporte de ventas</h2>
+      @if (reporte(); as r) {
+        <p>Del {{ r.desde }} al {{ r.hasta }} · calculado en el servidor con los pedidos guardados en PostgreSQL.</p>
+      }
+    </div>
+    <div class="rangos" role="group" aria-label="Periodo del reporte">
+      @for (d of rangos; track d) {
+        <button type="button" [attr.aria-pressed]="dias() === d" (click)="cargar(d)">{{ d }} días</button>
+      }
+    </div>
+  </div>
+
+  @if (estado() === 'error') {
+    <div class="panel" role="alert">
+      <p>{{ error() }}</p>
+      <button type="button" class="button" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (reporte(); as r) {
+    <div class="kpis" [class.cargando]="estado() === 'cargando'">
+      <article class="kpi destacado">
+        <span>Ingresos</span>
+        <strong>{{ r.resumen.ingresos | number:'1.0-0' }} <small>créditos</small></strong>
+        @if (r.resumen.variacionIngresos !== null) {
+          <em [class.sube]="r.resumen.variacionIngresos >= 0" [class.baja]="r.resumen.variacionIngresos < 0">
+            {{ r.resumen.variacionIngresos >= 0 ? '▲' : '▼' }} {{ r.resumen.variacionIngresos | number:'1.0-1' }} % vs. {{ r.dias }} días anteriores
+          </em>
+        } @else {
+          <em>Sin ventas en el periodo anterior</em>
+        }
+      </article>
+      <article class="kpi"><span>Pedidos</span><strong>{{ r.resumen.pedidos }}</strong></article>
+      <article class="kpi"><span>Pokémon vendidos</span><strong>{{ r.resumen.unidades }}</strong></article>
+      <article class="kpi"><span>Ticket promedio</span><strong>{{ r.resumen.ticketPromedio | number:'1.0-0' }}</strong></article>
+      <article class="kpi"><span>Clientes</span><strong>{{ r.resumen.clientes }}</strong></article>
+    </div>
+
+    <article class="panel">
+      <div class="panel-head">
+        <h3>Ingresos por día</h3>
+        <p class="tooltip" aria-live="polite">
+          @if (barraSeleccionada(); as b) {
+            <strong>{{ b.fecha }}</strong> · {{ b.ingresos | number:'1.0-0' }} créditos · {{ b.pedidos }} pedidos · {{ b.unidades }} Pokémon
+          } @else {
+            Pasa el mouse o usa las flechas sobre la gráfica para ver cada día.
+          }
+        </p>
+      </div>
+      <svg class="grafica" [attr.viewBox]="'0 0 ' + ancho + ' ' + alto" role="img" tabindex="0"
+        [attr.aria-label]="'Gráfica de barras de ingresos diarios de los últimos ' + r.dias + ' días'"
+        (keydown)="moverSeleccion($event)" (mouseleave)="seleccion.set(null)">
+        @for (g of guias(); track g.y) {
+          <line class="guia" [attr.x1]="margen.izq" [attr.x2]="ancho - margen.der" [attr.y1]="g.y" [attr.y2]="g.y" />
+          <text class="eje" [attr.x]="margen.izq - 8" [attr.y]="g.y + 4" text-anchor="end">{{ g.valor | number:'1.0-0' }}</text>
+        }
+        @for (b of barras(); track b.fecha) {
+          <rect class="zona" [attr.x]="b.centro - (b.ancho / 0.7) / 2" [attr.y]="margen.arriba" [attr.width]="b.ancho / 0.7"
+            [attr.height]="alto - margen.arriba - margen.abajo" (mouseenter)="seleccion.set(b.i)" />
+          <rect class="barra" [class.activa]="seleccion() === b.i" [attr.x]="b.x" [attr.y]="b.y" [attr.width]="b.ancho" [attr.height]="b.alto" rx="2">
+            <title>{{ b.fecha }}: {{ b.ingresos }} créditos, {{ b.pedidos }} pedidos</title>
+          </rect>
+          @if (b.etiqueta) {
+            <text class="eje" [attr.x]="b.centro" [attr.y]="alto - 10" text-anchor="middle">{{ b.etiqueta }}</text>
+          }
+        }
+      </svg>
+      <details>
+        <summary>Ver los datos en una tabla</summary>
+        <table>
+          <thead><tr><th>Fecha</th><th>Ingresos</th><th>Pedidos</th><th>Pokémon</th></tr></thead>
+          <tbody>
+            @for (d of r.porDia; track d.fecha) {
+              <tr><td>{{ d.fecha }}</td><td>{{ d.ingresos | number:'1.0-0' }}</td><td>{{ d.pedidos }}</td><td>{{ d.unidades }}</td></tr>
+            }
+          </tbody>
+        </table>
+      </details>
+    </article>
+
+    <div class="paneles">
+      <article class="panel">
+        <h3>Top 5 más vendidos</h3>
+        @for (p of r.topPokemons; track p.pokemonId; let i = $index) {
+          <div class="top-fila">
+            <span class="puesto">{{ i + 1 }}</span>
+            <img [src]="p.spriteFrente || p.imagen" [alt]="p.nombre" [class.pixel]="p.spriteFrente">
+            <div class="top-info">
+              <div class="top-texto"><strong>{{ p.nombre }}</strong><span>{{ p.unidades }} uds · {{ p.ingresos | number:'1.0-0' }} cr</span></div>
+              <div class="top-barra"><span [style.width.%]="(p.unidades / maxTop()) * 100"></span></div>
+            </div>
+          </div>
+        } @empty {
+          <p class="vacio">Sin ventas en este periodo.</p>
+        }
+      </article>
+
+      <article class="panel">
+        <h3>Ingresos por tipo principal</h3>
+        @if (dona().length) {
+          <div class="dona-caja">
+            <svg viewBox="0 0 140 140" class="dona" role="img" aria-label="Gráfica de dona de ingresos por tipo">
+              @for (s of dona(); track s.tipo) {
+                <circle cx="70" cy="70" r="52" fill="none" [attr.stroke]="s.color" stroke-width="22"
+                  [attr.stroke-dasharray]="s.largo + ' ' + circunferencia" [attr.stroke-dashoffset]="s.desfase" transform="rotate(-90 70 70)">
+                  <title>{{ s.tipo }}: {{ s.porcentaje }} %</title>
+                </circle>
+              }
+              <text x="70" y="66" text-anchor="middle" class="dona-total">{{ r.resumen.ingresos | number:'1.0-0' }}</text>
+              <text x="70" y="84" text-anchor="middle" class="dona-sub">créditos</text>
+            </svg>
+            <ul class="leyenda">
+              @for (s of dona(); track s.tipo) {
+                <li><span class="punto" [style.background]="s.color"></span>{{ s.tipo }} <b>{{ s.porcentaje }} %</b></li>
+              }
+            </ul>
+          </div>
+        } @else {
+          <p class="vacio">Sin ventas en este periodo.</p>
+        }
+      </article>
+    </div>
+
+    <div class="paneles">
+      <article class="panel">
+        <h3>Pedidos por estado</h3>
+        <div class="estados" role="img" [attr.aria-label]="'Pedidos por estado'">
+          @for (e of r.porEstado; track e.estado) {
+            <span [style.flex-grow]="e.pedidos" [style.background]="colorEstado(e.estado)" [title]="e.estado + ': ' + e.pedidos"></span>
+          }
+        </div>
+        <ul class="leyenda en-linea">
+          @for (e of r.porEstado; track e.estado) {
+            <li><span class="punto" [style.background]="colorEstado(e.estado)"></span>{{ e.estado }} <b>{{ e.pedidos }}</b></li>
+          } @empty {
+            <li>Sin pedidos.</li>
+          }
+        </ul>
+      </article>
+      <article class="panel">
+        <h3>Stock crítico (2 o menos)</h3>
+        <ul class="stock-lista">
+          @for (s of r.stockBajo; track s.pokemonId) {
+            <li><span>#{{ s.pokemonId }} {{ s.nombre }}</span><b [class.agotado]="s.stock === 0">{{ s.stock === 0 ? 'Agotado' : s.stock + ' uds' }}</b></li>
+          } @empty {
+            <li class="vacio">Todo el catálogo tiene stock suficiente.</li>
+          }
+        </ul>
+      </article>
+    </div>
+  } @else {
+    <div class="panel" role="status"><p>Cargando reporte…</p></div>
+  }
+</section>

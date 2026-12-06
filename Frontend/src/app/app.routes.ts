@@ -1,5 +1,4 @@
 import { Routes } from '@angular/router';
-import { AdminPanel } from './admin-panel/admin-panel';
 import { adminGuard } from './guards/admin-guard';
 import { authGuard } from './guards/auth-guard';
 import { HistorialPedidos } from './historial-pedidos/historial-pedidos';
@@ -19,6 +18,10 @@ export const routes: Routes = [
   { path: 'registro', title: 'Registro | PokeTienda', component: RegistrarUsuario },
   { path: 'inventario', title: 'Mi inventario | PokeTienda', component: InventarioUsuario, canActivate: [authGuard] },
   { path: 'pedidos', title: 'Mis pedidos | PokeTienda', component: HistorialPedidos, canActivate: [authGuard] },
-  { path: 'admin', title: 'Administración | PokeTienda', component: AdminPanel, canActivate: [adminGuard] },
+  // Carga diferida: el panel de administración (y sus reportes) solo se descarga cuando un admin entra.
+  {
+    path: 'admin', title: 'Administración | PokeTienda', canActivate: [adminGuard],
+    loadComponent: () => import('./admin-panel/admin-panel').then((m) => m.AdminPanel),
+  },
   { path: '**', redirectTo: 'catalogo' },
 ];

@@ -2,6 +2,7 @@ import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { ReporteVentasComponente } from '../reporte-ventas/reporte-ventas';
 import { Categoria } from '../interfaces/categoria';
 import { EstadoPedido } from '../interfaces/compras';
 import { Pokemon, TipoPokemon } from '../interfaces/pokemon';
@@ -29,10 +30,10 @@ const RUTA_OPCIONAL = /^$|^(\/|https?:\/\/)\S+$/;
 export type CampoMultimedia = 'imagen' | 'spriteFrente' | 'spriteEspalda' | 'spriteShiny' | 'grito';
 const RECARGA_DEMO = 500;
 
-type Pestana = 'catalogo' | 'categorias' | 'pedidos' | 'usuarios';
+type Pestana = 'catalogo' | 'categorias' | 'pedidos' | 'usuarios' | 'reportes';
 
 @Component({
-  imports: [DecimalPipe, ReactiveFormsModule, RouterLink],
+  imports: [DecimalPipe, ReactiveFormsModule, RouterLink, ReporteVentasComponente],
   selector: 'app-admin-panel',
   styleUrl: './admin-panel.css',
   templateUrl: './admin-panel.html',

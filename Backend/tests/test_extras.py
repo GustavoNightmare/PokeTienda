@@ -140,3 +140,39 @@ class TestFavoritos:
         assert cliente.get("/api/favoritos").status_code == 401
         assert cliente.put("/api/favoritos/25").status_code == 401
         assert cliente.delete("/api/favoritos/25").status_code == 401
+
+
+class TestReporteVentas:
+    def test_solo_admin(self, cliente, ash):
+        assert cliente.get("/api/reportes/ventas").status_code == 401
+        assert cliente.get("/api/reportes/ventas", headers=ash).status_code == 403
+
+    @pytest.mark.parametrize("dias", [0, -5, 366, "muchos"])
+    def test_dias_invalidos(self, cliente, admin, dias):
+        assert cliente.get("/api/reportes/ventas", headers=admin, params={"dias": dias}).status_code == 422
+
+    def test_estructura_y_coherencia(self, cliente, admin):
+        r = cliente.get("/api/reportes/ventas", headers=admin, params={"dias": 7}).json()
+        assert r["dias"] == 7 and len(r["porDia"]) == 7
+        assert r["porDia"][-1]["fecha"] == r["hasta"] and r["porDia"][0]["fecha"] == r["desde"]
+        resumen = r["resumen"]
+        assert sum(d["ingresos"] for d in r["porDia"]) == resumen["ingresos"]
+        assert sum(d["pedidos"] for d in r["porDia"]) == resumen["pedidos"]
+        assert sum(d["unidades"] for d in r["porDia"]) == resumen["unidades"]
+        assert sum(t["ingresos"] for t in r["porTipo"]) == resumen["ingresos"]
+        assert sum(e["pedidos"] for e in r["porEstado"]) == resumen["pedidos"]
+        if resumen["pedidos"]:
+            assert resumen["ticketPromedio"] == resumen["ingresos"] // resumen["pedidos"]
+        assert len(r["topPokemons"]) <= 5
+        assert all(p["stock"] <= 2 for p in r["stockBajo"])
+
+    def test_una_compra_de_hoy_aparece_en_el_reporte(self, cliente, admin):
+        antes = cliente.get("/api/reportes/ventas", headers=admin, params={"dias": 1}).json()
+        p = nuevo_pokemon(cliente, admin, precio=1, stock=80)
+        headers, _ = nuevo_cliente(cliente)
+        assert comprar(cliente, headers, [{"pokemonId": p["id"], "cantidad": 60}]).status_code == 201
+        despues = cliente.get("/api/reportes/ventas", headers=admin, params={"dias": 1}).json()
+        assert despues["resumen"]["ingresos"] == antes["resumen"]["ingresos"] + 60
+        assert despues["resumen"]["pedidos"] == antes["resumen"]["pedidos"] + 1
+        assert despues["porDia"][0]["unidades"] == antes["porDia"][0]["unidades"] + 60
+        assert despues["topPokemons"][0]["pokemonId"] == p["id"] and despues["topPokemons"][0]["unidades"] == 60
