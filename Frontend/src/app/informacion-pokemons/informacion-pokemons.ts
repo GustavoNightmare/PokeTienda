@@ -5,12 +5,13 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { mensajeDeError } from '../servicios/api';
 import { InsigniasTipo } from '../insignias-tipo/insignias-tipo';
+import { BotonFavorito } from '../boton-favorito/boton-favorito';
 import { fondoTipos, reproducirGrito, spriteDe, VarianteSprite } from '../servicios/multimedia';
 import { TraerCarrito } from '../servicios/traer-carrito';
 import { TraerPokemons } from '../servicios/traer-pokemons';
 
 @Component({
-  imports: [DecimalPipe, RouterLink, InsigniasTipo],
+  imports: [DecimalPipe, RouterLink, InsigniasTipo, BotonFavorito],
   selector: 'app-informacion-pokemons',
   styleUrl: './informacion-pokemons.css',
   templateUrl: './informacion-pokemons.html',

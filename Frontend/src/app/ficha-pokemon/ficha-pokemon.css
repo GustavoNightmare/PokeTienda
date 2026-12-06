@@ -20,3 +20,4 @@ dd { margin: 0; font-weight: 800; font-variant-numeric: tabular-nums; }
 
 .mini-sprite { position: absolute; right: 10px; bottom: 10px; image-rendering: pixelated; max-width: 72px; max-height: 72px; }
 .detail-link { display: inline-block; margin-left: 10px; font-size: .875rem; font-weight: 800; color: var(--focus); }
+.title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }

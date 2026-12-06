@@ -26,6 +26,9 @@
       </div>
     </fieldset>
     <label class="check available-only"><input type="checkbox" formControlName="soloDisponibles">Solo disponibles</label>
+    @if (sesionIniciada()) {
+      <label class="check available-only"><input type="checkbox" formControlName="soloFavoritos">Solo mis favoritos ♥</label>
+    }
     <button class="button apply" type="submit">Aplicar filtros</button>
     <button class="clear-filters" type="button" (click)="limpiar.emit()">Limpiar búsqueda y filtros</button>
     <p class="filter-note">Puedes explorar sin una cuenta. Inicia sesión para confirmar tus compras con créditos virtuales.</p>

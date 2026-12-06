@@ -3,7 +3,8 @@ import { provideRouter } from '@angular/router';
 import { ListaPokemons } from './lista-pokemons';
 import { afterEach, vi } from 'vitest';
 import { TraerCarrito } from '../servicios/traer-carrito';
-import { proveerServidorFalso } from '../../testing/servidor-falso';
+import { esperarRespuestas, proveerServidorFalso, servidor } from '../../testing/servidor-falso';
+import { ValidarUsuario } from '../servicios/validar-usuario';
 
 describe('ListaPokemons', () => {
   let component: ListaPokemons;
@@ -229,5 +230,18 @@ describe('ListaPokemons', () => {
     dialogo.dispatchEvent(new Event('pointerdown', { bubbles: true }));
     dialogo.click();
     expect(dialogo.open).toBe(false);
+  });
+
+  it('filtra solo los favoritos del usuario y cuenta el filtro', async () => {
+    servidor.favoritos.push({ usuarioId: 1, pokemonId: 25 }, { usuarioId: 1, pokemonId: 4 });
+    await TestBed.inject(ValidarUsuario).iniciarSesion('ash', 'pikachu123');
+    TestBed.tick(); // ejecuta el effect que carga los favoritos al iniciar sesión
+    await esperarRespuestas();
+    component.formulario.controls.soloFavoritos.setValue(true);
+    component.aplicarFiltros();
+    expect(component.resultados().map((p) => p.id).sort((a, b) => a - b)).toEqual([4, 25]);
+    expect(component.cantidadFiltros()).toBe(1);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('app-boton-favorito button[aria-pressed="true"]')).toHaveLength(2);
   });
 });

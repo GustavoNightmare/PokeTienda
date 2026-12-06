@@ -106,3 +106,37 @@ class TestMultimedia:
         datos = {k: p[k] for k in ("nombre", "tipos", "precio", "stock", "imagen", "descripcion")}
         r = cliente.put(f"/api/pokemons/{p['id']}", headers=admin, json=datos | {"spriteFrente": "javascript:alert(1)"})
         assert r.status_code == 422
+
+
+class TestFavoritos:
+    def test_agregar_listar_y_quitar(self, cliente, admin):
+        headers, _ = nuevo_cliente(cliente)
+        assert cliente.get("/api/favoritos", headers=headers).json() == []
+        assert cliente.put("/api/favoritos/25", headers=headers).status_code == 204
+        assert cliente.put("/api/favoritos/4", headers=headers).status_code == 204
+        assert cliente.put("/api/favoritos/25", headers=headers).status_code == 204  # repetir no duplica
+        ids = [p["id"] for p in cliente.get("/api/favoritos", headers=headers).json()]
+        assert ids == [4, 25]  # el más reciente primero
+        assert cliente.delete("/api/favoritos/25", headers=headers).status_code == 204
+        assert cliente.delete("/api/favoritos/25", headers=headers).status_code == 204  # idempotente
+        assert [p["id"] for p in cliente.get("/api/favoritos", headers=headers).json()] == [4]
+
+    def test_favoritos_son_personales(self, cliente):
+        a, _ = nuevo_cliente(cliente)
+        b, _ = nuevo_cliente(cliente)
+        cliente.put("/api/favoritos/7", headers=a)
+        assert cliente.get("/api/favoritos", headers=b).json() == []
+
+    def test_pokemon_inexistente_o_deshabilitado(self, cliente, admin):
+        headers, _ = nuevo_cliente(cliente)
+        assert cliente.put("/api/favoritos/8888", headers=headers).status_code == 404
+        p = nuevo_pokemon(cliente, admin)
+        assert cliente.put(f"/api/favoritos/{p['id']}", headers=headers).status_code == 204
+        cliente.patch(f"/api/pokemons/{p['id']}/estado", headers=admin, json={"activo": False})
+        assert cliente.get("/api/favoritos", headers=headers).json() == []  # no se muestran los retirados
+        assert cliente.put(f"/api/favoritos/{p['id']}", headers=headers).status_code == 404
+
+    def test_requiere_sesion(self, cliente):
+        assert cliente.get("/api/favoritos").status_code == 401
+        assert cliente.put("/api/favoritos/25").status_code == 401
+        assert cliente.delete("/api/favoritos/25").status_code == 401

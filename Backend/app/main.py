@@ -11,7 +11,7 @@ from sqlalchemy import text
 from app.base_datos import motor
 from app.configuracion import configuracion
 from app.errores import registrar_manejadores
-from app.rutas import autenticacion, categorias, inventario, multimedia, pedidos, pokemons, usuarios
+from app.rutas import autenticacion, categorias, favoritos, inventario, multimedia, pedidos, pokemons, usuarios
 
 logging.basicConfig(level=logging.INFO)
 
@@ -41,7 +41,7 @@ app.add_middleware(
 
 registrar_manejadores(app)
 
-for modulo in (autenticacion, pokemons, categorias, pedidos, inventario, usuarios, multimedia):
+for modulo in (autenticacion, pokemons, categorias, pedidos, inventario, favoritos, usuarios, multimedia):
     app.include_router(modulo.router)
 
 # Archivos subidos por el administrador (sprites, gritos, imágenes).

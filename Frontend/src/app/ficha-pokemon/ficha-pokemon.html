@@ -12,7 +12,10 @@
         }
       </div>
       <div class="info">
-        <h2 id="ficha-titulo">{{ p.nombre }}</h2>
+        <div class="title-row">
+          <h2 id="ficha-titulo">{{ p.nombre }}</h2>
+          <app-boton-favorito [pokemonId]="p.id" [nombre]="p.nombre" />
+        </div>
         <app-insignias-tipo class="grande" [tipos]="p.tipos" [colores]="p.colores" />
         <a class="detail-link" [routerLink]="['/catalogo', p.id]" (click)="cerrar()">Ver detalle animado →</a>
         <p id="ficha-descripcion" class="description">{{ p.descripcion }}</p>

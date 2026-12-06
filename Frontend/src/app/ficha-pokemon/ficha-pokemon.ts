@@ -2,6 +2,7 @@ import { DecimalPipe, DOCUMENT } from '@angular/common';
 import { ChangeDetectorRef, Component, computed, ElementRef, inject, OnDestroy, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { InsigniasTipo } from '../insignias-tipo/insignias-tipo';
+import { BotonFavorito } from '../boton-favorito/boton-favorito';
 import { Pokemon } from '../interfaces/pokemon';
 import { fondoTipos } from '../servicios/multimedia';
 import { TraerCarrito } from '../servicios/traer-carrito';
@@ -9,7 +10,7 @@ import { TraerPokemons } from '../servicios/traer-pokemons';
 
 @Component({
   selector: 'app-ficha-pokemon',
-  imports: [DecimalPipe, RouterLink, InsigniasTipo],
+  imports: [DecimalPipe, RouterLink, InsigniasTipo, BotonFavorito],
   templateUrl: './ficha-pokemon.html',
   styleUrl: './ficha-pokemon.css',
 })

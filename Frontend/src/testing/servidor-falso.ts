@@ -63,6 +63,7 @@ function datosIniciales() {
       pedidoInicial(1002, usuarios[2], '2026-11-24', 'En preparación', 7, 2),
     ],
     claves: new Map<string, number>(),
+    favoritos: [] as { usuarioId: number; pokemonId: number }[],
     inventario: [{ usuarioId: 1, pokemonId: 25, cantidad: 1, ultimaCompra: '2026-11-20', acompanante: false }],
     /** Si es true, la próxima compra se registra pero la respuesta "se pierde" (error de red). */
     perderSiguienteRespuesta: false,
@@ -224,6 +225,21 @@ function manejar(req: HttpRequest<unknown>): { status: number; body: unknown } {
       if (cuerpo['activo'] && !item.acompanante && fuera >= 3) throw new ErrorApi(409, 'Ya tienes 3 Pokémon fuera de la Pokébola.');
       item.acompanante = cuerpo['activo'];
       return { status: 200, body: { ...item, pokemon: buscarPokemon(item.pokemonId) } };
+    }
+    case 'GET favoritos': {
+      const u = requiereSesion();
+      return { status: 200, body: s.favoritos.filter((f) => f.usuarioId === u.id).map((f) => buscarPokemon(f.pokemonId)) };
+    }
+    case 'PUT favoritos/:': {
+      const u = requiereSesion();
+      buscarPokemon(Number(id));
+      if (!s.favoritos.some((f) => f.usuarioId === u.id && f.pokemonId === Number(id))) s.favoritos.push({ usuarioId: u.id, pokemonId: Number(id) });
+      return { status: 204, body: null };
+    }
+    case 'DELETE favoritos/:': {
+      const u = requiereSesion();
+      s.favoritos = s.favoritos.filter((f) => !(f.usuarioId === u.id && f.pokemonId === Number(id)));
+      return { status: 204, body: null };
     }
     case 'POST multimedia': {
       requiereAdmin();

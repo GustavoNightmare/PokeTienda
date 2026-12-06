@@ -52,3 +52,5 @@ h1 { margin: 0; font-size: clamp(1.75rem, 3vw, 2.25rem); font-weight: 900; line-
   .sprite-stage { height: 180px; }
   .sprite-animado { max-height: 170px; }
 }
+
+.detail-fav { margin-left: auto; }

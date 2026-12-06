@@ -62,6 +62,7 @@
         <div class="detail-head">
           <h1 [id]="'detail-' + p.id">{{ p.nombre }}</h1>
           <app-insignias-tipo class="grande" [tipos]="p.tipos" [colores]="p.colores" />
+          <app-boton-favorito class="detail-fav" [pokemonId]="p.id" [nombre]="p.nombre" />
         </div>
 
         <p class="description">{{ p.descripcion }}</p>

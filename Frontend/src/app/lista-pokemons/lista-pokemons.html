@@ -9,6 +9,7 @@
     [formulario]="formulario"
     [filtrosAbiertos]="filtrosAbiertos()"
     [cantidadFiltros]="cantidadFiltros()"
+    [sesionIniciada]="sesionIniciada()"
     (toggleAbiertos)="filtrosAbiertos.set(!filtrosAbiertos())"
     (tipoCambiado)="cambiarTipo($event.tipo, $event.seleccionado)"
     (aplicar)="aplicarFiltros()"
@@ -42,6 +43,7 @@
       <div class="product-grid">
         @for (pokemon of pokemonsPagina(); track pokemon.id) {
           <article class="product" [attr.aria-labelledby]="'pokemon-' + pokemon.id">
+            <app-boton-favorito class="fav" [pokemonId]="pokemon.id" [nombre]="pokemon.nombre" />
             <button class="art art-trigger" type="button" aria-haspopup="dialog" (click)="ficha().abrir(pokemon)" [attr.aria-label]="'Ver ficha de ' + pokemon.nombre" [style.background]="fondo(pokemon.colores)">
               <span class="number">#{{ pokemon.id.toString().padStart(4, '0') }}</span>
               <svg class="contour" viewBox="0 0 200 140" aria-hidden="true" [class]="'contour contour-' + pokemon.ilustracion"><path d="M17 63C-2 30 29 3 66 12C95 19 112-6 149 9C181 22 175 50 190 72C211 108 164 130 130 119C99 109 82 142 48 121C25 107 27 84 17 63Z"/></svg>

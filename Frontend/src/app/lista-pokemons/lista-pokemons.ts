@@ -11,6 +11,9 @@ import { TraerPokemons } from '../servicios/traer-pokemons';
 import { TraerCategorias } from '../servicios/traer-categorias';
 import { FiltrosPokemon } from '../filtros-pokemon/filtros-pokemon';
 import { InsigniasTipo } from '../insignias-tipo/insignias-tipo';
+import { BotonFavorito } from '../boton-favorito/boton-favorito';
+import { TraerFavoritos } from '../servicios/traer-favoritos';
+import { ValidarUsuario } from '../servicios/validar-usuario';
 import { fondoTipos } from '../servicios/multimedia';
 
 function validarPrecios(control: AbstractControl): ValidationErrors | null {
@@ -21,10 +24,10 @@ function validarPrecios(control: AbstractControl): ValidationErrors | null {
   return minimo !== '' && maximo !== '' && Number(minimo) > Number(maximo) ? { rangoInvalido: true } : null;
 }
 
-const FILTROS_INICIALES: FiltrosCatalogo = { tipos: [], minimo: 0, maximo: Infinity, soloDisponibles: false };
+const FILTROS_INICIALES: FiltrosCatalogo = { tipos: [], minimo: 0, maximo: Infinity, soloDisponibles: false, soloFavoritos: false };
 
 @Component({
-  imports: [ReactiveFormsModule, DecimalPipe, FichaPokemon, FiltrosPokemon, InsigniasTipo],
+  imports: [ReactiveFormsModule, DecimalPipe, FichaPokemon, FiltrosPokemon, InsigniasTipo, BotonFavorito],
   selector: 'app-lista-pokemons',
   styleUrl: './lista-pokemons.css',
   templateUrl: './lista-pokemons.html',
@@ -37,6 +40,8 @@ export class ListaPokemons {
   private consulta?: Subscription;
 
   protected readonly fondo = fondoTipos;
+  private readonly favoritos = inject(TraerFavoritos);
+  protected readonly sesionIniciada = inject(ValidarUsuario).estaAutenticado;
   private readonly categorias = inject(TraerCategorias);
   /** Tipos con Pokémon disponibles, leídos de /api/categorias. */
   readonly tipos = this.categorias.conPokemons;
@@ -55,22 +60,26 @@ export class ListaPokemons {
     minimo: new FormControl('', { nonNullable: true }),
     maximo: new FormControl('', { nonNullable: true }),
     soloDisponibles: new FormControl(false, { nonNullable: true }),
+    soloFavoritos: new FormControl(false, { nonNullable: true }),
   }, { validators: validarPrecios });
 
   readonly cantidadFiltros = computed(() => {
     const filtro = this.filtros();
-    return filtro.tipos.length + Number(filtro.minimo > 0) + Number(Number.isFinite(filtro.maximo)) + Number(filtro.soloDisponibles);
+    return filtro.tipos.length + Number(filtro.minimo > 0) + Number(Number.isFinite(filtro.maximo)) + Number(filtro.soloDisponibles)
+      + Number(filtro.soloFavoritos);
   });
 
   readonly resultados = computed(() => {
     const termino = this.normalizar(this.busqueda().trim()).replace(/^#/, '');
     const filtro = this.filtros();
+    const favoritos = this.favoritos.ids();
     const resultado = this.pokemons().filter((pokemon) => {
       const coincideBusqueda = !termino || this.normalizar(pokemon.nombre).includes(termino)
         || (/^\d+$/.test(termino) && pokemon.id === Number(termino));
       return coincideBusqueda && (!filtro.tipos.length || pokemon.tipos.some((tipo) => filtro.tipos.includes(tipo)))
         && pokemon.precio >= filtro.minimo && pokemon.precio <= filtro.maximo
-        && (!filtro.soloDisponibles || pokemon.stock > 0);
+        && (!filtro.soloDisponibles || pokemon.stock > 0)
+        && (!filtro.soloFavoritos || favoritos.has(pokemon.id));
     });
     const orden = this.orden();
     if (orden === 'precio-asc') resultado.sort((a, b) => a.precio - b.precio);
@@ -122,12 +131,13 @@ export class ListaPokemons {
     this.filtros.set({
       tipos: [...valores.tipos], minimo: valores.minimo === '' ? 0 : Number(valores.minimo),
       maximo: valores.maximo === '' ? Infinity : Number(valores.maximo), soloDisponibles: valores.soloDisponibles,
+      soloFavoritos: valores.soloFavoritos,
     });
     this.mensajeFiltros.set('Filtros aplicados.');
   }
 
   limpiarFiltros(): void {
-    this.formulario.reset({ tipos: [], minimo: '', maximo: '', soloDisponibles: false });
+    this.formulario.reset({ tipos: [], minimo: '', maximo: '', soloDisponibles: false, soloFavoritos: false });
     this.filtros.set(FILTROS_INICIALES);
     this.busqueda.set('');
     this.orden.set('destacados');

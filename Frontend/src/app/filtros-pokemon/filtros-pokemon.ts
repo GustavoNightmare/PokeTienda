@@ -13,6 +13,7 @@ export class FiltrosPokemon {
   readonly formulario = input.required<FormGroup>();
   readonly filtrosAbiertos = input.required<boolean>();
   readonly cantidadFiltros = input.required<number>();
+  readonly sesionIniciada = input(false);
 
   readonly toggleAbiertos = output<void>();
   readonly tipoCambiado = output<{ tipo: TipoPokemon; seleccionado: boolean }>();

@@ -4,4 +4,6 @@ export interface FiltrosCatalogo {
     minimo: number;
     maximo: number;
     soloDisponibles: boolean;
+    /** Solo los marcados con corazón (requiere sesión). */
+    soloFavoritos: boolean;
 }
