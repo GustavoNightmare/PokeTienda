@@ -1,0 +1,72 @@
+.velo {
+  position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; align-content: center; gap: 18px;
+  background: radial-gradient(circle at 50% 45%, rgb(255 255 255 / .96), rgb(232 236 220 / .97));
+  animation: entrar .25s ease-out;
+}
+.escena { position: relative; width: 260px; height: 230px; }
+
+/* ---------- Pokébola ---------- */
+.pokebola { position: absolute; left: 50%; bottom: 22px; width: 120px; height: 120px; margin-left: -60px; }
+.mitad { position: absolute; left: 0; width: 120px; height: 60px; border: 5px solid #1d1d1d; box-sizing: border-box; }
+.arriba { top: 0; border-radius: 60px 60px 0 0; border-bottom: 0; background: linear-gradient(160deg, #ff6a4d, #e3350d 55%, #b4260a); transform-origin: 6px 100%; }
+.abajo { bottom: 0; border-radius: 0 0 60px 60px; border-top: 0; background: linear-gradient(200deg, #fff, #e9e9e9); }
+.franja { position: absolute; left: 0; right: 0; top: 54px; height: 12px; background: #1d1d1d; }
+.boton-centro {
+  position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%;
+  background: #fff; border: 5px solid #1d1d1d; box-sizing: border-box; box-shadow: inset 0 0 0 4px #f2f2f2;
+}
+.sombra { position: absolute; left: 50%; bottom: 12px; width: 96px; height: 14px; margin-left: -48px; border-radius: 50%; background: rgb(0 0 0 / .18); filter: blur(2px); }
+
+[data-fase="cae"] .pokebola { animation: caer .65s cubic-bezier(.3, .0, .6, 1) both; }
+[data-fase="cae"] .sombra { animation: sombra-crece .65s ease-in both; }
+[data-fase="tiembla"] .pokebola { animation: temblar 1.4s ease-in-out both; transform-origin: 50% 100%; }
+[data-fase="tiembla"] .boton-centro { animation: parpadeo .47s ease-in-out 3; }
+[data-fase="abre"] .arriba, [data-fase="revela"] .arriba { transform: translate(-18px, -46px) rotate(-32deg); transition: transform .35s cubic-bezier(.3, 1.4, .6, 1); }
+[data-fase="abre"] .boton-centro, [data-fase="revela"] .boton-centro { opacity: 0; transition: opacity .2s; }
+[data-fase="revela"] .pokebola, [data-fase="revela"] .sombra { opacity: .35; transform: scale(.75); transform-origin: 50% 100%; transition: all .5s; }
+
+/* ---------- Destello y estrellas ---------- */
+.destello { position: absolute; left: 50%; bottom: 80px; width: 40px; height: 40px; margin-left: -20px; border-radius: 50%; background: #fff; opacity: 0; }
+[data-fase="abre"] .destello { animation: destello .7s ease-out both; }
+.estrellas span {
+  position: absolute; left: 50%; bottom: 90px; font-size: 18px; color: #f2c230; opacity: 0;
+  --angulo: calc(var(--i) * 45deg);
+}
+[data-fase="abre"] .estrellas span, [data-fase="revela"] .estrellas span { animation: estrella 1s ease-out both; animation-delay: calc(var(--i) * 25ms); }
+
+/* ---------- Pokémon que salen ---------- */
+.pokemons { position: absolute; inset: 0; display: flex; justify-content: center; align-items: flex-end; padding-bottom: 70px; gap: 6px; pointer-events: none; }
+.pokemons img { width: auto; height: auto; max-width: 110px; max-height: 110px; opacity: 0; transform: translateY(40px) scale(0); }
+.pokemons img.pixel { image-rendering: pixelated; min-width: 80px; min-height: 80px; object-fit: contain; }
+[data-fase="abre"] .pokemons img, [data-fase="revela"] .pokemons img {
+  animation: salir .6s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(.12s + var(--i) * .12s);
+}
+
+/* ---------- Texto ---------- */
+.texto { display: grid; justify-items: center; gap: 12px; padding: 0 20px; text-align: center; min-height: 100px; }
+.texto h2 { margin: 0; font-size: clamp(1.25rem, 3.5vw, 1.75rem); font-weight: 900; color: var(--text); }
+[data-fase="revela"] .texto h2 { animation: burbuja .4s cubic-bezier(.3, 1.6, .5, 1); }
+.saltar { border: 0; background: none; color: var(--muted); font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; padding: 8px; }
+.saltar:focus-visible { outline: 3px solid var(--focus); border-radius: 4px; }
+
+@keyframes entrar { from { opacity: 0; } }
+@keyframes caer {
+  0% { transform: translateY(-320px) rotate(-200deg); }
+  70% { transform: translateY(0) rotate(0); }
+  85% { transform: translateY(-26px); }
+  100% { transform: translateY(0); }
+}
+@keyframes sombra-crece { from { transform: scale(.2); opacity: 0; } }
+@keyframes temblar {
+  0%, 33%, 66%, 100% { transform: rotate(0); }
+  8%, 41%, 74% { transform: rotate(-16deg); }
+  20%, 53%, 86% { transform: rotate(14deg); }
+}
+@keyframes parpadeo { 50% { background: #ffd8d0; box-shadow: 0 0 14px 4px #ff6a4d; } }
+@keyframes destello { 0% { opacity: 1; transform: scale(.4); } 100% { opacity: 0; transform: scale(14); } }
+@keyframes estrella {
+  0% { opacity: 1; transform: rotate(var(--angulo)) translateY(0) scale(.4); }
+  100% { opacity: 0; transform: rotate(var(--angulo)) translateY(-120px) scale(1.2); }
+}
+@keyframes salir { from { opacity: 0; transform: translateY(40px) scale(0); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes burbuja { from { transform: scale(.7); opacity: 0; } }

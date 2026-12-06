@@ -1,0 +1,31 @@
+<div class="velo" role="dialog" aria-modal="true" aria-labelledby="apertura-titulo" [attr.data-fase]="fase()" (click)="fase() === 'revela' && terminar.emit()">
+  <div class="escena">
+    <div class="destello" aria-hidden="true"></div>
+    <div class="estrellas" aria-hidden="true">
+      @for (e of [1, 2, 3, 4, 5, 6, 7, 8]; track e) { <span [style.--i]="e">✦</span> }
+    </div>
+
+    <div class="pokemons" aria-hidden="true">
+      @for (p of visibles(); track p.nombre; let i = $index) {
+        <img [src]="p.sprite" alt="" [class.pixel]="p.pixel" [style.--i]="i" [style.--n]="visibles().length">
+      }
+    </div>
+
+    <div class="pokebola" aria-hidden="true">
+      <div class="mitad arriba"></div>
+      <div class="mitad abajo"></div>
+      <div class="franja"></div>
+      <div class="boton-centro"></div>
+    </div>
+    <div class="sombra" aria-hidden="true"></div>
+  </div>
+
+  <div class="texto">
+    <h2 id="apertura-titulo">{{ fase() === 'revela' ? mensaje() : '¡Pedido confirmado!' }}</h2>
+    @if (fase() === 'revela') {
+      <button #continuar type="button" class="button" (click)="$event.stopPropagation(); terminar.emit()">Continuar</button>
+    } @else {
+      <button type="button" class="saltar" (click)="$event.stopPropagation(); terminar.emit()">Saltar animación</button>
+    }
+  </div>
+</div>

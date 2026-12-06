@@ -8,6 +8,9 @@
   </div>
 
   @if (pedidoConfirmado(); as pedido) {
+    @if (mostrarApertura()) {
+      <app-apertura-pokebola [pokemons]="revelados()" (terminar)="mostrarApertura.set(false)" />
+    }
     <div class="success-panel" role="status">
       <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18"/><path d="m16 24 6 6 11-12"/></svg>
       <h2>¡Pedido {{ pedido.codigo }} confirmado!</h2>

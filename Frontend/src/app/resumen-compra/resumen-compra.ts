@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { Compras } from '../interfaces/compras';
 import { ListaCarrito } from '../lista-carrito/lista-carrito';
 import { TraerPokemons } from '../servicios/traer-pokemons';
+import { AperturaPokebola, PokemonRevelado } from '../apertura-pokebola/apertura-pokebola';
 import { TraerCarrito } from '../servicios/traer-carrito';
 import { TraerCompras } from '../servicios/traer-compras';
 import { ValidarUsuario } from '../servicios/validar-usuario';
@@ -12,7 +13,7 @@ import { EntradaValidada } from '../entrada-validada';
 import { NOMBRE_PERSONA } from '../validaciones-formulario';
 
 @Component({
-  imports: [DecimalPipe, ReactiveFormsModule, RouterLink, ListaCarrito, EntradaValidada],
+  imports: [DecimalPipe, ReactiveFormsModule, RouterLink, ListaCarrito, EntradaValidada, AperturaPokebola],
   selector: 'app-resumen-compra',
   styleUrl: './resumen-compra.css',
   templateUrl: './resumen-compra.html',
@@ -27,6 +28,12 @@ export class ResumenCompra {
   protected readonly errorCompra = signal('');
   protected readonly enviando = signal(false);
   protected readonly mensajePaseo = signal('');
+  /** Animación de la Pokébola abriéndose justo después de confirmar. */
+  protected readonly mostrarApertura = signal(false);
+  protected readonly revelados = computed<PokemonRevelado[]>(() => (this.pedidoConfirmado()?.detalles ?? []).map((d) => {
+    const p = this.catalogo.obtenerPorId(d.pokemonId);
+    return { nombre: d.nombre, sprite: p?.spriteFrente || d.imagen, pixel: !!p?.spriteFrente, grito: p?.grito };
+  }));
   private readonly catalogo = inject(TraerPokemons);
   protected spriteDe(pokemonId: number, imagen: string): string {
     return this.catalogo.obtenerPorId(pokemonId)?.spriteFrente || imagen;
@@ -92,6 +99,7 @@ export class ResumenCompra {
     }
 
     this.pedidoConfirmado.set(res.pedido);
+    this.mostrarApertura.set(true);
     this.formularioEntrega.reset();
   }
 }
