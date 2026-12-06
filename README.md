@@ -9,6 +9,18 @@ Tienda virtual de Pokémon (proyecto académico de **Desarrollo de Aplicaciones 
 | Base de datos | **PostgreSQL 17** | `Backend/db/` (esquema + semilla) |
 | Orquestación | Docker Compose | `docker-compose.yml` |
 
+## Tecnologías elegidas y por qué
+
+El docente aprobó usar **FastAPI** para el backend (el enunciado sugería NestJS, Spring Boot o Laravel).
+
+| Tecnología | Por qué la elegimos |
+| --- | --- |
+| **FastAPI (Python)** | Rinde a la par de Node.js para una API como esta (es asíncrono, sobre Starlette/uvicorn). El código es corto y fácil de leer. Genera **Swagger (OpenAPI) automáticamente** en `/api/docs`, así que cada endpoint queda documentado y se puede probar desde el navegador sin herramientas extra. Pydantic valida los datos de entrada y devuelve 422 con mensajes claros. |
+| **PostgreSQL** | Lo exige el enunciado y es una base relacional robusta: claves foráneas, `CHECK` (stock y créditos nunca negativos), transacciones y bloqueo de filas (`SELECT … FOR UPDATE`) para que dos compras simultáneas no vendan más stock del que hay. |
+| **Angular** | Se usó en la primera entrega. Organiza el frontend en componentes, servicios y guards con TypeScript, y su `HttpClient` con interceptores facilita enviar el token JWT en cada petición. |
+| **Docker Compose** | Levanta base de datos, API y tienda con un solo comando (`docker compose up --build`), igual en cualquier equipo, sin instalar Python, Node ni PostgreSQL. La base se crea y se llena sola con los scripts de `Backend/db/`. |
+| **JWT + bcrypt** | JWT permite proteger la API sin guardar sesiones en el servidor; bcrypt guarda las contraseñas con hash, nunca en texto plano. |
+
 ## 1. Ejecutar con Docker (recomendado)
 
 ### Requisitos

@@ -31,7 +31,7 @@ Es una aplicación académica de alcance acotado: debe ser coherente, funcional 
 | Capa | Opciones permitidas | Elección |
 | --- | --- | --- |
 | Frontend | Angular, React, Next.js o VueJS | Angular 22 con TypeScript |
-| Backend | NestJS, Spring Boot o Laravel | **FastAPI (Python 3.13)**, elegido por el estudiante. No está en la lista del enunciado: confirmar con el docente. |
+| Backend | NestJS, Spring Boot o Laravel | **FastAPI (Python 3.13)**, elegido por el estudiante. No está en la lista del enunciado, pero el docente lo aprobó. |
 | Persistencia | PostgreSQL | Obligatoria |
 
 El frontend y el backend deben estar en proyectos o módulos claramente identificables. La solución final debe consumir una API REST propia; una API externa no reemplaza el backend ni la persistencia en PostgreSQL.
