@@ -1,0 +1,27 @@
+@if (total() > 1) {
+  <nav class="paginacion" [class.compacto]="compacto()" [attr.aria-label]="etiqueta()">
+    <div class="controles">
+      <button type="button" class="button secondary extremo primera" [disabled]="pagina() === 1" (click)="ir(1)" aria-label="Primera página">
+        <span aria-hidden="true">«</span><span class="texto">Primera</span>
+      </button>
+      <button type="button" class="button secondary anterior" [disabled]="pagina() === 1" (click)="ir(pagina() - 1)" aria-label="Página anterior">
+        <span aria-hidden="true">‹</span><span class="texto">Anterior</span>
+      </button>
+
+      <div class="numeros">
+        @for (n of numeros(); track n) {
+          <button type="button" class="button numero" [class.secondary]="n !== pagina()"
+            [attr.aria-current]="n === pagina() ? 'page' : null" [attr.aria-label]="'Ir a la página ' + n" (click)="ir(n)">{{ n }}</button>
+        }
+      </div>
+
+      <button type="button" class="button secondary siguiente" [disabled]="pagina() === total()" (click)="ir(pagina() + 1)" aria-label="Página siguiente">
+        <span class="texto">Siguiente</span><span aria-hidden="true">›</span>
+      </button>
+      <button type="button" class="button secondary extremo ultima" [disabled]="pagina() === total()" (click)="ir(total())" aria-label="Última página">
+        <span class="texto">Última</span><span aria-hidden="true">»</span>
+      </button>
+    </div>
+    <p class="estado" aria-live="polite" aria-atomic="true">Página {{ pagina() }} de {{ total() }}</p>
+  </nav>
+}

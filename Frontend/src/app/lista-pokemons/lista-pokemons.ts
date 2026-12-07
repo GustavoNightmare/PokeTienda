@@ -12,6 +12,7 @@ import { TraerCategorias } from '../servicios/traer-categorias';
 import { FiltrosPokemon } from '../filtros-pokemon/filtros-pokemon';
 import { InsigniasTipo } from '../insignias-tipo/insignias-tipo';
 import { BotonFavorito } from '../boton-favorito/boton-favorito';
+import { Paginacion } from '../paginacion/paginacion';
 import { TraerFavoritos } from '../servicios/traer-favoritos';
 import { ValidarUsuario } from '../servicios/validar-usuario';
 import { fondoTipos } from '../servicios/multimedia';
@@ -27,7 +28,7 @@ function validarPrecios(control: AbstractControl): ValidationErrors | null {
 const FILTROS_INICIALES: FiltrosCatalogo = { tipos: [], minimo: 0, maximo: Infinity, soloDisponibles: false, soloFavoritos: false };
 
 @Component({
-  imports: [ReactiveFormsModule, DecimalPipe, FichaPokemon, FiltrosPokemon, InsigniasTipo, BotonFavorito],
+  imports: [ReactiveFormsModule, DecimalPipe, FichaPokemon, FiltrosPokemon, InsigniasTipo, BotonFavorito, Paginacion],
   selector: 'app-lista-pokemons',
   styleUrl: './lista-pokemons.css',
   templateUrl: './lista-pokemons.html',
@@ -95,7 +96,6 @@ export class ListaPokemons {
     return 1;
   });
   readonly totalPaginas = computed(() => Math.max(1, Math.ceil(this.resultados().length / this.porPagina)));
-  readonly paginas = computed(() => Array.from({ length: this.totalPaginas() }, (_, indice) => indice + 1));
   readonly inicioPagina = computed(() => (this.paginaActual() - 1) * this.porPagina);
   readonly finPagina = computed(() => Math.min(this.inicioPagina() + this.porPagina, this.resultados().length));
   readonly pokemonsPagina = computed(() => this.resultados().slice(this.inicioPagina(), this.finPagina()));
@@ -103,6 +103,8 @@ export class ListaPokemons {
   cambiarPagina(pagina: number): void {
     if (!Number.isInteger(pagina) || pagina < 1 || pagina > this.totalPaginas()) return;
     this.paginaActual.set(pagina);
+    // Al cambiar de página se vuelve al inicio de los resultados (la paginación está abajo).
+    document.querySelector('.catalog')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
   }
 
   constructor() {

@@ -1,0 +1,27 @@
+.paginacion { display: grid; justify-items: center; gap: 8px; margin-top: 24px; }
+.controles { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: nowrap; max-width: 100%; }
+.numeros { display: flex; gap: 6px; }
+.button { min-height: 42px; padding: 6px 12px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.numero { min-width: 44px; justify-content: center; font-variant-numeric: tabular-nums; }
+.numero[aria-current="page"] { border-color: var(--focus); }
+.button span[aria-hidden="true"] { font-size: 1.15em; line-height: 1; }
+.estado { margin: 0; font-size: .8125rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.compacto .texto { display: none; }
+.compacto .button { padding-inline: 10px; min-width: 40px; justify-content: center; }
+
+/* Pantallas medianas: Primera/Última solo con el símbolo. */
+@media (max-width: 900px) { .extremo .texto { display: none; } }
+/* Móvil: todos los controles solo con símbolos y botones más compactos, en una sola fila. */
+@media (max-width: 560px) {
+  .texto { display: none; }
+  .controles, .numeros { gap: 4px; }
+  .button { min-height: 40px; min-width: 38px; padding: 4px 8px; justify-content: center; }
+  .numero { min-width: 38px; }
+}
+/* Celulares pequeños (320 px): 8 botones de 32 px caben en una fila sin desbordar. */
+@media (max-width: 400px) {
+  .controles, .numeros { gap: 3px; }
+  .button { min-width: 32px; min-height: 38px; padding: 2px 4px; font-size: .875rem; }
+  .numero { min-width: 32px; }
+}

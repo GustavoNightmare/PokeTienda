@@ -190,11 +190,8 @@
             </div>
           }
           @if (pokemonFiltrados().length > 0) {
-            <nav class="catalog-pagination" aria-label="Páginas del catálogo administrativo">
-              <button type="button" class="button secondary" [disabled]="pagina() === 1" (click)="cambiarPagina(-1)">Anterior</button>
-              <span aria-live="polite" aria-atomic="true">Página {{ pagina() }} de {{ totalPaginas() }}</span>
-              <button type="button" class="button secondary" [disabled]="pagina() === totalPaginas()" (click)="cambiarPagina(1)">Siguiente</button>
-            </nav>
+            <app-paginacion class="catalog-pagination" etiqueta="Páginas del catálogo administrativo" [ventana]="3" [compacto]="true"
+              [pagina]="pagina()" [total]="totalPaginas()" (cambiar)="irAPagina($event)" />
           }
         </div>
       </div>

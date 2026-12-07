@@ -3,6 +3,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ReporteVentasComponente } from '../reporte-ventas/reporte-ventas';
+import { Paginacion } from '../paginacion/paginacion';
 import { Categoria } from '../interfaces/categoria';
 import { EstadoPedido } from '../interfaces/compras';
 import { Pokemon, TipoPokemon } from '../interfaces/pokemon';
@@ -33,7 +34,7 @@ const RECARGA_DEMO = 500;
 type Pestana = 'catalogo' | 'categorias' | 'pedidos' | 'usuarios' | 'reportes';
 
 @Component({
-  imports: [DecimalPipe, ReactiveFormsModule, RouterLink, ReporteVentasComponente],
+  imports: [DecimalPipe, ReactiveFormsModule, RouterLink, ReporteVentasComponente, Paginacion],
   selector: 'app-admin-panel',
   styleUrl: './admin-panel.css',
   templateUrl: './admin-panel.html',
@@ -128,6 +129,10 @@ export class AdminPanel {
   protected buscar(texto: string): void {
     this.busqueda.set(texto);
     this.paginaSolicitada.set(1);
+  }
+
+  protected irAPagina(pagina: number): void {
+    this.paginaSolicitada.set(Math.max(1, Math.min(this.totalPaginas(), pagina)));
   }
 
   protected cambiarPagina(delta: number): void {

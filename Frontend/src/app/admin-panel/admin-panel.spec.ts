@@ -33,26 +33,26 @@ describe('AdminPanel', () => {
 
   it('pagina el catálogo de nueve en nueve y permite volver', async () => {
     expect(html.querySelectorAll('.admin-item').length).toBe(9);
-    const botones = () => html.querySelectorAll<HTMLButtonElement>('.catalog-pagination button');
-    expect(botones()[0].disabled).toBe(true);
-    botones()[1].click();
+    const boton = (c: string) => html.querySelector<HTMLButtonElement>(`.catalog-pagination .${c}`)!;
+    expect(boton('anterior').disabled).toBe(true);
+    boton('siguiente').click();
     await fixture.whenStable();
     expect(html.querySelectorAll('.admin-item').length).toBe(catalogo.catalogo().length - 9);
     expect(html.querySelector('.catalog-pagination')?.textContent).toContain('Página 2 de 2');
-    expect(botones()[1].disabled).toBe(true);
-    botones()[0].click();
+    expect(boton('siguiente').disabled).toBe(true);
+    boton('anterior').click();
     await fixture.whenStable();
     expect(html.querySelectorAll('.admin-item').length).toBe(9);
   });
 
   it('busca por nombre sin distinguir mayúsculas y reinicia la página', async () => {
-    html.querySelectorAll<HTMLButtonElement>('.catalog-pagination button')[1].click();
+    html.querySelector<HTMLButtonElement>('.catalog-pagination .siguiente')!.click();
     await fixture.whenStable();
     escribir('#adm-busqueda', '  PIKAchu  ');
     await fixture.whenStable();
     expect(html.querySelectorAll('.admin-item').length).toBe(1);
     expect(html.querySelector('.admin-item')?.textContent).toContain('Pikachu');
-    expect(html.querySelector('.catalog-pagination')?.textContent).toContain('Página 1 de 1');
+    expect(html.querySelector('.catalog-pagination nav')).toBeNull(); // una sola página: sin controles
   });
 
   it('encuentra por número incluso los Pokémon deshabilitados', async () => {
@@ -67,7 +67,7 @@ describe('AdminPanel', () => {
     escribir('#adm-busqueda', 'no-existe');
     await fixture.whenStable();
     expect(html.querySelectorAll('.admin-item').length).toBe(0);
-    expect(html.querySelector('.catalog-pagination')).toBeNull();
+    expect(html.querySelector('.catalog-pagination nav')).toBeNull();
     html.querySelector<HTMLButtonElement>('.catalog-empty button')!.click();
     await fixture.whenStable();
     expect(html.querySelectorAll('.admin-item').length).toBe(9);

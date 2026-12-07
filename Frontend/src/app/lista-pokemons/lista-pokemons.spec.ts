@@ -95,17 +95,17 @@ describe('ListaPokemons', () => {
 
   it('pagina sin repetir ni omitir Pokémon y permite volver', () => {
     const primera = component.pokemonsPagina();
-    const anterior = fixture.nativeElement.querySelector('.pagination > button') as HTMLButtonElement;
+    const anterior = fixture.nativeElement.querySelector('.pagination .anterior') as HTMLButtonElement;
     expect(anterior.disabled).toBe(true);
-    (fixture.nativeElement.querySelector('.pagination > button:last-child') as HTMLButtonElement).click();
+    (fixture.nativeElement.querySelector('.pagination .siguiente') as HTMLButtonElement).click();
     fixture.detectChanges();
     expect(component.paginaActual()).toBe(2);
     expect(component.pokemonsPagina()).toHaveLength(7);
     expect(fixture.nativeElement.querySelectorAll('article.product')).toHaveLength(7);
     expect([...primera, ...component.pokemonsPagina()]).toEqual(component.resultados());
-    expect(fixture.nativeElement.querySelector('[aria-current="page"]').textContent).toBe('2');
+    expect(fixture.nativeElement.querySelector('[aria-current="page"]').textContent.trim()).toBe('2');
     expect(fixture.nativeElement.querySelector('.results-line').textContent).toContain('Mostrando 10–16 de 16');
-    expect((fixture.nativeElement.querySelector('.pagination > button:last-child') as HTMLButtonElement).disabled).toBe(true);
+    expect((fixture.nativeElement.querySelector('.pagination .ultima') as HTMLButtonElement).disabled).toBe(true);
     anterior.click();
     fixture.detectChanges();
     expect(component.paginaActual()).toBe(1);
@@ -122,7 +122,7 @@ describe('ListaPokemons', () => {
     fixture.detectChanges();
     expect(component.paginaActual()).toBe(1);
     expect(component.pokemonsPagina()[0].nombre).toBe('Pikachu');
-    expect(fixture.nativeElement.querySelector('.pagination')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.pagination nav')).toBeNull();
     component.busqueda.set('');
     component.cambiarPagina(2);
     component.orden.set('precio-desc');
@@ -141,7 +141,7 @@ describe('ListaPokemons', () => {
     fixture.detectChanges();
     expect(component.paginaActual()).toBe(1);
     expect(component.pokemonsPagina()).toHaveLength(0);
-    expect(fixture.nativeElement.querySelector('.pagination')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.pagination nav')).toBeNull();
   });
 
   it('muestra ausencia de resultados y permite restablecer todos los filtros', () => {
@@ -243,5 +243,26 @@ describe('ListaPokemons', () => {
     expect(component.cantidadFiltros()).toBe(1);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelectorAll('app-boton-favorito button[aria-pressed="true"]')).toHaveLength(2);
+  });
+
+  it('con muchos resultados no desborda: 4 números, primera y última', async () => {
+    const base = servidor.pokemons[0];
+    for (let i = 0; i < 209; i++) servidor.pokemons.push({ ...base, id: 1000 + i, nombre: `Pokémon ${i}` });
+    component.cargar();
+    await vi.advanceTimersByTimeAsync(400);
+    fixture.detectChanges();
+    expect(component.totalPaginas()).toBe(25);
+    const numeros = () => [...fixture.nativeElement.querySelectorAll('.pagination .numero')].map((b: Element) => b.textContent?.trim());
+    expect(numeros()).toEqual(['1', '2', '3', '4']);
+    (fixture.nativeElement.querySelector('.pagination .ultima') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(component.paginaActual()).toBe(25);
+    expect(numeros()).toEqual(['22', '23', '24', '25']);
+    expect(component.pokemonsPagina()).toHaveLength(9);
+    component.cambiarPagina(4);
+    fixture.detectChanges();
+    expect(numeros()).toEqual(['3', '4', '5', '6']);
+    (fixture.nativeElement.querySelector('.pagination .primera') as HTMLButtonElement).click();
+    expect(component.paginaActual()).toBe(1);
   });
 });

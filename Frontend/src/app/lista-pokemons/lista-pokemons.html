@@ -71,15 +71,7 @@
         }
       </div>
       @if (totalPaginas() > 1) {
-        <nav class="pagination" aria-label="Páginas del catálogo">
-          <button type="button" class="button secondary" [disabled]="paginaActual() === 1" (click)="cambiarPagina(paginaActual() - 1)">Anterior</button>
-          <div class="page-numbers">
-            @for (pagina of paginas(); track pagina) {
-              <button type="button" class="button page-number" [class.secondary]="pagina !== paginaActual()" [attr.aria-current]="pagina === paginaActual() ? 'page' : null" [attr.aria-label]="'Ir a la página ' + pagina" (click)="cambiarPagina(pagina)">{{ pagina }}</button>
-            }
-          </div>
-          <button type="button" class="button secondary" [disabled]="paginaActual() === totalPaginas()" (click)="cambiarPagina(paginaActual() + 1)">Siguiente</button>
-        </nav>
+        <app-paginacion class="pagination" etiqueta="Páginas del catálogo" [pagina]="paginaActual()" [total]="totalPaginas()" (cambiar)="cambiarPagina($event)" />
       }
       <p class="catalog-note">Ilustraciones oficiales obtenidas de <a href="https://pokeapi.co/" target="_blank" rel="noopener noreferrer">PokeAPI</a>. Pokémon pertenece a sus respectivos titulares.</p>
     }
