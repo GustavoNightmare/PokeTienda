@@ -8,7 +8,7 @@ from app.modelos import PokemonAdquirido, Usuario
 
 router = APIRouter(prefix="/api/inventario", tags=["Inventario"])
 
-MAX_ACOMPANANTES = 3
+MAX_ACOMPANANTES = 4
 
 
 @router.get("", response_model=list[ItemInventarioSalida], summary="Pokémon adquiridos por el usuario autenticado")
