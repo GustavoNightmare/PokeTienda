@@ -11,7 +11,7 @@ from app.configuracion import configuracion
 
 config = context.config
 if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
+    fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 # Metadatos de los modelos ORM: `alembic revision --autogenerate` los compara con la BD.
 target_metadata = Base.metadata

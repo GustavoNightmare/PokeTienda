@@ -6,7 +6,7 @@ Tienda virtual de Pokémon (proyecto académico de **Desarrollo de Aplicaciones 
 | --- | --- | --- |
 | Frontend | Angular 22 + TypeScript + Tailwind CSS 4, servido con nginx | `Frontend/` |
 | Backend | API REST con **FastAPI** (Python 3.13), SQLAlchemy 2, JWT, bcrypt | `Backend/` |
-| Base de datos | **PostgreSQL 17** | `Backend/db/` (esquema + semilla) |
+| Base de datos | **PostgreSQL 17** con **SQLAlchemy 2** (ORM) y migraciones con **Alembic** | `Backend/app/modelos/`, `Backend/alembic/` |
 | Orquestación | Docker Compose | `docker-compose.yml` |
 
 ## Tecnologías elegidas y por qué
@@ -18,7 +18,7 @@ El docente aprobó usar **FastAPI** para el backend (el enunciado sugería NestJ
 | **FastAPI (Python)** | Rinde a la par de Node.js para una API como esta (es asíncrono, sobre Starlette/uvicorn). El código es corto y fácil de leer. Genera **Swagger (OpenAPI) automáticamente** en `/api/docs`, así que cada endpoint queda documentado y se puede probar desde el navegador sin herramientas extra. Pydantic valida los datos de entrada y devuelve 422 con mensajes claros. |
 | **PostgreSQL** | Lo exige el enunciado y es una base relacional robusta: claves foráneas, `CHECK` (stock y créditos nunca negativos), transacciones y bloqueo de filas (`SELECT … FOR UPDATE`) para que dos compras simultáneas no vendan más stock del que hay. |
 | **Angular** | Se usó en la primera entrega. Organiza el frontend en componentes, servicios y guards con TypeScript, y su `HttpClient` con interceptores facilita enviar el token JWT en cada petición. |
-| **Docker Compose** | Levanta base de datos, API y tienda con un solo comando (`docker compose up --build`), igual en cualquier equipo, sin instalar Python, Node ni PostgreSQL. La base se crea y se llena sola con los scripts de `Backend/db/`. |
+| **Docker Compose** | Levanta base de datos, API y tienda con un solo comando (`docker compose up --build`), igual en cualquier equipo, sin instalar Python, Node ni PostgreSQL. Al arrancar, el backend aplica las migraciones de Alembic, que crean las tablas y cargan los datos iniciales. |
 | **JWT + bcrypt** | JWT permite proteger la API sin guardar sesiones en el servidor; bcrypt guarda las contraseñas con hash, nunca en texto plano. |
 
 ## 1. Ejecutar con Docker (recomendado)
@@ -48,7 +48,7 @@ La primera vez tarda unos minutos (descarga imágenes y compila Angular). Cuando
 | Estado de la API y la BD | <http://localhost:8000/api/salud> |
 | **Base de datos (pgAdmin)** | <http://localhost:5050> — ya conectado, sin login: *Servers → PokeTienda → Databases → poketienda → Schemas → public → Tables*, clic derecho en una tabla → *View/Edit Data → All Rows*. |
 
-Al arrancar por primera vez, PostgreSQL ejecuta automáticamente `Backend/db/01_esquema.sql` (tablas), `Backend/db/02_semilla.sql` (102 Pokémon con sprites y gritos, 16 tipos con color, cuentas y pedidos de ejemplo) y `Backend/db/03_ventas_demo.sql` (ventas de los últimos 30 días para el reporte).
+Cada vez que arranca, el backend ejecuta `python -m app.migrar` (equivale a `alembic upgrade head`). Con la base vacía aplica la migración `0001` (crea las tablas) y la `0002` (carga `Backend/db/02_semilla.sql`: 102 Pokémon con sprites y gritos, 16 tipos con color, cuentas y pedidos de ejemplo; y `Backend/db/03_ventas_demo.sql`: ventas de los últimos 30 días para el reporte). Si la base ya está al día, no hace nada. Ver [Migraciones con Alembic](#migraciones-con-alembic).
 
 ### Comandos útiles
 
@@ -250,7 +250,38 @@ erDiagram
     }
 ```
 
-Restricciones e índices: claves primarias y foráneas (`RESTRICT` para no perder historial), `CHECK` en precios, stock, créditos, cantidades, teléfono y estados; índices únicos sin distinguir mayúsculas en usuario, correo y nombre de categoría; índices para catálogo (`active, price`), historial (`user_id, created_at`) y búsquedas por producto. El script completo está en [`Backend/db/01_esquema.sql`](Backend/db/01_esquema.sql).
+Restricciones e índices: claves primarias y foráneas (`RESTRICT` para no perder historial), `CHECK` en precios, stock, créditos, cantidades, teléfono y estados; índices únicos sin distinguir mayúsculas en usuario, correo y nombre de categoría; índices para catálogo (`active, price`), historial (`user_id, created_at`) y búsquedas por producto. Todo está definido en los modelos de [`Backend/app/modelos/`](Backend/app/modelos/) y se crea con la migración [`0001_esquema_inicial`](Backend/alembic/versions/20261210_0001_esquema_inicial.py).
+
+### Migraciones con Alembic
+
+La base de datos se maneja con **SQLAlchemy 2**: los modelos de `Backend/app/modelos/` son la fuente de verdad. Sus cambios se versionan con **Alembic** en `Backend/alembic/versions/`. Alembic guarda en la tabla `alembic_version` qué migración tiene aplicada cada base, así que en cualquier equipo basta con `alembic upgrade head` para dejarla al día.
+
+| Migración | Qué hace |
+| --- | --- |
+| `0001_esquema_inicial` | Crea las 8 tablas con sus claves, `CHECK`, índices y la extensión `pgcrypto`. Se generó con `--autogenerate` a partir de los modelos. |
+| `0002_datos_iniciales` | Carga `Backend/db/02_semilla.sql` y `03_ventas_demo.sql`. Su `downgrade` vacía las tablas. |
+
+**Flujo para cambiar la base** (por ejemplo, agregar una columna):
+
+1. Edita el modelo en `Backend/app/modelos/`, por ejemplo: `apodo: Mapped[str | None] = mapped_column("nickname", String(40))`.
+2. Reconstruye el backend para que tome el modelo nuevo: `docker compose up -d --build backend`.
+3. Genera la migración comparando los modelos con la base:
+   ```sh
+   docker compose exec backend alembic revision --autogenerate -m "agrega apodo a pokemon"
+   ```
+   El archivo aparece en `Backend/alembic/versions/` porque esa carpeta está montada en el contenedor. **Revísalo** antes de aplicarlo.
+4. Aplícala con `docker compose exec backend alembic upgrade head`, o reinicia el backend, que la aplica solo al arrancar.
+
+| Comando (antepón `docker compose exec backend`) | Para qué |
+| --- | --- |
+| `alembic current` | Muestra la revisión aplicada en la base. |
+| `alembic history --verbose` | Muestra el historial de migraciones. |
+| `alembic upgrade head` | Aplica las migraciones pendientes. |
+| `alembic downgrade -1` | Deshace la última migración. |
+| `alembic check` | Comprueba que los modelos y la base coinciden (que no haya cambios sin migración). |
+| `alembic upgrade head --sql` | Muestra el SQL que ejecutaría, sin aplicarlo. |
+
+Sin Docker, los mismos comandos se ejecutan desde `Backend/` con el entorno virtual activo; toman `DATABASE_URL` del `.env`.
 
 ## Extras
 
@@ -287,13 +318,7 @@ La pestaña **📊 Reportes** del admin tiene:
 
 Todo se calcula en PostgreSQL. `03_ventas_demo.sql` crea unas 60 compras de los últimos 30 días, coherentes con stock, saldos e inventarios, para que el reporte tenga datos desde el primer arranque.
 
-> **¿Tu base se creó antes de estos cambios?** Aplica las migraciones sin perder datos:
-> ```sh
-> docker compose exec -T db psql -U poketienda -d poketienda < Backend/db/migraciones/001_mascotas.sql
-> docker compose exec -T db psql -U poketienda -d poketienda < Backend/db/migraciones/002_colores_multimedia_favoritos.sql
-> docker compose exec -T db psql -U poketienda -d poketienda < Backend/db/03_ventas_demo.sql   # opcional: ventas de demo
-> ```
-> O empieza de cero con `docker compose down -v` y `docker compose up -d` (se borran los datos y los archivos subidos).
+> **¿Tu base se creó antes de usar Alembic?** No hay que hacer nada: al arrancar, el backend detecta que ya tiene tablas, la marca como revisión `0002` (`alembic stamp`) sin tocar los datos y aplica solo las migraciones nuevas. Para empezar de cero: `docker compose down -v` y `docker compose up -d` (se borran los datos y los archivos subidos).
 
 ## 5. Desarrollo sin Docker (opcional)
 
@@ -313,6 +338,7 @@ pip install -r requirements-dev.txt
 copy .env.example .env          # Linux/macOS: cp .env.example .env
 # en .env usa el puerto 5433 si la BD está en Docker:
 # DATABASE_URL=postgresql+psycopg://poketienda:poketienda@localhost:5433/poketienda
+alembic upgrade head            # crea las tablas y carga los datos iniciales
 uvicorn app.main:app --reload
 ```
 
@@ -345,10 +371,8 @@ PokeTienda/
 │   ├── Dockerfile
 │   ├── requirements.txt / requirements-dev.txt
 │   ├── db/
-│   │   ├── 01_esquema.sql    # Tablas, restricciones e índices
 │   │   ├── 02_semilla.sql    # 102 Pokémon (con sprites y gritos), tipos con color, cuentas, pedidos
 │   │   ├── 03_ventas_demo.sql # Ventas de los últimos 30 días para el reporte
-│   │   └── migraciones/      # Para bases creadas antes (001_mascotas, 002_colores_multimedia_favoritos)
 │   ├── scripts/
 │   │   ├── generar_semilla.py      # Regenera la semilla desde PokéAPI
 │   │   └── descargar_multimedia.py # Sprites animados y gritos
@@ -413,7 +437,8 @@ docker compose down -v && docker compose up -d --build
 | --- | --- |
 | `failed to connect to the docker API` / `dockerDesktopLinuxEngine` | Docker Desktop no está abierto. Ábrelo y espera a que diga *Engine running*. En Windows necesita WSL 2 y la virtualización activada. |
 | `port is already allocated` | Otro programa usa 4200, 8000 o 5433. Cambia el puerto en `.env` (por ejemplo `FRONTEND_PUERTO=4300`). |
-| Cambié el SQL y no se aplica | Los scripts de `Backend/db` solo corren con la base vacía: `docker compose down -v` y `docker compose up -d`. |
+| Cambié un modelo y la base no cambió | Genera y aplica una migración: `docker compose exec backend alembic revision --autogenerate -m "descripcion"` y `docker compose exec backend alembic upgrade head` (ver [Migraciones con Alembic](#migraciones-con-alembic)). |
+| `Can't locate revision` / `Target database is not up to date` | Revisa `docker compose exec backend alembic current` y `alembic history`; si la base es de pruebas, empieza de cero con `docker compose down -v`. |
 | Me cierra la sesión cada vez que reinicio el backend | Es normal si no definiste `JWT_SECRET`: se genera uno nuevo en cada arranque. Crea un `.env` (ver `.env.example`) con un secreto de 32 caracteres o más. |
 | La tienda dice "No se pudo conectar con el servidor" | Revisa `docker compose ps` y `docker compose logs backend`. Sin Docker: comprueba que `uvicorn` esté corriendo en el puerto 8000. |
 | PowerShell bloquea `npm.ps1` | Usa CMD o `npm.cmd ci` / `npm.cmd start`. |

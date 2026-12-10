@@ -19,6 +19,7 @@ from sqlalchemy import inspect
 from app.base_datos import motor
 
 registro = logging.getLogger("migrar")
+registro.setLevel(logging.INFO)  # alembic.ini deja la raíz en WARNING
 REVISION_BASE_EXISTENTE = "0002"
 
 
