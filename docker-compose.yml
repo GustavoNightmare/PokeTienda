@@ -14,10 +14,10 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-poketienda}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-poketienda}
       TZ: America/Bogota
+    # Las tablas y los datos iniciales los crea el backend con Alembic al arrancar
+    # (python -m app.migrar -> alembic upgrade head). Ver Backend/alembic/.
     volumes:
       - datos_postgres:/var/lib/postgresql/data
-      # Se ejecutan solo la primera vez (cuando el volumen está vacío), en orden alfabético.
-      - ./Backend/db:/docker-entrypoint-initdb.d:ro
     ports:
       - "${POSTGRES_PUERTO:-5433}:5432"
     healthcheck:
@@ -41,6 +41,8 @@ services:
     volumes:
       # Sprites, gritos e imágenes que sube el administrador (persisten entre reinicios).
       - multimedia:/app/media
+      # Migraciones: las que generes dentro del contenedor (alembic revision) quedan en tu carpeta.
+      - ./Backend/alembic:/app/alembic
     depends_on:
       db:
         condition: service_healthy
@@ -61,6 +63,30 @@ services:
     ports:
       - "${FRONTEND_PUERTO:-4200}:80"
 
+  # Visor web de la base de datos (pgAdmin), ya conectado a "db" y sin login.
+  #   http://localhost:5050
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@poketienda.com
+      PGADMIN_DEFAULT_PASSWORD: poketienda
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+    # Crea el archivo de contraseña (pgpass) para entrar a la BD sin que la pida.
+    entrypoint: >
+      /bin/sh -c "printf '%s\n' 'db:5432:*:${POSTGRES_USER:-poketienda}:${POSTGRES_PASSWORD:-poketienda}' > /tmp/pgpass
+      && chmod 600 /tmp/pgpass && exec /entrypoint.sh"
+    volumes:
+      - ./pgadmin/servers.json:/pgadmin4/servers.json:ro
+      - datos_pgadmin:/var/lib/pgadmin
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${PGADMIN_PUERTO:-5050}:80"
+
 volumes:
   datos_postgres:
   multimedia:
+  datos_pgadmin:

@@ -46,6 +46,7 @@ La primera vez tarda unos minutos (descarga imágenes y compila Angular). Cuando
 | **Documentación de la API (Swagger)** | <http://localhost:8000/api/docs> (también <http://localhost:4200/api/docs>) |
 | ReDoc | <http://localhost:8000/api/redoc> |
 | Estado de la API y la BD | <http://localhost:8000/api/salud> |
+| **Base de datos (pgAdmin)** | <http://localhost:5050> — ya conectado, sin login: *Servers → PokeTienda → Databases → poketienda → Schemas → public → Tables*, clic derecho en una tabla → *View/Edit Data → All Rows*. |
 
 Al arrancar por primera vez, PostgreSQL ejecuta automáticamente `Backend/db/01_esquema.sql` (tablas), `Backend/db/02_semilla.sql` (102 Pokémon con sprites y gritos, 16 tipos con color, cuentas y pedidos de ejemplo) y `Backend/db/03_ventas_demo.sql` (ventas de los últimos 30 días para el reporte).
 
